@@ -1,0 +1,14 @@
+{
+  "plugins": {
+    "ard_sounds": {
+      "name": "ARD Sounds",
+      "description": "Sendungen von ARD Sounds (früher ARD Audiothek) wie Podcasts abonnieren, auch ohne RSS-Feed: einfach die Adresse der Sendungsseite einfügen. ARD Sounds wird außerdem bei der Podcast-Suche gefragt.",
+      "fields": {
+        "search": {
+          "label": "In ARD Sounds suchen",
+          "help": "Was du eintippst, geht an die ARD"
+        }
+      }
+    }
+  }
+}

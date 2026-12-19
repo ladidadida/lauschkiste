@@ -86,6 +86,8 @@ A plugin can add content to one or more types. Each type has an extension point:
 - `library.sources` (music) and `audiobooks.sources`: list items and play them; a source with its own progress
   (Audiobookshelf) keeps the position itself.
 - `podcasts.directories` and `radio.directories`: search services for finding feeds and stations.
+- `podcasts.feeds`: pages that are no RSS or Atom feed but list episodes (the `ard_sounds` plugin: shows of ARD
+  Sounds). A source may mark episodes as stream only (`downloadable: false`); the cache refuses them.
 - `cache.providers`: sources whose items can be downloaded ([caching](caching.md)).
 
 Items and card actions carry the source (`source` argument); without it the built-in source is meant. Details are

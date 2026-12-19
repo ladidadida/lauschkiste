@@ -105,10 +105,17 @@ def parse_feed(content: bytes) -> Dict[str, Any]:
             })
     else:
         raise FeedError('neither an RSS nor an Atom feed')
+    return finish_feed({'title': title, 'image': image, 'episodes': episodes})
+
+
+def finish_feed(feed: Dict[str, Any]) -> Dict[str, Any]:
+    """Turn each episode's ``guid`` into its ``id`` and sort the episodes newest first."""
+    episodes = feed.get('episodes') or []
     for episode in episodes:
         episode['id'] = _episode_id(episode.pop('guid'))
     episodes.sort(key=lambda episode: episode['published'] or '', reverse=True)
-    return {'title': title, 'image': image, 'episodes': episodes}
+    feed['episodes'] = episodes
+    return feed
 
 
 def fetch_feed(url: str) -> Dict[str, Any]:

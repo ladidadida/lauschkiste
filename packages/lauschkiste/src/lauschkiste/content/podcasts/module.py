@@ -21,10 +21,10 @@ import lauschkiste.common.statefile as statefile
 from lauschkiste.content.cache import CacheFile, CachePlan
 from lauschkiste.content.dismissed import Dismissed
 from lauschkiste.contract import CoreModule, OperationError, action, event, extension_point, query
-from lauschkiste.content.podcasts.feed import FeedError, fetch_feed
+from lauschkiste.content.podcasts.feed import FeedError, fetch_feed, finish_feed
 from lauschkiste.content.podcasts.models import (
-    DirectoryInfo, Episode, ImportResult, Opml, Podcast, PodcastDirectory, PodcastHit, PodcastSettings, PodcastsChanged,
-    SearchResult,
+    DirectoryInfo, Episode, ImportResult, Opml, Podcast, PodcastDirectory, PodcastFeedSource, PodcastHit, PodcastSettings,
+    PodcastsChanged, SearchResult,
 )
 from lauschkiste.content.podcasts.opml import normalize_url, parse_opml, render_opml
 from lauschkiste.content.resume import ResumeTracker
@@ -55,6 +55,8 @@ class EpisodeProvider:
         found = next((e for e in self._module._feed(podcast).get('episodes') or [] if e['id'] == episode), None)
         if found is None:
             raise OperationError(404, 'unknown_episode', f"Podcast '{podcast}' has no episode '{episode}'")
+        if not found.get('downloadable', True):
+            raise OperationError(403, 'download_not_allowed', f"'{found['title']}' may only be streamed")
         extension = Path(urlparse(found['url']).path).suffix.lower()
         name = self._module._get(podcast).get('name') or podcast
         return CachePlan(title=f"{name}: {found['title']}", files=[CacheFile(
@@ -86,13 +88,14 @@ class Podcasts(CoreModule):
     """Podcasts: subscribe to feeds, play episodes and continue them."""
 
     name = 'podcasts'
-    interface_version = '4.0'
+    interface_version = '4.1'
     concurrency = 'threadsafe'
     requires = ('player', 'cache')
     settings = PodcastSettings
 
     changed = event('changed', PodcastsChanged)
     directories = extension_point('directories', PodcastDirectory)
+    feeds = extension_point('feeds', PodcastFeedSource)
 
     def __init__(self):
         self._ctx: Any = None
@@ -156,9 +159,22 @@ class Podcasts(CoreModule):
         except OSError as error:
             raise OperationError(500, 'not_saved', f"Could not save the podcasts: {error}") from None
 
+    def _load(self, url: str) -> Dict[str, Any]:
+        """The feed at ``url``, read by the first feed source that knows the page, else as RSS or Atom."""
+        source = next((item for _, item in self.feeds.items() if item.handles(url)), None)
+        if source is None:
+            return fetch_feed(url)
+        try:
+            return finish_feed(source.fetch(url))
+        except FeedError:
+            raise
+        except Exception as error:
+            logger.exception(f"Reading '{url}' failed")
+            raise FeedError(f'could not read {url}: {error}') from None
+
     def _fetch(self, podcast: str, url: str) -> Dict[str, Any]:
         """Fetch a feed and cache its episodes."""
-        feed = fetch_feed(url)
+        feed = self._load(url)
         feed['episodes'] = feed['episodes'][:self._max_episodes]
         feed['fetched_at'] = time.time()
         with self._lock:
@@ -249,7 +265,7 @@ class Podcasts(CoreModule):
         """Subscribe to a feed; the name defaults to the feed's title."""
         url = _check_url(url)
         try:
-            feed = fetch_feed(url)
+            feed = self._load(url)
         except FeedError as error:
             raise OperationError(422, 'invalid_feed', str(error)) from None
         name = str((name or '').strip() or feed.get('title') or url)

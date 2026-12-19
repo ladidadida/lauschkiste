@@ -12,6 +12,10 @@ In the library open **Podcasts** and tap **Subscribe to podcast**:
   ones, and subscribe with one tap. Every directory has a switch in the plugin's settings, and what you type is sent to
   the directories that are on.
 - **By address.** If you know the feed address, use *Add by address*.
+- **ARD Sounds.** Many shows of ARD Sounds (formerly ARD Audiothek) have no RSS feed. Switch on *ARD Sounds* under
+  Settings → Plugins; then *Add by address* takes the address of the show's page (e.g.
+  `https://www.ardsounds.de/sendung/…/urn:ard:show:…/`), and the search asks ARD Sounds too. Some episodes the ARD
+  only allows to stream; those cannot be downloaded to the box.
 
 Every episode continues where it stopped and counts as heard once it has played to the end.
 

@@ -1,4 +1,4 @@
-from typing import Optional, Protocol
+from typing import List, Optional, Protocol
 
 import pytest
 from pydantic import BaseModel
@@ -60,6 +60,15 @@ def op_other(folder: str) -> None: ...
 def op_play_moved(folder: str) -> None: ...
 
 
+def op_list() -> List[Status]: ...
+
+
+def op_list_more() -> List[StatusMore]: ...
+
+
+def op_list_less() -> List[StatusLess]: ...
+
+
 def base():
     return module({'play_folder': action()(op_play)}, {'status': event('status', Status)})
 
@@ -82,6 +91,13 @@ def base():
 ])
 def test_compare(new, expected):
     level, notes = compare_module_interfaces(base(), new())
+    assert level == expected, notes
+
+
+@pytest.mark.parametrize('new, expected', [(op_list, EQUAL), (op_list_more, MINOR), (op_list_less, MAJOR)])
+def test_lists_compare_their_items(new, expected):
+    old = module({'statuses': query()(op_list)})
+    level, notes = compare_module_interfaces(old, module({'statuses': query()(new)}))
     assert level == expected, notes
 
 

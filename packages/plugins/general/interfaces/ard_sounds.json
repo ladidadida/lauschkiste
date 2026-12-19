@@ -1,0 +1,11 @@
+{
+  "events": {},
+  "extension_points": {},
+  "interface_version": "1.0",
+  "kind": "plugin",
+  "name": "ard_sounds",
+  "operations": {},
+  "requires": {
+    "podcasts": ">=4.1,<5"
+  }
+}

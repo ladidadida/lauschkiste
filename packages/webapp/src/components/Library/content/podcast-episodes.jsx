@@ -166,9 +166,9 @@ const PodcastEpisodes = ({ musicFilter }) => {
               secondaryAction={
                 <ItemMenu
                   items={[
-                    ...downloadMenuItems(t, {
+                    ...(episode.downloadable === false ? [] : downloadMenuItems(t, {
                       source: 'podcasts', item: episode.item, download, onChanged: downloadsChanged,
-                    }),
+                    })),
                     episode.heard
                       ? { label: t('library.podcasts.mark-unheard'), onClick: () => setHeard(episode.id, false) }
                       : { label: t('library.podcasts.mark-heard'), onClick: () => setHeard(episode.id, true) },

@@ -69,9 +69,13 @@
     "directories": {
       "search": "(self, term: str, limit: int) -> List[Dict[str, Any]]",
       "top": "(self, limit: int) -> List[Dict[str, Any]]"
+    },
+    "feeds": {
+      "fetch": "(self, url: str) -> Dict[str, Any]",
+      "handles": "(self, url: str) -> bool"
     }
   },
-  "interface_version": "4.0",
+  "interface_version": "4.1",
   "kind": "core",
   "name": "podcasts",
   "operations": {
@@ -306,6 +310,10 @@
             "availability": {
               "default": "stream",
               "type": "string"
+            },
+            "downloadable": {
+              "default": true,
+              "type": "boolean"
             },
             "duration": {
               "anyOf": [

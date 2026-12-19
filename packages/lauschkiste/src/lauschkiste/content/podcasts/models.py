@@ -35,6 +35,8 @@ class Episode(BaseModel):
     published: Optional[str] = None
     duration: Optional[float] = None
     image: Optional[str] = None
+    #: False when the publisher allows streaming only
+    downloadable: bool = True
     elapsed: float = 0.0
     heard: bool = False
 
@@ -78,6 +80,18 @@ class PodcastDirectory(Protocol):
 
     def top(self, limit: int) -> List[Dict[str, Any]]:
         """Popular podcasts, same mappings."""
+
+
+class PodcastFeedSource(Protocol):
+    """Episodes of pages that are no RSS or Atom feed, registered at ``podcasts.feeds`` by a plugin."""
+
+    def handles(self, url: str) -> bool:
+        """Whether ``url`` is one of this source's pages."""
+
+    def fetch(self, url: str) -> Dict[str, Any]:
+        """``{'title', 'image', 'episodes': [{'guid', 'title', 'url', 'published', 'duration', 'image',
+        'downloadable'}]}``; ``published`` is an ISO 8601 time, ``downloadable`` may be left out (True).
+        Raises ``FeedError`` when the page cannot be read."""
 
 
 class PodcastsChanged(BaseModel):

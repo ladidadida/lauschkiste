@@ -195,6 +195,9 @@ def _compare_schema(old, new, direction: str, where: str, notes: List[str]) -> s
             notes.append(f"{where}: schema changed")
             level = MAJOR
         return level
+    if isinstance(old, dict) and isinstance(new, dict) and old.get('type') == 'array' == new.get('type') \
+            and {k: v for k, v in old.items() if k != 'items'} == {k: v for k, v in new.items() if k != 'items'}:
+        return _compare_schema(old.get('items', {}), new.get('items', {}), direction, f"{where}[]", notes)
     notes.append(f"{where}: type changed")
     return MAJOR
 

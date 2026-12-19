@@ -12,6 +12,10 @@ Internet, außer du lädst sie herunter.
   Feld leer, um die beliebten zu sehen, und abonniere mit einem Tipp. Jedes Verzeichnis hat in den Einstellungen des
   Plugins einen Schalter; was du eintippst, geht an die eingeschalteten Verzeichnisse.
 - **Per Adresse.** Kennst du die Adresse des Feeds, nimm *Per Adresse hinzufügen*.
+- **ARD Sounds.** Viele Sendungen von ARD Sounds (früher ARD Audiothek) haben keinen RSS-Feed. Schalte unter Einstellungen →
+  Plugins *ARD Sounds* ein; dann kannst du bei *Per Adresse hinzufügen* die Adresse der Sendungsseite einfügen (z. B.
+  `https://www.ardsounds.de/sendung/…/urn:ard:show:…/`), und die Suche fragt auch ARD Sounds. Manche Folgen erlaubt die
+  ARD nur zum Streamen; die lassen sich nicht auf die Box laden.
 
 Jede Folge macht dort weiter, wo sie aufgehört hat, und gilt als gehört, sobald sie bis zum Ende gespielt wurde.
 

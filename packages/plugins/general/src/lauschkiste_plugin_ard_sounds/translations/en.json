@@ -1,0 +1,14 @@
+{
+  "plugins": {
+    "ard_sounds": {
+      "name": "ARD Sounds",
+      "description": "Subscribe to shows of ARD Sounds (formerly ARD Audiothek) like podcasts, even without an RSS feed: paste the address of the show's page. ARD Sounds is also asked when searching for podcasts.",
+      "fields": {
+        "search": {
+          "label": "Search in ARD Sounds",
+          "help": "What you type is sent to the ARD"
+        }
+      }
+    }
+  }
+}
