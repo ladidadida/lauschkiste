@@ -59,7 +59,7 @@ def query_customization() -> dict:
 
 def claims(config):
     """SPI bus, and the IRQ and reset pins (BCM numbers) if they are used."""
-    result = [{'resource': f"spi{config.get('spi_bus', 0)}", 'purpose': 'RC522', 'shared': True}]
+    result = [{'resource': f"spi{config.get('spi_bus') or 0}", 'purpose': 'RC522', 'shared': True}]
     for key in ('pin_irq', 'pin_rst'):
         if config.get(key):
             result.append({'resource': str(config[key]), 'purpose': f"RC522 {key[4:].upper()}"})
@@ -78,8 +78,9 @@ class ReaderClass(ReaderBaseClass):
 
             # We cannot reasonably assume default parameters for the pin out
             # If missing add them as Type None, so that users may change the config manually
-            spi_bus = config.setdefault('spi_bus', None)
-            spi_ce = config.setdefault('spi_ce', None)
+            # Missing or null values fall back to the default wiring (SPI bus 0, CE0)
+            spi_bus = config['spi_bus'] = config.get('spi_bus') or 0
+            spi_ce = config['spi_ce'] = config.get('spi_ce') or 0
             pin_irq = config.setdefault('pin_irq', None)
             if pin_irq == 0:
                 pin_irq = None
