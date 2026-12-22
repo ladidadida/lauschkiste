@@ -58,9 +58,11 @@ plugins:
 
 With the driver `bq25895` Lauschkiste configures the charger and shows what it does. Under Settings → Status you see the
 charge level and voltage, the state (discharging, charging, full, or not charging while external power is connected), whether
-external power is connected, the charge current and faults of the charger (problem with the power supply, too hot or too
+external power is connected, the charge current, the voltage at the power input and of the system rail (what the
+Raspberry Pi is supplied with) and faults of the charger (problem with the power supply, too hot or too
 cold, safety timer expired, ...). The player page and the kiosk app show a small battery symbol. The charge level is an
-estimate from the voltage. While external power is connected there is no low-battery warning and no shutdown.
+estimate from the voltage. The BQ25895 cannot measure the current drawn from the battery; the driver `ina219` shows it
+as discharge current. While external power is connected there is no low-battery warning and no shutdown.
 
 | Setting | Meaning | Default | Allowed |
 | --- | --- | --- | --- |

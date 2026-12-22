@@ -33,6 +33,17 @@ const StatusBattery = () => {
     if (battery.charging_state === 'charging') {
       details.push(t('settings.status.battery.charge-current', { current: battery.charge_current_ma }));
     }
+    if (battery.external_power && battery.vbus_mv) {
+      details.push(t('settings.status.battery.input-voltage', { voltage: (battery.vbus_mv / 1000).toFixed(1) }));
+    }
+    if (battery.system_voltage_mv) {
+      details.push(t('settings.status.battery.system-voltage', { voltage: (battery.system_voltage_mv / 1000).toFixed(2) }));
+    }
+  }
+  if (battery.discharge_current_ma != null) {
+    details.push(t(battery.discharge_current_ma < 0
+      ? 'settings.status.battery.charge-current'
+      : 'settings.status.battery.discharge-current', { current: Math.abs(battery.discharge_current_ma) }));
   }
 
   return (

@@ -562,6 +562,9 @@
         "external-power": "External power connected",
         "no-external-power": "Running on battery",
         "charge-current": "Charge current: {{current}} mA",
+        "input-voltage": "Input: {{voltage}} V",
+        "system-voltage": "System: {{voltage}} V",
+        "discharge-current": "Discharge current: {{current}} mA",
         "faults": {
           "title": "Charger faults",
           "input": "Problem with the power supply",

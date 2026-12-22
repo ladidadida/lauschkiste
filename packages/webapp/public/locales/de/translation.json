@@ -562,6 +562,9 @@
         "external-power": "Externe Stromversorgung angeschlossen",
         "no-external-power": "Läuft auf Akku",
         "charge-current": "Ladestrom: {{current}} mA",
+        "input-voltage": "Eingang: {{voltage}} V",
+        "system-voltage": "System: {{voltage}} V",
+        "discharge-current": "Entladestrom: {{current}} mA",
         "faults": {
           "title": "Fehler des Ladereglers",
           "input": "Problem mit dem Netzteil",

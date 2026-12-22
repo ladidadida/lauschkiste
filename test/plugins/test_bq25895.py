@@ -91,10 +91,30 @@ def test_charging_states_power_current_and_voltage():
     bus.registers.update({0x0B: 0b010_10_1_0_0, 0x11: 0x80 | 50, 0x12: 10})  # USB CDP, fast charging
     status = r.read()
     assert (status.charging_state, status.external_power, status.charge_current_ma) == ('charging', True, 500)
+    assert (status.vbus_mv, status.system_mv) == (2600 + 50 * 100, 2304)
+    bus.registers.update({0x0F: 70})
+    assert r.read().system_mv == 2304 + 70 * 20
     bus.registers.update({0x0B: 0b010_11_1_0_0})
     assert r.read().charging_state == 'full' and r.status().charge_current_ma == 0
     bus.registers.update({0x0B: 0b010_00_1_0_0})
     assert r.read().charging_state == 'not_charging'
+    bus.registers.update({0x11: 0})
+    assert r.read().vbus_mv == 0
+
+
+def test_the_monitor_reports_voltages_and_the_current_of_a_sensor_that_measures_it():
+    r, bus = reader()
+    bus.registers.update({0x0B: 0b010_10_1_0_0, 0x11: 0x80 | 24, 0x0F: 80})
+    state = monitor(r)[0].measure()
+    assert (state.vbus_mv, state.system_voltage_mv, state.discharge_current_ma) == (5000, 3904, None)
+
+    class Ina:
+        def voltage_mv(self):
+            return 3900
+
+        def current_ma(self):
+            return 420
+    assert monitor(Ina())[0].measure().discharge_current_ma == 420
 
 
 def test_faults_are_decoded_and_read_twice_because_the_register_latches():

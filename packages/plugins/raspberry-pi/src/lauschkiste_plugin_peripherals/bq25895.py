@@ -28,6 +28,7 @@ REG_THERMAL = 0x08
 REG_STATUS = 0x0B
 REG_FAULT = 0x0C
 REG_BATV = 0x0E
+REG_SYSV = 0x0F
 REG_VBUS = 0x11
 REG_ICHGR = 0x12
 REG_ID = 0x14
@@ -117,6 +118,8 @@ class ChargerStatus:
     external_power: bool
     charge_current_ma: int
     faults: List[str] = field(default_factory=list)
+    vbus_mv: int = 0                    # voltage at the power input; 0 without external power
+    system_mv: int = 0                  # voltage of the system rail (what the Raspberry Pi is supplied with)
 
 
 NTC_FAULTS = {0b010: 'ntc_cold', 0b011: 'ntc_hot', 0b101: 'ntc_cold', 0b110: 'ntc_hot'}
@@ -202,7 +205,11 @@ class Bq25895Reader:
             state = 'not_charging' if external else 'discharging'
         current = (self._read(REG_ICHGR) & 0x7F) * 50
         voltage = 2304 + (self._read(REG_BATV) & 0x7F) * 20
-        self._status = ChargerStatus(voltage, state, external, current if state == 'charging' else 0, faults)
+        vbus_register = self._read(REG_VBUS)
+        vbus = 2600 + (vbus_register & 0x7F) * 100 if vbus_register & 0x80 else 0
+        system = 2304 + (self._read(REG_SYSV) & 0x7F) * 20
+        self._status = ChargerStatus(voltage, state, external, current if state == 'charging' else 0, faults,
+                                     vbus, system)
         return self._status
 
     def voltage_mv(self) -> int:

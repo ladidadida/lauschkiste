@@ -30,6 +30,17 @@
           ],
           "default": null
         },
+        "discharge_current_ma": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "external_power": {
           "anyOf": [
             {
@@ -50,6 +61,28 @@
         "soc": {
           "type": "integer"
         },
+        "system_voltage_mv": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "vbus_mv": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "voltage_mv": {
           "type": "integer"
         },
@@ -66,7 +99,7 @@
     }
   },
   "extension_points": {},
-  "interface_version": "1.2",
+  "interface_version": "1.3",
   "kind": "plugin",
   "name": "battery",
   "needs": [
@@ -114,6 +147,17 @@
                 ],
                 "default": null
               },
+              "discharge_current_ma": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
               "external_power": {
                 "anyOf": [
                   {
@@ -133,6 +177,28 @@
               },
               "soc": {
                 "type": "integer"
+              },
+              "system_voltage_mv": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "vbus_mv": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
               },
               "voltage_mv": {
                 "type": "integer"

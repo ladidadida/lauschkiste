@@ -60,9 +60,10 @@ plugins:
 
 Mit dem Treiber `bq25895` richtet Lauschkiste den Laderegler ein und zeigt, was er tut. Unter Einstellungen → Status siehst du
 Ladestand und Spannung, den Zustand (entlädt, lädt, voll, oder lädt nicht, obwohl externe Stromversorgung angeschlossen ist),
-ob externe Stromversorgung angeschlossen ist, den Ladestrom und Fehler des Reglers (Problem mit dem Netzteil, zu heiß oder zu kalt,
+ob externe Stromversorgung angeschlossen ist, den Ladestrom, die Spannung am Stromeingang und an der Systemschiene (damit wird der Raspberry Pi versorgt) und Fehler des Reglers (Problem mit dem Netzteil, zu heiß oder zu kalt,
 Sicherheits-Timer abgelaufen, ...). Auf der Player-Seite und in der Kiosk-App erscheint ein kleines Akku-Symbol. Der Ladestand ist eine
-Schätzung aus der Spannung. Solange externe Stromversorgung angeschlossen ist, gibt es keine Warnung bei niedrigem Akkustand
+Schätzung aus der Spannung. Der BQ25895 kann den Strom aus dem Akku nicht messen; der Treiber `ina219` zeigt ihn als
+Entladestrom. Solange externe Stromversorgung angeschlossen ist, gibt es keine Warnung bei niedrigem Akkustand
 und kein Herunterfahren.
 
 | Einstellung | Bedeutung | Standard | Erlaubt |

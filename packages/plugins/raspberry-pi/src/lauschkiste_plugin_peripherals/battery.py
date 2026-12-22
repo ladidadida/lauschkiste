@@ -27,6 +27,11 @@ class BatteryState(BaseModel):
     charging_state: Optional[Literal['discharging', 'charging', 'full', 'not_charging']] = None
     external_power: Optional[bool] = None
     charge_current_ma: Optional[int] = None
+    #: Charger: voltage at the power input (0 without external power) and of the system rail
+    vbus_mv: Optional[int] = None
+    system_voltage_mv: Optional[int] = None
+    #: Current drawn from the battery (INA219 only; the BQ25895 cannot measure it); negative when it flows into it
+    discharge_current_ma: Optional[int] = None
     #: discharging etc. aside, what the charger reports as wrong (input, thermal_shutdown, safety_timer, ntc_hot, ...)
     faults: List[str] = Field(default_factory=list)
 
@@ -45,6 +50,9 @@ class Ina219Reader:
 
     def voltage_mv(self) -> int:
         return int(self._adc.supply_voltage() * 1000)
+
+    def current_ma(self) -> int:
+        return int(round(self._adc.current()))
 
 
 class Max17048Reader:
@@ -119,6 +127,7 @@ class BatteryMonitor:
         gauge = getattr(self._reader, 'soc', None)
         soc = gauge() if callable(gauge) else state_of_charge(voltage, self._empty, self._full)
         status = self._charger_status()
+        current = getattr(self._reader, 'current_ma', None)
         # On external power the voltage says nothing about the remaining charge: no warning, no shutdown
         on_power = bool(status and status.external_power)
         if status is not None and status.charging_state == 'full':
@@ -127,7 +136,9 @@ class BatteryMonitor:
             voltage_mv=voltage, soc=soc, warning=voltage < self._warning_mv and not on_power,
             **({} if status is None else {
                 'charging_state': status.charging_state, 'external_power': status.external_power,
-                'charge_current_ma': status.charge_current_ma, 'faults': status.faults}))
+                'charge_current_ma': status.charge_current_ma, 'faults': status.faults,
+                'vbus_mv': status.vbus_mv, 'system_voltage_mv': status.system_mv}),
+            **({'discharge_current_ma': current()} if callable(current) else {}))
         self._on_state(self.state)
         if on_power:
             self._warned = False
@@ -219,7 +230,7 @@ class Battery(Plugin):
     name = 'battery'
     setup_kind = 'peripheral'
     title = 'Battery'
-    interface_version = '1.2'
+    interface_version = '1.3'
     needs = ('i2c',)
     requires = {'hardware': '>=2.0,<3'}
     extras = ('battery',)
