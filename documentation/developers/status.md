@@ -54,5 +54,5 @@ the [roadmap](roadmap-core-architecture.md).
 
 ## Not carried over from Phoniebox 2.x and the first future3 versions
 
-Spotify, the card synchronisation between boxes, the idle shutdown timer, the old GPIO configuration file format, the C command line client and
-ZeroMQ. Some may come back as plugins.
+The card synchronisation between boxes, the idle shutdown timer, the old GPIO configuration file format, the C command line client and
+ZeroMQ. Some may come back as plugins. Spotify has: the plugin [Spotify](spotify.md) (Connect receiver, not tried on a real box yet).

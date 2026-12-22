@@ -1,0 +1,60 @@
+{
+  "events": {},
+  "extension_points": {},
+  "interface_version": "1.1",
+  "kind": "plugin",
+  "name": "spotify",
+  "operations": {
+    "status": {
+      "args": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "kind": "query",
+      "method": "GET",
+      "path": "/api/v1/spotify/status",
+      "returns": {
+        "properties": {
+          "account": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "installed": {
+            "type": "boolean"
+          },
+          "running": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "installed",
+          "running"
+        ],
+        "type": "object"
+      }
+    }
+  },
+  "requires": {
+    "library": ">=1.2,<2",
+    "player": ">=8.0,<9"
+  }
+}

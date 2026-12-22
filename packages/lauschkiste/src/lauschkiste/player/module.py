@@ -285,7 +285,8 @@ class Player(CoreModule):
                 except Exception:
                     song = None
             entries.append(QueueEntry(position=position, file=file, title=(song.title if song else None)
-                                      or item.get('title'), duration=song.duration if song else None))
+                                      or item.get('title'),
+                                      duration=(song.duration if song else None) or item.get('duration')))
         return entries
 
     @action(path='/stop-after-current')
