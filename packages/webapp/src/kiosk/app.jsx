@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { BottomNavigation, BottomNavigationAction, Box, CssBaseline } from '@mui/material';
 import { ThemeProvider } from '@mui/material/styles';
 
+import BatteryIndicator from '../components/general/battery-indicator';
 import { startPage, visiblePages } from './pages-list';
 import PlayerPage from './pages/player';
 import {
@@ -88,6 +89,12 @@ const Shell = ({ settings }) => {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
+      <BatteryIndicator
+        sx={{
+          backgroundColor: 'rgba(0, 0, 0, 0.45)', borderRadius: 1, color: '#fff', padding: '2px 8px',
+          position: 'fixed', right: 8, top: 8, zIndex: 10,
+        }}
+      />
       <Box component="main" sx={{ flex: 1, minHeight: 0, overflowY: 'auto', touchAction: 'pan-y' }}>
         {content()}
       </Box>

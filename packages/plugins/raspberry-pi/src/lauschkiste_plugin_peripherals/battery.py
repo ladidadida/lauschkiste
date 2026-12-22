@@ -1,7 +1,8 @@
 """The battery plugin: voltage and state of charge from a sensor, warning and shutdown levels.
 
-Drivers: INA219 (voltage), MAX17048 (fuel gauge with its own state of charge), simulator. Both
-sensors are on I²C; ``i2c_bus`` is the Linux bus number (``/dev/i2c-1`` on a Raspberry Pi).
+Drivers: INA219 (voltage), MAX17048 (fuel gauge with its own state of charge), BQ25895 (charger:
+configures the charging and reports the charging state, see ``bq25895.py``), simulator. The sensors
+are on I²C; ``i2c_bus`` is the Linux bus number (``/dev/i2c-1`` on a Raspberry Pi).
 """
 
 import logging
@@ -13,6 +14,8 @@ from pydantic import BaseModel, Field
 from lauschkiste.contract import ActionEntry, Plugin, event, query
 from lauschkiste.box.hardware import Claim
 
+from lauschkiste_plugin_peripherals import bq25895
+
 logger = logging.getLogger('lauschkiste.battery')
 
 
@@ -20,6 +23,12 @@ class BatteryState(BaseModel):
     voltage_mv: int
     soc: int
     warning: bool
+    #: Only with a charger (BQ25895): discharging, charging, full or not_charging (external power, not charging)
+    charging_state: Optional[Literal['discharging', 'charging', 'full', 'not_charging']] = None
+    external_power: Optional[bool] = None
+    charge_current_ma: Optional[int] = None
+    #: discharging etc. aside, what the charger reports as wrong (input, thermal_shutdown, safety_timer, ntc_hot, ...)
+    faults: List[str] = Field(default_factory=list)
 
 
 class VoltageReader(Protocol):
@@ -109,9 +118,20 @@ class BatteryMonitor:
         voltage = int(round(self._filtered))
         gauge = getattr(self._reader, 'soc', None)
         soc = gauge() if callable(gauge) else state_of_charge(voltage, self._empty, self._full)
-        self.state = BatteryState(voltage_mv=voltage, soc=soc, warning=voltage < self._warning_mv)
+        status = self._charger_status()
+        # On external power the voltage says nothing about the remaining charge: no warning, no shutdown
+        on_power = bool(status and status.external_power)
+        if status is not None and status.charging_state == 'full':
+            soc = 100
+        self.state = BatteryState(
+            voltage_mv=voltage, soc=soc, warning=voltage < self._warning_mv and not on_power,
+            **({} if status is None else {
+                'charging_state': status.charging_state, 'external_power': status.external_power,
+                'charge_current_ma': status.charge_current_ma, 'faults': status.faults}))
         self._on_state(self.state)
-        if voltage < self._shutdown_mv:
+        if on_power:
+            self._warned = False
+        elif voltage < self._shutdown_mv:
             logger.warning(f"Battery at {voltage} mV, below {self._shutdown_mv} mV: shutting down")
             self._on_shutdown()
         elif voltage < self._warning_mv and not self._warned:
@@ -121,6 +141,10 @@ class BatteryMonitor:
         elif voltage >= self._warning_mv:
             self._warned = False
         return self.state
+
+    def _charger_status(self) -> Any:
+        status = getattr(self._reader, 'status', None)
+        return status() if callable(status) else None
 
     def _run(self):
         while not self._stop.is_set():
@@ -142,12 +166,13 @@ class BatteryMonitor:
 SENSORS = {
     'max17048': 'MAX17048 fuel gauge (Adafruit, SparkFun LiPo boards)',
     'ina219': 'INA219 current/voltage sensor',
+    'bq25895': 'BQ25895 battery charger (charge control and charging state)',
     'simulator': 'Simulator, for trying it out',
 }
 
 
 class BatterySettings(BaseModel):
-    driver: Literal['ina219', 'max17048', 'simulator'] = Field('max17048', title='Sensor',
+    driver: Literal['ina219', 'max17048', 'bq25895', 'simulator'] = Field('max17048', title='Sensor',
                                                                json_schema_extra={'setup': SENSORS})
     i2c_bus: int = Field(1, ge=0, le=20, title='I²C bus', description='Linux bus number (/dev/i2c-1 is 1)')
     shunt_ohms: float = Field(0.1, gt=0, title='Shunt resistor (ohms)', description='INA219 only')
@@ -156,6 +181,23 @@ class BatterySettings(BaseModel):
     warning_voltage: int = Field(3300, ge=0, title='Warn below (mV)')
     shutdown_voltage: int = Field(3000, ge=0, title='Shut down below (mV)')
     interval_sec: float = Field(10, ge=1, le=600, title='Measure every (seconds)')
+    charge_current_ma: int = Field(512, ge=64, le=2048, multiple_of=64, title='Charge current (mA)',
+                                   description='BQ25895 only')
+    charge_voltage_mv: int = Field(4192, ge=3840, le=4400, multiple_of=16, title='Charge voltage (mV)',
+                                   description='BQ25895 only; 4192 for a normal LiPo/Li-ion cell')
+    precharge_current_ma: int = Field(128, ge=64, le=1024, multiple_of=64, title='Precharge current (mA)',
+                                      description='BQ25895 only; while the battery is deeply discharged')
+    termination_current_ma: int = Field(128, ge=64, le=1024, multiple_of=64, title='Termination current (mA)',
+                                        description='BQ25895 only; charging ends when it falls below this')
+    input_current_limit_ma: Optional[int] = Field(None, ge=100, le=3250, multiple_of=50,
+                                                  title='Input current limit (mA)',
+                                                  description='BQ25895 only; automatic by default')
+    min_system_voltage_mv: int = Field(3500, ge=3000, le=3700, multiple_of=100, title='Minimum system voltage (mV)',
+                                       description='BQ25895 only')
+    temperature_limit_c: Literal[60, 80, 100, 120] = Field(80, title='Temperature limit of the charger (°C)',
+                                                           description='BQ25895 only; it reduces the current above this')
+    safety_timer_h: Literal[5, 8, 12, 20] = Field(12, title='Safety timer (hours)',
+                                                  description='BQ25895 only; charging stops after this time')
     warning_action: Optional[ActionEntry] = Field(None, title='When the battery runs low')
 
 
@@ -177,7 +219,7 @@ class Battery(Plugin):
     name = 'battery'
     setup_kind = 'peripheral'
     title = 'Battery'
-    interface_version = '1.1'
+    interface_version = '1.2'
     needs = ('i2c',)
     requires = {'hardware': '>=2.0,<3'}
     extras = ('battery',)
@@ -208,9 +250,11 @@ class Battery(Plugin):
             return Ina219Reader(float(config.get('shunt_ohms', 0.1)), bus)
         if driver == 'max17048':
             return Max17048Reader(bus)
+        if driver == 'bq25895':
+            return bq25895.Bq25895Reader(bq25895.ChargerSettings.from_config(config), bus)
         if driver == 'simulator':
             return SimulatedReader()
-        raise ValueError(f"Unknown battery driver '{driver}' (known: ina219, max17048, simulator)")
+        raise ValueError(f"Unknown battery driver '{driver}' (known: ina219, max17048, bq25895, simulator)")
 
     def _create_monitor(self, config) -> BatteryMonitor:
         warning = config.get('warning_action')
