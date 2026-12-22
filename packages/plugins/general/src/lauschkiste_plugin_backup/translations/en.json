@@ -1,0 +1,8 @@
+{
+  "plugins": {
+    "backup": {
+      "name": "Backup (Nextcloud)",
+      "description": "Backs up settings, cards and playlists to a Nextcloud or other WebDAV server, and restores them."
+    }
+  }
+}
