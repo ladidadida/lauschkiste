@@ -1,5 +1,31 @@
 {
   "plugins": {
+    "amplifier": {
+      "name": "Verstärker (Stummschaltung, Abschaltung)",
+      "description": "Schaltet den Verstärker stumm, solange nichts spielt, und fährt ihn im Leerlauf herunter, über die Pins MUTE und SHDN eines PAM8403.",
+      "fields": {
+        "shdn_pin": {
+          "label": "Abschalt-Pin (SHDN)",
+          "help": "Mit SHDN des Verstärkers verbunden (low = abgeschaltet)"
+        },
+        "mute_pin": {
+          "label": "Stumm-Pin (MUTE)",
+          "help": "Mit MUTE des Verstärkers verbunden (low = stumm)"
+        },
+        "unmute_delay": {
+          "label": "Verzögerung beim Einschalten des Tons (Sekunden)",
+          "help": "Wartezeit zwischen Aufwecken des Verstärkers und Aufheben der Stummschaltung"
+        },
+        "mute_delay": {
+          "label": "Verzögerung beim Stummschalten (Sekunden)",
+          "help": "Wartezeit zwischen Pause oder Stopp und Stummschaltung"
+        },
+        "idle_timeout": {
+          "label": "Leerlaufzeit (Sekunden)",
+          "help": "Zeit ohne Wiedergabe, bevor der Verstärker abgeschaltet wird"
+        }
+      }
+    },
     "battery": {
       "name": "Akku",
       "description": "Überwacht den Akku: zeigt den Ladestand, warnt bei niedrigem Stand und fährt die Box sauber herunter, bevor er leer ist.",

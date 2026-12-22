@@ -1,5 +1,31 @@
 {
   "plugins": {
+    "amplifier": {
+      "name": "Amplifier (mute, shutdown)",
+      "description": "Mutes the amplifier while nothing plays and shuts it down when idle, through the MUTE and SHDN pins of a PAM8403.",
+      "fields": {
+        "shdn_pin": {
+          "label": "Shutdown pin (SHDN)",
+          "help": "Connected to SHDN of the amplifier (low = shut down)"
+        },
+        "mute_pin": {
+          "label": "Mute pin (MUTE)",
+          "help": "Connected to MUTE of the amplifier (low = muted)"
+        },
+        "unmute_delay": {
+          "label": "Unmute delay (seconds)",
+          "help": "Wait between waking the amplifier and unmuting it"
+        },
+        "mute_delay": {
+          "label": "Mute delay (seconds)",
+          "help": "Wait between pause or stop and muting"
+        },
+        "idle_timeout": {
+          "label": "Idle timeout (seconds)",
+          "help": "Time without playing before the amplifier is shut down"
+        }
+      }
+    },
     "battery": {
       "name": "Battery",
       "description": "Watches the battery: shows the charge, warns when it is low and shuts the box down cleanly before it runs empty.",
