@@ -1,7 +1,19 @@
 {
-  "events": {},
+  "events": {
+    "active": {
+      "properties": {
+        "active": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "active"
+      ],
+      "type": "object"
+    }
+  },
   "extension_points": {},
-  "interface_version": "1.0",
+  "interface_version": "1.1",
   "kind": "core",
   "name": "jingle",
   "operations": {

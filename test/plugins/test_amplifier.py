@@ -117,3 +117,33 @@ def test_plugin_reads_the_play_state_from_status_events():
     plugin._on_status('player.status', {'state': 'pause'})
     plugin._on_status('player.status', None)
     assert seen == [True, False]
+
+
+def test_a_sound_keeps_the_amplifier_awake_like_playing():
+    plugin = Amplifier()
+    seen = []
+
+    class Control:
+        def set_playing(self, playing):
+            seen.append(playing)
+
+    plugin._on_sound('jingle.active', {'active': True})  # before the pins are open: remembered
+    plugin._control = Control()
+    plugin._apply()
+    plugin._on_status('player.status', {'state': 'pause'})
+    plugin._on_sound('jingle.active', {'active': False})
+    assert seen == [True, True, False]
+
+
+def test_stop_keeps_the_amplifier_on_for_the_shutdown_sound_then_powers_down(monkeypatch):
+    from lauschkiste_plugin_peripherals import amplifier
+    monkeypatch.setattr(amplifier, 'SHUTDOWN_SOUND_HOLD', 0.1)
+    monkeypatch.setattr(Amplifier, '_shutdown_sound', lambda self: True)
+    log = []
+    control = AmplifierControl(Pin(log, 'shdn'), Pin(log, 'mute'), 0.0, 0.0, 0.0)
+    plugin = Amplifier()
+    plugin._control = control
+    (thread,) = plugin.stop()
+    assert control.awake
+    thread.join(2)
+    assert not control.awake and not control.unmuted

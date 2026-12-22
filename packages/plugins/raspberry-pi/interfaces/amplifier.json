@@ -1,7 +1,7 @@
 {
   "events": {},
   "extension_points": {},
-  "interface_version": "1.0",
+  "interface_version": "1.1",
   "kind": "plugin",
   "name": "amplifier",
   "needs": [
@@ -10,6 +10,7 @@
   "operations": {},
   "requires": {
     "hardware": ">=2.0,<3",
+    "jingle": ">=1.1,<2",
     "player": ">=8.0,<9"
   }
 }

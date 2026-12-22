@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 
 import lauschkiste.common.paths
 from lauschkiste.player.audio_output import play_file
-from lauschkiste.contract import CoreModule, OperationError, action
+from lauschkiste.contract import CoreModule, OperationError, action, event
 
 logger = logging.getLogger('lauschkiste.player.jingle')
 
@@ -34,18 +34,28 @@ class JingleSettings(BaseModel):
                                   description='Percent of the current volume (empty: 100)')
 
 
+class JingleActive(BaseModel):
+    """Whether a sound is playing."""
+    active: bool
+
+
 class Jingle(CoreModule):
     """Plays the startup sound when ready and the shutdown sound when stopping."""
 
     name = 'jingle'
-    interface_version = '1.0'
+    interface_version = '1.1'
     concurrency = 'threadsafe'
     settings = JingleSettings
+
+    #: A sound starts or ends (an amplifier that is muted while nothing plays wakes up for it)
+    active = event('active', JingleActive)
 
     def __init__(self):
         self._ctx = None
         self._executor = None
         self._stopping = threading.Event()
+        self._playing = 0
+        self._playing_lock = threading.Lock()
 
     def start(self, ctx) -> None:
         self._ctx = ctx
@@ -58,11 +68,23 @@ class Jingle(CoreModule):
         volume = self._ctx.config.get('volume', default=None)
         return 100 if volume is None else max(0, min(100, int(volume)))
 
+    def _announce(self, change: int) -> None:
+        with self._playing_lock:
+            self._playing += change
+            active = self._playing > 0
+        try:
+            self._ctx.publish(self.active, JingleActive(active=active))
+        except Exception as error:
+            logger.debug(f"Could not publish the sound state: {error}")
+
     def _play(self, sound: str, key: str = 'startup_sound') -> None:
+        self._announce(1)
         try:
             play_file(str(sound_path(sound, key)), self._volume(), should_stop=self._stopping.is_set)
         except Exception as error:
             logger.error(f"Could not play '{sound}': {error.__class__.__name__}: {error}")
+        finally:
+            self._announce(-1)
 
     def ready(self) -> None:
         sound = self._ctx.config.get('startup_sound', default='default')

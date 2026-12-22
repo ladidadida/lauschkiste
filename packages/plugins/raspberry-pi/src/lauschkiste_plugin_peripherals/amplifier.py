@@ -11,6 +11,8 @@ Paused or stopped         high  low
 Idle, booting, shut down  low   low
 ========================  ====  ====
 
+The startup and shutdown sounds of the ``jingle`` module count as playing, so they are heard too.
+
 Playing wakes the amplifier (SHDN high) and unmutes it ``unmute_delay`` seconds later, so the wake-up
 pop is not heard. Pause and stop mute it after ``mute_delay`` seconds, and after ``idle_timeout``
 seconds without playing it is shut down (muted first). Stopping the plugin (shutdown of the box) mutes
@@ -22,6 +24,7 @@ of the PAM8403 has an internal pull-up).
 
 import logging
 import threading
+import time
 from typing import Any, Callable, List, Optional
 
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -35,6 +38,8 @@ logger = logging.getLogger('lauschkiste.amplifier')
 
 #: Pause between muting and shutting down when the plugin stops
 STOP_GAP = 0.05
+#: How long the amplifier stays on when the box stops, for the shutdown sound (the jingle module waits 3 s for it)
+SHUTDOWN_SOUND_HOLD = 3.5
 
 
 class AmplifierSettings(BaseModel):
@@ -164,9 +169,9 @@ class Amplifier(Plugin):
     name = 'amplifier'
     setup_kind = 'peripheral'
     title = 'Amplifier (mute, shutdown)'
-    interface_version = '1.0'
+    interface_version = '1.1'
     needs = ('gpio',)
-    requires = {'hardware': '>=2.0,<3', 'player': '>=8.0,<9'}
+    requires = {'hardware': '>=2.0,<3', 'player': '>=8.0,<9', 'jingle': '>=1.1,<2'}
     extras = ('gpio',)
     settings = AmplifierSettings
     pin_factory = None
@@ -175,10 +180,15 @@ class Amplifier(Plugin):
         self._ctx: Any = None
         self._control: Optional[AmplifierControl] = None
         self._devices: List[Any] = []
+        self._player_playing = False
+        self._sound_playing = False
 
     def start(self, ctx) -> None:
         self._ctx = ctx
         ctx.modules.hardware.claims.register('amplifier', AmplifierClaims(ctx))
+        # Subscribe early: the startup sound may begin before the pins are open; ready() applies what was seen
+        ctx.subscribe('player.status', self._on_status)
+        ctx.subscribe('jingle.active', self._on_sound)
 
     def ready(self) -> None:
         config = self._ctx.config.as_dict()
@@ -194,22 +204,53 @@ class Amplifier(Plugin):
         self._devices = [mute, shdn]
         self._control = AmplifierControl(shdn, mute, float(config.get('unmute_delay', 0.1)),
                                          float(config.get('mute_delay', 1.0)), float(config.get('idle_timeout', 60.0)))
-        self._ctx.subscribe('player.status', self._on_status)
+        self._apply()
         logger.info(f"Amplifier: shutdown {shdn_pin}, mute {mute_pin}")
 
     def stop(self):
-        if self._control is not None:
-            self._control.close()
-        for device in self._devices:
+        control, devices = self._control, self._devices
+        self._control, self._devices = None, []
+        if control is None:
+            return []
+        hold = SHUTDOWN_SOUND_HOLD if self._shutdown_sound() else 0.0
+        if hold:
+            # The jingle module stops after this one and plays the shutdown sound: keep the amplifier on for it
+            control.set_playing(True)
+        thread = threading.Thread(target=self._power_down, args=(control, devices, hold), name='amplifier.stop')
+        thread.start()
+        return [thread]
+
+    def _shutdown_sound(self) -> bool:
+        from lauschkiste.common import cfghandler
+        try:
+            return bool(cfghandler.get_handler('lauschkiste').get('jingle', 'shutdown_sound', default='default'))
+        except Exception:
+            return False
+
+    @staticmethod
+    def _power_down(control, devices, hold: float) -> None:
+        time.sleep(hold)
+        control.close()
+        for device in devices:
             try:
                 device.close()
             except Exception as error:
                 logger.debug(f"Closing an amplifier pin failed: {error}")
-        self._devices = []
-        return []
 
     def _on_status(self, _topic: str, payload: Optional[Any]) -> None:
-        if payload is None or self._control is None:
+        if payload is None:
             return
         state = payload.get('state') if isinstance(payload, dict) else getattr(payload, 'state', None)
-        self._control.set_playing(state == 'play')
+        self._player_playing = state == 'play'
+        self._apply()
+
+    def _on_sound(self, _topic: str, payload: Optional[Any]) -> None:
+        if payload is None:
+            return
+        active = payload.get('active') if isinstance(payload, dict) else getattr(payload, 'active', None)
+        self._sound_playing = bool(active)
+        self._apply()
+
+    def _apply(self) -> None:
+        if self._control is not None:
+            self._control.set_playing(self._player_playing or self._sound_playing)
