@@ -6,6 +6,7 @@ from lauschkiste_cli.setup.steps.extra_plugins import ExtraPluginsStep
 from lauschkiste_cli.setup.steps.extras import AudioStep, AutohotspotStep, KioskStep, SambaStep
 from lauschkiste_cli.setup.steps.lauschkiste import PluginsStep, RfidStep, ServiceStep, WebPortStep
 from lauschkiste_cli.setup.steps.peripherals import PeripheralOptionsStep, PeripheralsStep
+from lauschkiste_cli.setup.steps.spotify import SpotifyStep
 from lauschkiste_cli.setup.steps.system import PackagesStep, WelcomeStep
 
 
@@ -14,5 +15,5 @@ def all_steps() -> List[Step]:
     ``device.with_device_steps``: its options right after the device, the boot configuration last because it follows
     from everything chosen."""
     return [DeviceStep(), PackagesStep(), PluginsStep(), ServiceStep(), WebPortStep(), AudioStep(), SambaStep(),
-            KioskStep(), AutohotspotStep(), WelcomeStep(), ExtraPluginsStep(), PeripheralsStep(),
+            SpotifyStep(), KioskStep(), AutohotspotStep(), WelcomeStep(), ExtraPluginsStep(), PeripheralsStep(),
             PeripheralOptionsStep(), RfidStep()]

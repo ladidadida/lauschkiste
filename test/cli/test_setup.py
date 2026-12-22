@@ -720,3 +720,93 @@ def test_the_samba_password_is_asked_with_the_questions_and_not_stored(tmp_path,
     ctx.answers.update({'samba': True, 'samba_password': 'long enough password'})
     from lauschkiste_cli.setup import _stored_answers
     assert 'samba_password' not in _stored_answers([SambaStep()], ctx, {})
+
+
+# --- spotify ----------------------------------------------------------------------------------
+
+def _spotify_archive(content=b'#!/bin/sh\n'):
+    import io
+    import tarfile
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode='w:gz') as tar:
+        for name, data in (('README.md', b'readme'), ('go-librespot', content)):
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            tar.addfile(info, io.BytesIO(data))
+    return buffer.getvalue()
+
+
+@pytest.fixture
+def spotify_release(monkeypatch):
+    """A fake release: the archives of all variants are the same, downloads are counted."""
+    import hashlib
+    from lauschkiste_cli.setup import spotify
+    archive = _spotify_archive()
+    monkeypatch.setattr(spotify, 'ARCHIVES', {variant: (name, hashlib.sha256(archive).hexdigest())
+                                              for variant, (name, _) in spotify.ARCHIVES.items()})
+    downloads = []
+    monkeypatch.setattr(spotify, 'download', lambda url: downloads.append(url) or archive)
+    monkeypatch.setattr(spotify, 'runs', lambda path: True)
+    return downloads
+
+
+def test_spotify_setup_installs_the_receiver_and_enables_the_plugin(tmp_path, home, extras, spotify_release):
+    from lauschkiste_cli.setup import spotify
+    system = FakeSystem(tmp_path / 'root')
+    failed, ctx = setup_run(system, home, answers={'spotify': True})
+    assert failed == 0
+    assert spotify.binary_path() == home / 'bin' / 'go-librespot'
+    assert spotify.binary_path().read_bytes() == b'#!/bin/sh\n'
+    assert spotify.binary_path().stat().st_mode & 0o111
+    assert spotify.installed_record()['version'] == spotify.VERSION
+    assert 'spotify' in ctx.enabled_plugins()
+    assert len(spotify_release) == 1 and spotify_release[0].endswith('go-librespot_linux_arm64.tar.gz')
+    assert any('Spotify' in note for note in ctx.notes)
+
+    failed, _ = setup_run(system, home, names=['spotify'], answers={'spotify': True}, check_only=True)
+    assert failed == 0
+    setup_run(system, home, answers={'spotify': True})
+    assert len(spotify_release) == 1
+
+
+def test_spotify_is_off_unless_chosen(tmp_path, home, extras, spotify_release):
+    system = FakeSystem(tmp_path / 'root')
+    failed, ctx = setup_run(system, home, answers={'spotify': False})
+    assert failed == 0 and spotify_release == []
+    assert 'spotify' not in ctx.enabled_plugins()
+
+
+def test_spotify_refuses_an_archive_with_the_wrong_checksum(tmp_path, home, monkeypatch):
+    from lauschkiste_cli.setup import spotify
+    from lauschkiste_cli.setup.system import SetupError
+    monkeypatch.setattr(spotify, 'download', lambda url: _spotify_archive(b'changed'))
+    with pytest.raises(SetupError, match='checksum'):
+        spotify.install(FakeSystem(tmp_path / 'root'))
+    assert not spotify.binary_path().exists()
+
+
+def test_spotify_tries_the_other_arm_build_when_the_first_does_not_run(tmp_path, home, spotify_release, monkeypatch):
+    from lauschkiste_cli.setup import spotify
+
+    class PiZero(FakeSystem):
+        def architecture(self):
+            return 'armv6'
+
+    system = PiZero(tmp_path / 'root', pi=True)
+    assert spotify.variants(system) == ['armv6_rpi', 'armv6']
+    attempts = []
+    monkeypatch.setattr(spotify, 'runs', lambda path: attempts.append(path) or len(attempts) > 1)
+    assert spotify.install(system) == 'armv6'
+    assert [url.rsplit('/', 1)[-1] for url in spotify_release] == ['go-librespot_linux_armv6_rpi.tar.gz',
+                                                                   'go-librespot_linux_armv6.tar.gz']
+    assert spotify.binary_path().exists() and not spotify.binary_path().with_name('go-librespot.new').exists()
+
+
+def test_spotify_has_no_build_for_other_machines(tmp_path, home):
+    from lauschkiste_cli.setup import spotify
+
+    class Odd(FakeSystem):
+        def architecture(self):
+            return 'riscv64'
+
+    assert spotify.variants(Odd(tmp_path / 'root')) == []

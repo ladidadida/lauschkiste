@@ -30,6 +30,7 @@ attached to it (the peripherals) and their options. Each step looks first and on
 | `port` | the web page on port 80, so the address needs no `:5556` |
 | `audio` | chooses the audio outputs ([Sound](../using/sound.md)) |
 | `samba` | the library as a network folder ([Music](../using/music.md)) |
+| `spotify` | Spotify (Premium account needed): installs the receiver go-librespot and enables the plugin; afterwards choose the box as the speaker in the Spotify app once |
 | `rfid` | the RFID reader ([RFID readers](../hardware/readers.md)) |
 | `kiosk` | the web page on an attached screen ([A screen](../hardware/screen.md)) |
 | `autohotspot` | the box's own WiFi ([Away from home](../using/wifi-hotspot.md)) |
