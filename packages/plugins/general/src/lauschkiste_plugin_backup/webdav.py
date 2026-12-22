@@ -48,7 +48,8 @@ def folder_url(server_url: str, username: str, folder: str = '', webdav_url: str
 
     ``webdav_url`` (any WebDAV folder) is used as given. Otherwise ``server_url`` is a Nextcloud address
     (``https://cloud.example.org``, optionally already ending in ``/remote.php/dav/files/<user>``) and the
-    folder is a path below the user's files."""
+    folder is a path below the user's files. An address that already is a WebDAV address (e.g. an ownCloud
+    Infinite Scale space, ``https://host/dav/spaces/<id>/backups``) is used as given, the folder below it."""
     parts = [segment for segment in folder.strip().split('/') if segment]
     if webdav_url.strip():
         base = webdav_url.strip().rstrip('/')
@@ -56,13 +57,19 @@ def folder_url(server_url: str, username: str, folder: str = '', webdav_url: str
         server = server_url.strip().rstrip('/')
         if not server:
             return ''
-        if NEXTCLOUD_PATH in server:
+        if NEXTCLOUD_PATH in server or _is_webdav_address(server):
             base = server
         else:
             if not username:
                 return ''
             base = f'{server}{NEXTCLOUD_PATH}{quote(username, safe="")}'
     return base + ''.join('/' + quote(segment, safe='') for segment in parts) + '/'
+
+
+def _is_webdav_address(url: str) -> bool:
+    """Whether a server address already points into WebDAV (``/dav/...`` or ``/webdav``) and needs no path added."""
+    segments = [segment for segment in urlsplit(url).path.split('/') if segment]
+    return 'dav' in segments or 'webdav' in segments
 
 
 class WebDavClient:
