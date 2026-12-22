@@ -37,6 +37,7 @@ Karten.
 - [Aktualisieren und entfernen](maintenance/update-uninstall.md)
 - [Wenn etwas nicht klappt](maintenance/troubleshooting.md)
 - [Einstellungen und Dateien](maintenance/configuration.md)
+- [Sicherung auf einer Nextcloud](maintenance/backup.md)
 - [Die Befehle `lauschctl` und `lauschkiste`](maintenance/commands.md)
 - [Wie es funktioniert](maintenance/how-it-works.md)
 

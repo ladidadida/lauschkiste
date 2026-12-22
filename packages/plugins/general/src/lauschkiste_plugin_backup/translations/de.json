@@ -1,0 +1,41 @@
+{
+  "plugins": {
+    "backup": {
+      "name": "Sicherung (Nextcloud)",
+      "description": "Sichert Einstellungen, Karten und Playlists auf einer Nextcloud oder einem anderen WebDAV-Server und stellt sie wieder her.",
+      "fields": {
+        "server_url": {
+          "label": "Nextcloud-Adresse",
+          "help": "Zum Beispiel https://cloud.example.org (die WebDAV-Adresse wird daraus gebildet)"
+        },
+        "username": {
+          "label": "Benutzername",
+          "help": "Dein Nextcloud-Kontoname, zu sehen unter Einstellungen, Persönliche Informationen"
+        },
+        "password": {
+          "label": "Passwort",
+          "help": "Bei Zwei-Faktor-Anmeldung ein App-Passwort nehmen (Nextcloud: Einstellungen, Sicherheit). Leer lassen, um das gespeicherte zu behalten."
+        },
+        "folder": {
+          "label": "Ordner",
+          "help": "In den Dateien dieses Benutzers; wird angelegt, falls er fehlt"
+        },
+        "webdav_url": {
+          "label": "WebDAV-Adresse (andere Server)",
+          "help": "Statt der Nextcloud-Adresse die volle Adresse eines WebDAV-Ordners"
+        },
+        "verify_tls": {
+          "label": "Zertifikat des Servers prüfen",
+          "help": "Nur für einen Server mit selbstsigniertem Zertifikat im eigenen Netz ausschalten"
+        },
+        "schedule": {
+          "label": "Automatisch sichern"
+        },
+        "keep_last": {
+          "label": "Aufzubewahrende Sicherungen",
+          "help": "Ältere Sicherungen dieser Box werden vom Server gelöscht, sobald eine neue gelungen ist"
+        }
+      }
+    }
+  }
+}

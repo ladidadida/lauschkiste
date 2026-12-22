@@ -110,6 +110,8 @@ ci/                CI helper scripts: build_wheels.sh, test_install.sh (install.
     password from the web app; `lauschctl setup samba` enables it), `audiobookshelf` (books of an Audiobookshelf
     server at `audiobooks.sources`, resolver at `player.resolvers`; `documentation/developers/audiobookshelf.md`) and
     the directories (podcast and radio search services at `podcasts.directories` and `radio.directories`).
+    `backup` (settings, cards and playlists to a Nextcloud/WebDAV server, manually or scheduled; restore and delete are
+    plain routes so cards can't trigger them; `documentation/en/maintenance/backup.md`).
   - `raspberry-pi` (`lauschkiste-plugins-raspberry-pi`): `device_raspberry_pi` (pins, interfaces, sound cards, power,
     firmware health, and its setup steps; `lauschctl setup` enables it on a Pi) and the peripherals (`gpio_controls`,
     `battery`, `power_button`, `phat_beat`, see `documentation/developers/hardware.md`).

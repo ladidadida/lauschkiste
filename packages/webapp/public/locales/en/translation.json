@@ -902,6 +902,20 @@
       "de": "Deutsch",
       "en": "English",
       "hint": "Applies to every device. Choose a language here if the browser, e.g. the screen on the box, has none of its own."
+    },
+    "backup": {
+      "title": "Test and back up now",
+      "help": "Save the settings above first. \"Test connection\" tries the login and creates the folder on the server. \"Back up now\" copies settings, cards and playlists there.",
+      "check": "Test connection",
+      "run": "Back up now",
+      "check-ok": "Connected. The folder is ready.",
+      "run-ok": "Backup done.",
+      "error": "That did not work.",
+      "not-configured": "Enter the Nextcloud address and user name above and save first.",
+      "plugin-off": "The plugin is not running. Restart Lauschkiste after enabling it.",
+      "last-success": "Last backup: {{date}}",
+      "last-error": "The last attempt failed: {{error}}",
+      "none": "No backups on the server yet."
     }
   },
   "help": {
