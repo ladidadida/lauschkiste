@@ -53,8 +53,13 @@ export default function Navigation() {
       sx={{
         width: '100%',
         position: 'fixed',
-        bottom: '0px',
+        bottom: 0,
+        left: 0,
         height: '65px',
+        // Own compositing layer: mobile browsers otherwise leave a fixed bar off-screen after the address bar
+        // collapses, until the next scroll.
+        transform: 'translateZ(0)',
+        willChange: 'transform',
         zIndex: (theme) => theme.zIndex.appBar,
       }}
     >
