@@ -20,6 +20,8 @@ def wanted_plugins(ctx: Context) -> List[str]:
     names = [device] if device else []
     if ctx.answer('samba'):
         names.append('samba')
+    if ctx.answer('spotify') and 'spotify' in plugins.installed():
+        names.append('spotify')
     names += [name for name in DEFAULT_PLUGINS if name in plugins.installed()]
     return names
 

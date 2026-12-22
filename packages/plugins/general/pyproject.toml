@@ -1,7 +1,7 @@
 [project]
 name = "lauschkiste-plugins"
 version = "0.1.0a11"
-description = "Lauschkiste plugins: computers as devices, RFID readers, Samba, Audiobookshelf, ARD Sounds, podcast and radio directories"
+description = "Lauschkiste plugins: computers as devices, RFID readers, Samba, Audiobookshelf, ARD Sounds, Spotify, Nextcloud backup, podcast and radio directories"
 license = "MIT"
 requires-python = ">=3.11"
 readme = "README.md"
@@ -67,6 +67,8 @@ audiobookshelf = "lauschkiste_plugin_audiobookshelf:Audiobookshelf"
 podcast_directories = "lauschkiste_plugin_directories:PodcastDirectories"
 radio_directories = "lauschkiste_plugin_directories:RadioDirectories"
 ard_sounds = "lauschkiste_plugin_ard_sounds:ArdSounds"
+spotify = "lauschkiste_plugin_spotify:Spotify"
+backup = "lauschkiste_plugin_backup:Backup"
 
 [tool.uv.sources]
 lauschkiste-core = { workspace = true }
@@ -80,8 +82,10 @@ build-backend = "hatchling.build"
 packages = [
   "src/lauschkiste_plugin_ard_sounds",
   "src/lauschkiste_plugin_audiobookshelf",
+  "src/lauschkiste_plugin_backup",
   "src/lauschkiste_plugin_device_pc",
   "src/lauschkiste_plugin_directories",
   "src/lauschkiste_plugin_rfid_readers",
   "src/lauschkiste_plugin_samba",
+  "src/lauschkiste_plugin_spotify",
 ]

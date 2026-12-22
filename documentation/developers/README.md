@@ -13,6 +13,7 @@ These pages are in English. The guide for builders and users is in [English](../
 * [Web App](./webapp.md)
 * [Player Backends](./player-backends.md)
 * [Audiobookshelf](./audiobookshelf.md)
+* [Spotify](./spotify.md)
 * [Caching content on the box](./caching.md)
 * [Playing from a phone (Bluetooth, plan)](./phone-audio.md)
 * [Kiosk app for the box's screen (plan)](./kiosk.md)

@@ -1,0 +1,36 @@
+{
+  "plugins": {
+    "spotify": {
+      "name": "Spotify",
+      "description": "Spotify (Premium-Konto nötig) auf der Box abspielen: einmal in der Spotify-App die Box als Lautsprecher wählen (das ist die Anmeldung), dann stehen Playlists und Alben unter Bibliothek, Musik und lassen sich mit Karten starten. Braucht go-librespot auf der Box (lauschctl setup spotify).",
+      "fields": {
+        "binary": {
+          "label": "Empfängerprogramm",
+          "help": "Das Programm go-librespot (Name oder voller Pfad)"
+        },
+        "device_name": {
+          "label": "Name in der Spotify-App"
+        },
+        "bitrate": {
+          "label": "Qualität (kbit/s)",
+          "help": "96, 160 oder 320"
+        },
+        "initial_volume": {
+          "label": "Lautstärke beim Start (Prozent)"
+        },
+        "audio_backend": {
+          "label": "Tonausgabe",
+          "help": "alsa oder pulseaudio (auch PipeWire)"
+        },
+        "audio_device": {
+          "label": "Tongerät",
+          "help": "Leer: das Standardgerät"
+        },
+        "api_port": {
+          "label": "Port der Steuerschnittstelle des Empfängers",
+          "help": "Nur von der Box selbst erreichbar"
+        }
+      }
+    }
+  }
+}

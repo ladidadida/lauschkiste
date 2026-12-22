@@ -1,0 +1,198 @@
+"""The ``spotify`` player backend: Spotify Connect playback through the receiver, controlled over its local API."""
+
+import logging
+import threading
+from typing import Any, Callable, Dict, List, Mapping, Optional
+
+from lauschkiste.contract import OperationError
+from lauschkiste_plugin_spotify.client import ReceiverClient, ReceiverError
+
+logger = logging.getLogger('lauschkiste.spotify')
+
+POLL_SEC = 1.0
+URI_PREFIX = 'spotify:'
+
+
+def raw_status(receiver: Mapping[str, Any]) -> Dict[str, Any]:
+    """Turn the receiver's ``/status`` into the raw (mpd-style) mapping the player module understands."""
+    track = receiver.get('track') or {}
+    if receiver.get('stopped') or not track:
+        return {'state': 'stop', 'playlistlength': 0}
+    artists = track.get('artist_names') or []
+    return {
+        'state': 'pause' if receiver.get('paused') else 'play',
+        'file': track.get('uri'),
+        'song': 0,
+        'playlistlength': 1,
+        'elapsed': (track.get('position') or 0) / 1000.0,
+        'duration': (track.get('duration') or 0) / 1000.0 or None,
+        'title': track.get('name'),
+        'artist': ', '.join(artists) if artists else None,
+        'album': track.get('album_name'),
+        'cover_url': track.get('album_cover_url'),
+        'random': receiver.get('shuffle_context') or False,
+        'repeat': receiver.get('repeat_context') or False,
+    }
+
+
+def check_uri(uri: Optional[str]) -> str:
+    if not uri or not uri.startswith(URI_PREFIX) or uri.count(':') < 2:
+        raise ValueError(f"Not a Spotify address (spotify:playlist:...): {uri!r}")
+    return uri
+
+
+class SpotifyBackend:
+    """Implements :class:`lauschkiste.player.backend.PlayerBackend` for the parts Spotify can do.
+
+    Content is a ``spotify:`` address (playlist, album, show, track); there is no queue of files, so ``play_files``,
+    ``play_folder`` and ``jump`` are not available (the player answers 501)."""
+
+    def __init__(self, client: ReceiverClient, poll_sec: float = POLL_SEC):
+        self._client = client
+        self._poll_sec = poll_sec
+        self._callback: Optional[Callable[[Mapping[str, Any]], None]] = None
+        self._active = False
+        self._status: Dict[str, Any] = {'state': 'stop', 'playlistlength': 0}
+        self._volume_steps = 100
+        self._shuffle = False
+        self._repeat = False
+        self._cv = threading.Condition()
+        self._closed = False
+        self._thread = threading.Thread(target=self._poll, name='spotify-status', daemon=True)
+        self._thread.start()
+
+    # -- status ---------------------------------------------------------------------------------
+
+    def set_status_callback(self, callback) -> None:
+        self._callback = callback
+
+    def set_active(self, active: bool) -> None:
+        with self._cv:
+            self._active = active
+            self._cv.notify_all()
+
+    def _poll(self) -> None:
+        last: Optional[Dict[str, Any]] = None
+        while True:
+            with self._cv:
+                while not self._closed and not self._active:
+                    self._cv.wait()
+                if self._closed:
+                    return
+            self.refresh(last_seen=last)
+            last = dict(self._status)
+            with self._cv:
+                if self._closed:
+                    return
+                self._cv.wait(self._poll_sec)
+
+    def refresh(self, last_seen: Optional[Mapping[str, Any]] = None) -> Dict[str, Any]:
+        """Read the receiver once; the callback gets the status when it changed (or the position moved)."""
+        try:
+            receiver = self._client.status()
+        except ReceiverError:
+            status = {'state': 'stop', 'playlistlength': 0}
+        else:
+            self._volume_steps = int(receiver.get('volume_steps') or 100)
+            self._shuffle = bool(receiver.get('shuffle_context'))
+            self._repeat = bool(receiver.get('repeat_context'))
+            status = raw_status(receiver)
+            status['volume'] = receiver.get('volume')
+        self._status = status
+        if self._callback and self._active and status != last_seen:
+            self._callback(status)
+        return status
+
+    def playerstatus(self) -> Mapping[str, Any]:
+        return dict(self._status)
+
+    def playlistinfo(self) -> List[Dict[str, Any]]:
+        file = self._status.get('file')
+        return [{'file': file, 'title': self._status.get('title')}] if file else []
+
+    # -- content --------------------------------------------------------------------------------
+
+    def _play(self, uri: Optional[str]) -> None:
+        uri = check_uri(uri)
+        try:
+            connected = bool(self._client.status())
+        except ReceiverError as error:
+            raise OperationError(503, 'spotify_unavailable', str(error)) from error
+        if not connected:
+            # the receiver accepts a play request without a session and then does nothing
+            raise OperationError(409, 'spotify_not_connected',
+                                 "The box is not signed in to Spotify yet: open the Spotify app on a phone in the same "
+                                 "network and choose the box as the speaker once")
+        self._client.play(uri)
+        self.refresh()
+
+    def play_single(self, song_url: str) -> None:
+        self._play(song_url)
+
+    def play_album(self, albumartist: str, album: str, content_uri: Optional[str] = None) -> None:
+        """A playlist, album, show or artist by its address (``content_uri``)."""
+        self._play(content_uri)
+
+    def is_second_swipe(self, folder: str) -> bool:
+        return False
+
+    # -- transport ------------------------------------------------------------------------------
+
+    def play(self) -> None:
+        self._client.resume()
+
+    def stop(self) -> None:
+        try:
+            self._client.pause()
+        except ReceiverError:
+            pass
+
+    def pause(self, state: int = 1) -> None:
+        self._client.pause() if state else self._client.resume()
+
+    def toggle(self) -> None:
+        paused = self._status.get('state') != 'play'
+        self._client.resume() if paused else self._client.pause()
+
+    def next(self) -> None:
+        self._client.next()
+
+    def prev(self) -> None:
+        self._client.prev()
+
+    def seek(self, new_time: float) -> None:
+        self._client.seek(int(new_time * 1000))
+
+    def shuffle(self, option: str = 'toggle') -> None:
+        self._client.shuffle(not self._shuffle if option == 'toggle' else option in ('1', 'on', 'true'))
+
+    def repeat(self, option: str = 'toggle') -> None:
+        self._client.repeat(not self._repeat if option == 'toggle' else option in ('1', 'on', 'true'))
+
+    def jump(self, position: int) -> None:
+        raise NotImplementedError("Spotify has no queue to jump in")
+
+    def stop_after_current(self, enabled: bool = True) -> None:
+        raise NotImplementedError("Spotify cannot stop after the current track")
+
+    def play_folder(self, folder: str, recursive: bool = False) -> None:
+        raise NotImplementedError("Spotify does not play folders")
+
+    def play_files(self, paths: List[str], start: int = 0, position: float = 0.0, ordered: bool = False) -> None:
+        raise NotImplementedError("Spotify does not play files")
+
+    # -- volume ---------------------------------------------------------------------------------
+
+    def get_volume(self) -> int:
+        volume = self._status.get('volume')
+        return round(100 * int(volume) / self._volume_steps) if volume is not None else 0
+
+    def set_volume(self, volume: int) -> int:
+        volume = max(0, min(100, int(volume)))
+        self._client.set_volume(round(volume * self._volume_steps / 100))
+        return volume
+
+    def exit(self) -> None:
+        with self._cv:
+            self._closed = True
+            self._cv.notify_all()

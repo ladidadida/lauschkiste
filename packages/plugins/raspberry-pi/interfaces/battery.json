@@ -2,6 +2,51 @@
   "events": {
     "state": {
       "properties": {
+        "charge_current_ma": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "charging_state": {
+          "anyOf": [
+            {
+              "enum": [
+                "discharging",
+                "charging",
+                "full",
+                "not_charging"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "external_power": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "faults": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "soc": {
           "type": "integer"
         },
@@ -21,7 +66,7 @@
     }
   },
   "extension_points": {},
-  "interface_version": "1.1",
+  "interface_version": "1.2",
   "kind": "plugin",
   "name": "battery",
   "needs": [
@@ -41,6 +86,51 @@
         "anyOf": [
           {
             "properties": {
+              "charge_current_ma": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "charging_state": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "discharging",
+                      "charging",
+                      "full",
+                      "not_charging"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "external_power": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "faults": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
               "soc": {
                 "type": "integer"
               },

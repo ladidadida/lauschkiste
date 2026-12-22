@@ -11,6 +11,7 @@ bundle holds, one plugin each:
 - `audiobookshelf`: audiobooks from an Audiobookshelf server
 - `podcast_directories`, `radio_directories`: find podcasts and radio stations
 - `ard_sounds`: shows of ARD Sounds (formerly ARD Audiothek) as podcasts, also without an RSS feed
+- `spotify`: Spotify (Premium) through Spotify Connect: the box is a speaker in the Spotify app, cards start playlists, albums and shows; runs go-librespot
 
 Install it next to [`lauschkiste`](https://pypi.org/project/lauschkiste/) (same version; `install.sh` does). Installing does not
 switch anything on: `lauschctl setup` proposes what fits the machine, and a plugin is switched on in the web app

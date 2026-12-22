@@ -87,6 +87,34 @@ def test_gpio_buttons_run_actions_and_claim_their_pins(mock_pins):
     manager.stop()
 
 
+def test_gpio_buttons_publish_press_and_release_and_list_their_state(mock_pins):
+    manager, events = start({'gpio_controls': {'buttons': {
+        'next': {'pin': 'GPIO5', 'on_press': {'action': 'recorder.hit', 'args': {'what': 'x'}}, 'bounce_time': None},
+    }}})
+    pin = mock_pins.pin(5)
+    pin.drive_low()
+    assert wait(lambda: any(t == 'gpio_controls.button' and p['pressed'] for t, p in events))
+    assert [s.pressed for s in manager.handle('gpio_controls').invoke('buttons')] == [True]
+    pin.drive_high()
+    assert wait(lambda: any(t == 'gpio_controls.button' and not p['pressed'] for t, p in events))
+    assert manager.handle('gpio_controls').invoke('buttons')[0].name == 'next'
+    manager.stop()
+
+
+def test_probe_reports_presses_of_free_pins_only(mock_pins):
+    manager, events = start({'gpio_controls': {'buttons': {
+        'next': {'pin': 'GPIO5', 'on_press': {'action': 'recorder.hit', 'args': {'what': 'x'}}},
+    }}})
+    listening = manager.handle('gpio_controls').invoke('probe')
+    assert 'GPIO12' in listening and 'GPIO5' not in listening
+    pin = mock_pins.pin(12)
+    pin.drive_low()
+    assert wait(lambda: any(p['name'] == 'GPIO12' and p['pressed'] and not p['configured'] for t, p in events
+                            if t == 'gpio_controls.button'))
+    assert manager.handle('gpio_controls').invoke('probe', enabled=False) == []
+    manager.stop()
+
+
 def test_power_button_shuts_down_with_the_onoff_shim_preset(mock_pins, monkeypatch):
     manager, _ = start({'power_button': {'hold_time': 0}})
     shutdown = Mock()
@@ -95,6 +123,29 @@ def test_power_button_shuts_down_with_the_onoff_shim_preset(mock_pins, monkeypat
     assert wait(lambda: shutdown.called)
     used = {p.id: [u.purpose for u in p.used_by] for p in manager.handle('hardware').invoke('get_state').pins}
     assert used['GPIO17'] == ['power button'] and used['GPIO4'] == ['power off']
+    manager.stop()
+
+
+def test_signal_preset_ignores_boot_signal_and_short_signals_and_shuts_down_on_release(mock_pins, monkeypatch):
+    shutdown = Mock()
+    monkeypatch.setattr(board_plugin.RaspberryPiDevice, 'shutdown', lambda self: shutdown())
+    mock_pins.pin(4).drive_low()  # already active at start-up: the press that powered the box on
+    manager, _ = start({'power_button': {'preset': 'signal', 'hold_time': 0.3, 'settle_time': 0.2, 'bounce_time': 0}})
+    time.sleep(0.2)
+    mock_pins.pin(4).drive_high()
+    time.sleep(0.5)  # released and settled
+    mock_pins.pin(4).drive_low()
+    time.sleep(0.1)
+    mock_pins.pin(4).drive_high()  # too short
+    time.sleep(0.3)
+    assert not shutdown.called
+    mock_pins.pin(4).drive_low()
+    time.sleep(0.5)
+    assert not shutdown.called  # held long enough, but not released yet
+    mock_pins.pin(4).drive_high()
+    assert wait(lambda: shutdown.called)
+    used = {p.id: [u.purpose for u in p.used_by] for p in manager.handle('hardware').invoke('get_state').pins}
+    assert used['GPIO4'] == ['power button']
     manager.stop()
 
 
@@ -161,3 +212,27 @@ def test_battery_monitor_warns_once_and_shuts_down():
     shutdown.assert_not_called()
     monitor.measure()
     shutdown.assert_called_once()
+
+
+def test_signal_preset_active_high_with_pull_down(mock_pins, monkeypatch):
+    shutdown = Mock()
+    monkeypatch.setattr(board_plugin.RaspberryPiDevice, 'shutdown', lambda self: shutdown())
+    manager, _ = start({'power_button': {'preset': 'signal', 'hold_time': 0.1, 'settle_time': 0, 'bounce_time': 0,
+                                         'active_state': 'high', 'pull': 'down', 'button_pin': 'GPIO22'}})
+    time.sleep(0.2)
+    mock_pins.pin(22).drive_high()
+    time.sleep(0.3)
+    assert not shutdown.called
+    mock_pins.pin(22).drive_low()
+    assert wait(lambda: shutdown.called)
+    used = {p.id: [u.purpose for u in p.used_by] for p in manager.handle('hardware').invoke('get_state').pins}
+    assert used['GPIO22'] == ['power button'] and used['GPIO4'] == []
+    manager.stop()
+
+
+def test_signal_preset_rejects_pull_that_contradicts_the_level():
+    from pydantic import ValidationError
+    from lauschkiste_plugin_peripherals.power_button import PowerButtonSettings
+    with pytest.raises(ValidationError):
+        PowerButtonSettings(preset='signal', pull='up', active_state='high')
+    PowerButtonSettings(preset='signal', pull='up', active_state='low')

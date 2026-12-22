@@ -419,12 +419,31 @@ const commands = {
     rest: { method: 'PUT', path: '/api/v1/samba/password' },
     argKeys: ['password'],
   },
+  backupStatus: {
+    rest: { method: 'GET', path: '/api/v1/backup/status' },
+  },
+  backupList: {
+    rest: { method: 'GET', path: '/api/v1/backup/backups' },
+  },
+  backupCheck: {
+    rest: { method: 'POST', path: '/api/v1/backup/check' },
+  },
+  backupRun: {
+    rest: { method: 'POST', path: '/api/v1/backup/run' },
+  },
   installPluginExtras: {
     rest: { method: 'POST', path: '/api/v1/plugins/{name}/extras' },
     argKeys: ['name'],
   },
   hardwareState: {
     rest: { method: 'GET', path: '/api/v1/hardware' },
+  },
+  gpioButtons: {
+    rest: { method: 'GET', path: '/api/v1/gpio_controls/buttons' },
+  },
+  gpioProbe: {
+    rest: { method: 'POST', path: '/api/v1/gpio_controls/probe' },
+    argKeys: ['enabled', 'pull_up'],
   },
   rfidReaders: {
     rest: { method: 'GET', path: '/api/v1/rfid/readers' },

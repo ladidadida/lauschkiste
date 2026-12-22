@@ -73,7 +73,7 @@ asks. Steps are idempotent: running `lauschctl setup` again repairs or updates, 
 Answers are stored in `$LAUSCHKISTE_HOME/settings/setup.yaml` so unattended re-runs
 (`lauschctl setup --yes`) reuse them.
 
-The steps: system packages, Raspberry Pi boot settings, the systemd user service, plugins, Samba, port 80, autohotspot, kiosk mode, RFID readers, audio output, quiet
+The steps: system packages, Raspberry Pi boot settings, the systemd user service, plugins, Samba, Spotify (the receiver program go-librespot, see [Spotify](spotify.md)), port 80, autohotspot, kiosk mode, RFID readers, audio output, quiet
 boot and the login message. Steps needing root run their commands through `sudo`.
 
 ## Uninstalling

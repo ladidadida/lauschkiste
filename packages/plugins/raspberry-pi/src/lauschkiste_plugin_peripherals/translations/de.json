@@ -34,6 +34,38 @@
         "i2c_bus": {
           "label": "I²C-Bus",
           "help": "Linux-Busnummer (/dev/i2c-1 ist 1)"
+        },
+        "charge_current_ma": {
+          "label": "Ladestrom (mA)",
+          "help": "Nur BQ25895"
+        },
+        "charge_voltage_mv": {
+          "label": "Ladespannung (mV)",
+          "help": "Nur BQ25895; 4192 für eine normale LiPo-/Li-Ion-Zelle"
+        },
+        "precharge_current_ma": {
+          "label": "Vorladestrom (mA)",
+          "help": "Nur BQ25895; solange der Akku tiefentladen ist"
+        },
+        "termination_current_ma": {
+          "label": "Ladeende-Strom (mA)",
+          "help": "Nur BQ25895; das Laden endet, wenn der Strom darunter fällt"
+        },
+        "input_current_limit_ma": {
+          "label": "Eingangsstrom-Grenze (mA)",
+          "help": "Nur BQ25895; standardmäßig automatisch"
+        },
+        "min_system_voltage_mv": {
+          "label": "Mindest-Systemspannung (mV)",
+          "help": "Nur BQ25895"
+        },
+        "temperature_limit_c": {
+          "label": "Temperaturgrenze des Ladereglers (°C)",
+          "help": "Nur BQ25895; darüber verringert er den Ladestrom"
+        },
+        "safety_timer_h": {
+          "label": "Sicherheits-Timer (Stunden)",
+          "help": "Nur BQ25895; nach dieser Zeit endet das Laden"
         }
       }
     },
@@ -137,7 +169,7 @@
       "fields": {
         "preset": {
           "label": "Hardware",
-          "help": "OnOff SHIM: Taster GPIO17, Abschalten GPIO4"
+          "help": "OnOff SHIM: Taster GPIO17, Abschalten GPIO4. Externes Signal: horcht nur auf einen Pin"
         },
         "button_pin": {
           "label": "Taster-Pin",
@@ -149,7 +181,23 @@
         },
         "hold_time": {
           "label": "Drücken für (Sekunden)",
-          "help": "So lange muss der Taster gedrückt werden"
+          "help": "So lange muss der Taster gedrückt werden (Standard 0,5, externes Signal 1,5)"
+        },
+        "active_state": {
+          "label": "Aktiver Pegel",
+          "help": "Nur externes Signal: Pegel, der als aktiv gilt"
+        },
+        "pull": {
+          "label": "Pull-Widerstand",
+          "help": "Nur externes Signal: interner Pull-Widerstand"
+        },
+        "bounce_time": {
+          "label": "Entprellen (Sekunden)",
+          "help": "Nur externes Signal"
+        },
+        "settle_time": {
+          "label": "Wartezeit nach dem Start (Sekunden)",
+          "help": "Nur externes Signal: so lange nach dem Start nicht horchen"
         }
       }
     }

@@ -552,7 +552,29 @@
       "battery": {
         "title": "Batterieladung",
         "charging": "Batterie wird geladen",
-        "not-charging": "Batterie wird nicht geladen"
+        "not-charging": "Batterie wird nicht geladen",
+        "state": {
+          "discharging": "Entlädt",
+          "charging": "Lädt",
+          "full": "Voll",
+          "not_charging": "Lädt nicht"
+        },
+        "external-power": "Externe Stromversorgung angeschlossen",
+        "no-external-power": "Läuft auf Akku",
+        "charge-current": "Ladestrom: {{current}} mA",
+        "faults": {
+          "title": "Fehler des Ladereglers",
+          "input": "Problem mit dem Netzteil",
+          "thermal_shutdown": "Laderegler zu heiß, abgeschaltet",
+          "safety_timer": "Sicherheits-Timer abgelaufen, Laden beendet",
+          "battery_overvoltage": "Akkuspannung zu hoch",
+          "ntc_cold": "Akku zu kalt, lädt nicht",
+          "ntc_hot": "Akku zu heiß, lädt nicht",
+          "ntc": "Fehler des Temperatursensors",
+          "boost": "Fehler am Boost-Ausgang",
+          "watchdog": "Watchdog des Ladereglers abgelaufen"
+        },
+        "indicator": "Akku {{soc}}%"
       },
       "cpu-temp": {
         "label": "CPU Temperatur",
@@ -737,6 +759,7 @@
       "onoff_shim": "Pimoroni OnOff SHIM",
       "custom": "Eigene Pins",
       "max17048": "MAX17048",
+      "bq25895": "BQ25895",
       "max98357a": "MAX98357A",
       "vu": "Pegelanzeige, dazu Lautstärke und Karten",
       "status": "Nur Lautstärke und Karten",
@@ -1073,6 +1096,14 @@
       "show-free_one": "{{count}} freien Pin zeigen",
       "show-free_other": "{{count}} freie Pins zeigen",
       "hide-free": "Freie Pins ausblenden",
+      "supply": "Stromversorgung und Masse",
+      "supply-help": "Versorgungspins sind nicht für Tasten oder andere Signale gedacht; sie versorgen ein Gerät nur mit Strom oder Masse.",
+      "test-buttons": "Tasten testen",
+      "test-buttons-help": "Drücke eine Taste an der Box: Sie leuchtet, solange sie gedrückt ist, und die Betätigungen werden gezählt. Auch noch nicht eingerichtete Tasten erscheinen mit ihrem Pin.",
+      "wired-to-3v3": "Tasten sind mit 3,3 V statt mit Masse verbunden",
+      "not-configured": "nicht eingerichtet",
+      "pressed": "gedrückt",
+      "released": "losgelassen",
       "detected": "Erkannt: {{model}}. Das passende Geräte-Plugin ist „{{name}}“.",
       "enable-device": "Einschalten",
       "device-enabled": "Geräte-Plugin eingeschaltet. Starte Lauschkiste neu, damit er geladen wird."
@@ -1090,6 +1121,20 @@
       "de": "Deutsch",
       "en": "English",
       "hint": "Gilt für alle Geräte. Stelle hier eine Sprache ein, wenn der Browser, etwa der Bildschirm an der Box, keine eigene hat."
+    },
+    "backup": {
+      "title": "Testen und jetzt sichern",
+      "help": "Speichere zuerst die Einstellungen oben. \"Verbindung testen\" probiert die Anmeldung und legt den Ordner auf dem Server an. \"Jetzt sichern\" kopiert Einstellungen, Karten und Playlists dorthin.",
+      "check": "Verbindung testen",
+      "run": "Jetzt sichern",
+      "check-ok": "Verbunden. Der Ordner ist bereit.",
+      "run-ok": "Sicherung fertig.",
+      "error": "Das hat nicht geklappt.",
+      "not-configured": "Trage oben Nextcloud-Adresse und Benutzername ein und speichere zuerst.",
+      "plugin-off": "Das Plugin läuft nicht. Starte Lauschkiste nach dem Einschalten neu.",
+      "last-success": "Letzte Sicherung: {{date}}",
+      "last-error": "Der letzte Versuch ist fehlgeschlagen: {{error}}",
+      "none": "Auf dem Server liegen noch keine Sicherungen."
     }
   },
   "help": {

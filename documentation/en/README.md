@@ -36,6 +36,7 @@ belongs to the card starts. Grown-ups set it up in a web page; the children only
 - [Updating and removing](maintenance/update-uninstall.md)
 - [When something does not work](maintenance/troubleshooting.md)
 - [Settings and files](maintenance/configuration.md)
+- [Backing up to a Nextcloud](maintenance/backup.md)
 - [The commands `lauschctl` and `lauschkiste`](maintenance/commands.md)
 - [How it works](maintenance/how-it-works.md)
 

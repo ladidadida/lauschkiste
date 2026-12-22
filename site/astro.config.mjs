@@ -50,6 +50,7 @@ export default defineConfig({
           page('maintenance/update-uninstall', 'Updating and removing', 'Aktualisieren und entfernen'),
           page('maintenance/troubleshooting', 'When something does not work', 'Wenn etwas nicht klappt'),
           page('maintenance/configuration', 'Settings and files', 'Einstellungen und Dateien'),
+          page('maintenance/backup', 'Backing up to a Nextcloud', 'Sicherung auf einer Nextcloud'),
           page('maintenance/commands', 'The commands', 'Die Befehle'),
           page('maintenance/how-it-works', 'How it works', 'Wie es funktioniert'),
         ]),

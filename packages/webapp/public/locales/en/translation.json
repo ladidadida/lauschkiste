@@ -552,7 +552,29 @@
       "battery": {
         "title": "Battery",
         "charging": "Battery is charging",
-        "not-charging": "Battery is not charging"
+        "not-charging": "Battery is not charging",
+        "state": {
+          "discharging": "Discharging",
+          "charging": "Charging",
+          "full": "Full",
+          "not_charging": "Not charging"
+        },
+        "external-power": "External power connected",
+        "no-external-power": "Running on battery",
+        "charge-current": "Charge current: {{current}} mA",
+        "faults": {
+          "title": "Charger faults",
+          "input": "Problem with the power supply",
+          "thermal_shutdown": "Charger too hot, shut down",
+          "safety_timer": "Safety timer expired, charging stopped",
+          "battery_overvoltage": "Battery voltage too high",
+          "ntc_cold": "Battery too cold, not charging",
+          "ntc_hot": "Battery too hot, not charging",
+          "ntc": "Temperature sensor fault",
+          "boost": "Boost output fault",
+          "watchdog": "Charger watchdog expired"
+        },
+        "indicator": "Battery {{soc}}%"
       },
       "cpu-temp": {
         "label": "CPU Temperature",
@@ -735,6 +757,7 @@
       "onoff_shim": "Pimoroni OnOff SHIM",
       "custom": "Own pins",
       "max17048": "MAX17048",
+      "bq25895": "BQ25895",
       "max98357a": "MAX98357A",
       "vu": "Level meter, plus volume and cards",
       "status": "Volume and cards only",
@@ -885,6 +908,14 @@
       "show-free_one": "Show {{count}} free pin",
       "show-free_other": "Show {{count}} free pins",
       "hide-free": "Hide free pins",
+      "supply": "Power and ground",
+      "supply-help": "Supply pins are not for buttons or other signals; they only power or ground a device.",
+      "test-buttons": "Test buttons",
+      "test-buttons-help": "Press a button on the box: it lights up while held and presses are counted. Buttons that are not set up yet show up with their pin, too.",
+      "wired-to-3v3": "Buttons are wired to 3.3 V instead of ground",
+      "not-configured": "not configured",
+      "pressed": "pressed",
+      "released": "released",
       "detected": "Detected: {{model}}. Its device plugin is “{{name}}”.",
       "enable-device": "Switch on",
       "device-enabled": "Device plugin switched on. Restart Lauschkiste to load it."
@@ -902,6 +933,20 @@
       "de": "Deutsch",
       "en": "English",
       "hint": "Applies to every device. Choose a language here if the browser, e.g. the screen on the box, has none of its own."
+    },
+    "backup": {
+      "title": "Test and back up now",
+      "help": "Save the settings above first. \"Test connection\" tries the login and creates the folder on the server. \"Back up now\" copies settings, cards and playlists there.",
+      "check": "Test connection",
+      "run": "Back up now",
+      "check-ok": "Connected. The folder is ready.",
+      "run-ok": "Backup done.",
+      "error": "That did not work.",
+      "not-configured": "Enter the Nextcloud address and user name above and save first.",
+      "plugin-off": "The plugin is not running. Restart Lauschkiste after enabling it.",
+      "last-success": "Last backup: {{date}}",
+      "last-error": "The last attempt failed: {{error}}",
+      "none": "No backups on the server yet."
     }
   },
   "help": {
