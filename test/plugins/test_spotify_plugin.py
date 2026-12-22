@@ -207,7 +207,7 @@ def test_status_callback_only_while_active(client):
 def test_unsupported_operations_raise():
     backend = SpotifyBackend(ReceiverClient(1))
     try:
-        for call in (lambda: backend.play_files(['a']), lambda: backend.play_folder('a'), lambda: backend.jump(1)):
+        for call in (lambda: backend.play_files(['a']), lambda: backend.play_folder('a')):
             with pytest.raises(NotImplementedError):
                 call()
     finally:
@@ -220,6 +220,21 @@ def test_unreachable_receiver_is_a_stop_status():
         assert backend.refresh()['state'] == 'stop'
         with pytest.raises(ReceiverError):
             backend.next()
+    finally:
+        backend.exit()
+
+
+def test_spotify_playlist_is_exposed_as_a_queue_and_can_jump(client):
+    backend = SpotifyBackend(client)
+    try:
+        backend.refresh()
+        assert [(entry['file'], entry['title'], entry['duration']) for entry in backend.playlistinfo()] == [
+            ('spotify:track:1', 'One', 90.0),
+            ('spotify:track:2', None, None),
+        ]
+        backend.jump(1)
+        assert ('POST', '/player/play',
+                {'uri': 'spotify:playlist:a', 'paused': False, 'skip_to_uri': 'spotify:track:2'}) in SEEN
     finally:
         backend.exit()
 

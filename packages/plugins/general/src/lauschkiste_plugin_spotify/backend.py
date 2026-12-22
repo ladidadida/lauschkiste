@@ -17,6 +17,8 @@ POSITION_SAVE_INTERVAL_SEC = 10.0
 FINISHED_MARGIN_MS = 15_000
 URI_PREFIX = 'spotify:'
 PLAYLIST_PREFIX = 'spotify:playlist:'
+QUEUE_WAIT_SEC = 8.0
+QUEUE_POLL_SEC = 0.5
 
 
 def raw_status(receiver: Mapping[str, Any]) -> Dict[str, Any]:
@@ -50,8 +52,8 @@ def check_uri(uri: Optional[str]) -> str:
 class SpotifyBackend:
     """Implements :class:`lauschkiste.player.backend.PlayerBackend` for the parts Spotify can do.
 
-    Content is a ``spotify:`` address (playlist, album, show, track); there is no queue of files, so ``play_files``,
-    ``play_folder`` and ``jump`` are not available (the player answers 501)."""
+    Content is a ``spotify:`` address (playlist, album, show, track). File queues from the library and folders are
+    not available, but the tracks of the active Spotify context are exposed as a jumpable queue."""
 
     def __init__(self, client: ReceiverClient, poll_sec: float = POLL_SEC,
                  positions_path: Optional[Path] = None):
@@ -69,6 +71,9 @@ class SpotifyBackend:
         self._volume_steps = 100
         self._shuffle = False
         self._repeat = False
+        self._queue_lock = threading.Lock()
+        self._queue_uri: Optional[str] = None
+        self._queue_entries: List[Dict[str, Any]] = []
         self._cv = threading.Condition()
         self._closed = False
         self._thread = threading.Thread(target=self._poll, name='spotify-status', daemon=True)
@@ -114,6 +119,16 @@ class SpotifyBackend:
             self._repeat = bool(receiver.get('repeat_context'))
             status = raw_status(receiver)
             status['volume'] = receiver.get('volume')
+            context_uri = receiver.get('context_uri')
+            if isinstance(context_uri, str):
+                entries = self._load_queue(context_uri)
+                if entries:
+                    status['playlistlength'] = len(entries)
+                    track_uri = (receiver.get('track') or {}).get('uri')
+                    for position, entry in enumerate(entries):
+                        if entry.get('file') == track_uri:
+                            status['song'] = position
+                            break
         self._last_receiver_status = receiver
         self._save_position(receiver)
         self._status = status
@@ -125,8 +140,42 @@ class SpotifyBackend:
         return dict(self._status)
 
     def playlistinfo(self) -> List[Dict[str, Any]]:
-        file = self._status.get('file')
-        return [{'file': file, 'title': self._status.get('title')}] if file else []
+        context_uri = self._last_receiver_status.get('context_uri')
+        if not isinstance(context_uri, str):
+            file = self._status.get('file')
+            return [{'file': file, 'title': self._status.get('title')}] if file else []
+        entries = self._queue_entries if context_uri == self._queue_uri else self._load_queue(context_uri)
+        if not entries:
+            file = self._status.get('file')
+            return [{'file': file, 'title': self._status.get('title')}] if file else []
+        return [dict(entry) for entry in entries]
+
+    def _load_queue(self, context_uri: str) -> List[Dict[str, Any]]:
+        with self._queue_lock:
+            if context_uri == self._queue_uri:
+                return list(self._queue_entries)
+            listing = self._client.context_tracks(context_uri)
+            deadline = time.monotonic() + QUEUE_WAIT_SEC
+            while listing and not (listing.get('ready') and listing.get('cached', 0) >= listing.get('length', 0)) \
+                    and time.monotonic() < deadline:
+                time.sleep(QUEUE_POLL_SEC)
+                listing = self._client.context_tracks(context_uri)
+            entries = []
+            for entry in (listing or {}).get('tracks') or []:
+                track = entry.get('track') or {}
+                file = entry.get('uri')
+                if not isinstance(file, str):
+                    continue
+                duration = track.get('duration')
+                entries.append({
+                    'file': file,
+                    'title': track.get('name'),
+                    'duration': duration / 1000.0 if isinstance(duration, int) and not isinstance(duration, bool)
+                    else None,
+                })
+            self._queue_uri = context_uri
+            self._queue_entries = entries
+            return list(entries)
 
     # -- content --------------------------------------------------------------------------------
 
@@ -263,7 +312,17 @@ class SpotifyBackend:
         self._client.repeat(not self._repeat if option == 'toggle' else option in ('1', 'on', 'true'))
 
     def jump(self, position: int) -> None:
-        raise NotImplementedError("Spotify has no queue to jump in")
+        context_uri = self._last_receiver_status.get('context_uri')
+        if not isinstance(context_uri, str):
+            raise NotImplementedError("Spotify has no active context to jump in")
+        entries = self._queue_entries if context_uri == self._queue_uri else self._load_queue(context_uri)
+        if position < 0 or position >= len(entries):
+            raise NotImplementedError(f"Spotify queue position {position} does not exist")
+        file = entries[position].get('file')
+        if not isinstance(file, str):
+            raise NotImplementedError("Spotify queue entry has no track address")
+        self._client.play(context_uri, skip_to_uri=file)
+        self.refresh()
 
     def stop_after_current(self, enabled: bool = True) -> None:
         raise NotImplementedError("Spotify cannot stop after the current track")
