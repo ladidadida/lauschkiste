@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -12,7 +12,9 @@ import {
   CircularProgress,
   Collapse,
   Divider,
+  FormControlLabel,
   Stack,
+  Switch,
   Table,
   TableBody,
   TableCell,
@@ -22,6 +24,7 @@ import {
 } from '@mui/material';
 
 import request from '../../../utils/request';
+import { initSockets } from '../../../sockets';
 import { pluginName } from '../../../utils/plugin-name';
 import CliHint from '../cli-hint';
 import { useRestart } from '../restart';
@@ -50,6 +53,80 @@ const PinTable = ({ pins }) => {
         ))}
       </TableBody>
     </Table>
+  );
+};
+
+const BUTTON_TOPIC = 'gpio_controls.button';
+
+const isSupply = (pin) => pin.functions.some((name) => name === 'ground' || name === 'power');
+
+// Live test of GPIO buttons: each lights up while held and counts its presses. Free pins are listened to as well,
+// so a button that is not configured yet shows which pin it is wired to.
+const ButtonTest = () => {
+  const { t } = useTranslation();
+  const [available, setAvailable] = useState(false);
+  const [pullUp, setPullUp] = useState(true);
+  const [live, setLive] = useState({});
+  const count = useRef({});
+
+  useEffect(() => {
+    request('gpioButtons').then(({ result }) => {
+      setAvailable(Boolean(result));
+      setLive((previous) => ({
+        ...Object.fromEntries((result || []).map(({ name, pin, pressed }) => [name, { pin, pressed, configured: true, count: 0 }])),
+        ...previous,
+      }));
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!available) return undefined;
+    request('gpioProbe', { enabled: true, pull_up: pullUp });
+    return () => { request('gpioProbe', { enabled: false, pull_up: pullUp }); };
+  }, [available, pullUp]);
+
+  useEffect(() => initSockets({
+    events: [BUTTON_TOPIC],
+    // Applied in order, so a quick press and release both arrive
+    setState: (update) => {
+      const event = update({})[BUTTON_TOPIC];
+      if (!event) return;
+      if (event.pressed) count.current[event.name] = (count.current[event.name] || 0) + 1;
+      setLive((previous) => ({
+        ...previous,
+        [event.name]: {
+          ...previous[event.name], pressed: event.pressed, configured: event.configured, count: count.current[event.name] || 0,
+        },
+      }));
+    },
+  }), []);
+
+  if (!available) return null;
+  const entries = Object.entries(live);
+  return (
+    <Card>
+      <CardHeader subheader={t('settings.hardware.test-buttons-help')} title={t('settings.hardware.test-buttons')} />
+      <Divider />
+      <CardContent>
+        <Stack spacing={1}>
+          <FormControlLabel
+            control={<Switch checked={!pullUp} onChange={(event) => setPullUp(!event.target.checked)} />}
+            label={t('settings.hardware.wired-to-3v3')}
+          />
+          <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', gap: 1 }}>
+            {entries.map(([name, { pressed = false, count: presses = 0, configured, pin }]) => (
+              <Chip
+                color={pressed ? 'success' : 'default'}
+                key={name}
+                label={`${configured ? `${name} (${pin || name})` : `${name} – ${t('settings.hardware.not-configured')}`}: ${
+                  pressed ? t('settings.hardware.pressed') : t('settings.hardware.released')} · ${presses}×`}
+                variant={pressed ? 'filled' : 'outlined'}
+              />
+            ))}
+          </Stack>
+        </Stack>
+      </CardContent>
+    </Card>
   );
 };
 
@@ -99,7 +176,8 @@ const HardwareSettings = () => {
       );
     }
     const used = state.pins.filter((pin) => pin.used_by.length);
-    const free = state.pins.filter((pin) => !pin.used_by.length);
+    const supply = state.pins.filter((pin) => !pin.used_by.length && isSupply(pin));
+    const free = state.pins.filter((pin) => !pin.used_by.length && !isSupply(pin));
     const SEVERITY = { ok: 'success', todo: 'warning', info: 'info' };
     return (
       <>
@@ -138,6 +216,7 @@ const HardwareSettings = () => {
             {t('settings.hardware.unknown', { pins: state.unknown.map((claim) => `${claim.resource} (${claim.owner})`).join(', ') })}
           </Alert>
         }
+        <ButtonTest />
         <Card>
           <CardHeader title={t('settings.hardware.pins')} />
           <Divider />
@@ -149,6 +228,13 @@ const HardwareSettings = () => {
             <Collapse in={showAll}><PinTable pins={free} /></Collapse>
           </CardContent>
         </Card>
+        {supply.length > 0 &&
+          <Card>
+            <CardHeader subheader={t('settings.hardware.supply-help')} title={t('settings.hardware.supply')} />
+            <Divider />
+            <CardContent><PinTable pins={supply} /></CardContent>
+          </Card>
+        }
       </>
     );
   };

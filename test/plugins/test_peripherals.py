@@ -87,6 +87,34 @@ def test_gpio_buttons_run_actions_and_claim_their_pins(mock_pins):
     manager.stop()
 
 
+def test_gpio_buttons_publish_press_and_release_and_list_their_state(mock_pins):
+    manager, events = start({'gpio_controls': {'buttons': {
+        'next': {'pin': 'GPIO5', 'on_press': {'action': 'recorder.hit', 'args': {'what': 'x'}}, 'bounce_time': None},
+    }}})
+    pin = mock_pins.pin(5)
+    pin.drive_low()
+    assert wait(lambda: any(t == 'gpio_controls.button' and p['pressed'] for t, p in events))
+    assert [s.pressed for s in manager.handle('gpio_controls').invoke('buttons')] == [True]
+    pin.drive_high()
+    assert wait(lambda: any(t == 'gpio_controls.button' and not p['pressed'] for t, p in events))
+    assert manager.handle('gpio_controls').invoke('buttons')[0].name == 'next'
+    manager.stop()
+
+
+def test_probe_reports_presses_of_free_pins_only(mock_pins):
+    manager, events = start({'gpio_controls': {'buttons': {
+        'next': {'pin': 'GPIO5', 'on_press': {'action': 'recorder.hit', 'args': {'what': 'x'}}},
+    }}})
+    listening = manager.handle('gpio_controls').invoke('probe')
+    assert 'GPIO12' in listening and 'GPIO5' not in listening
+    pin = mock_pins.pin(12)
+    pin.drive_low()
+    assert wait(lambda: any(p['name'] == 'GPIO12' and p['pressed'] and not p['configured'] for t, p in events
+                            if t == 'gpio_controls.button'))
+    assert manager.handle('gpio_controls').invoke('probe', enabled=False) == []
+    manager.stop()
+
+
 def test_power_button_shuts_down_with_the_onoff_shim_preset(mock_pins, monkeypatch):
     manager, _ = start({'power_button': {'hold_time': 0}})
     shutdown = Mock()

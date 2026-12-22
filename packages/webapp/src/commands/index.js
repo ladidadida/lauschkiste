@@ -438,6 +438,13 @@ const commands = {
   hardwareState: {
     rest: { method: 'GET', path: '/api/v1/hardware' },
   },
+  gpioButtons: {
+    rest: { method: 'GET', path: '/api/v1/gpio_controls/buttons' },
+  },
+  gpioProbe: {
+    rest: { method: 'POST', path: '/api/v1/gpio_controls/probe' },
+    argKeys: ['enabled', 'pull_up'],
+  },
   rfidReaders: {
     rest: { method: 'GET', path: '/api/v1/rfid/readers' },
   },
