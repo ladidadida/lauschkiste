@@ -209,6 +209,10 @@ def test_folder_url():
         'https://c.example.org/remote.php/dav/files/me/'
     assert folder_url('', 'me', 'x', 'https://dav.example.org/share/') == 'https://dav.example.org/share/x/'
     assert folder_url('https://c.example.org', '', 'x') == ''
+    # a WebDAV address of another server (ownCloud Infinite Scale space) is used as it is
+    assert folder_url('https://c.example.org/dav/spaces/1$2/backups', 'me', 'Lauschkiste') == \
+        'https://c.example.org/dav/spaces/1$2/backups/Lauschkiste/'
+    assert folder_url('https://c.example.org/webdav', 'me', 'x') == 'https://c.example.org/webdav/x/'
 
 
 def test_backup_list_prune_and_delete_on_the_server(home, server):
