@@ -1090,6 +1090,20 @@
       "de": "Deutsch",
       "en": "English",
       "hint": "Gilt für alle Geräte. Stelle hier eine Sprache ein, wenn der Browser, etwa der Bildschirm an der Box, keine eigene hat."
+    },
+    "backup": {
+      "title": "Testen und jetzt sichern",
+      "help": "Speichere zuerst die Einstellungen oben. \"Verbindung testen\" probiert die Anmeldung und legt den Ordner auf dem Server an. \"Jetzt sichern\" kopiert Einstellungen, Karten und Playlists dorthin.",
+      "check": "Verbindung testen",
+      "run": "Jetzt sichern",
+      "check-ok": "Verbunden. Der Ordner ist bereit.",
+      "run-ok": "Sicherung fertig.",
+      "error": "Das hat nicht geklappt.",
+      "not-configured": "Trage oben Nextcloud-Adresse und Benutzername ein und speichere zuerst.",
+      "plugin-off": "Das Plugin läuft nicht. Starte Lauschkiste nach dem Einschalten neu.",
+      "last-success": "Letzte Sicherung: {{date}}",
+      "last-error": "Der letzte Versuch ist fehlgeschlagen: {{error}}",
+      "none": "Auf dem Server liegen noch keine Sicherungen."
     }
   },
   "help": {

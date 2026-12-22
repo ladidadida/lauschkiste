@@ -1,0 +1,41 @@
+{
+  "plugins": {
+    "backup": {
+      "name": "Backup (Nextcloud)",
+      "description": "Backs up settings, cards and playlists to a Nextcloud or other WebDAV server, and restores them.",
+      "fields": {
+        "server_url": {
+          "label": "Nextcloud address",
+          "help": "e.g. https://cloud.example.org (the WebDAV address is derived from it)"
+        },
+        "username": {
+          "label": "User name",
+          "help": "Your Nextcloud account name, as shown under Settings, Personal info"
+        },
+        "password": {
+          "label": "Password",
+          "help": "With two-factor login use an app password (Nextcloud: Settings, Security). Leave empty to keep the current one."
+        },
+        "folder": {
+          "label": "Folder",
+          "help": "In the files of that user; created if missing"
+        },
+        "webdav_url": {
+          "label": "WebDAV address (other servers)",
+          "help": "Instead of the Nextcloud address, the full address of a WebDAV folder"
+        },
+        "verify_tls": {
+          "label": "Check the server certificate",
+          "help": "Switch off only for a server with a self-signed certificate in your own network"
+        },
+        "schedule": {
+          "label": "Back up automatically"
+        },
+        "keep_last": {
+          "label": "Backups to keep",
+          "help": "Older backups of this box are deleted from the server after a new one succeeds"
+        }
+      }
+    }
+  }
+}
