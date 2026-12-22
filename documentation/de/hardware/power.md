@@ -17,6 +17,16 @@ Ein Druck fährt Lauschkiste herunter wie eine Ausschalt-Karte: Die Wiedergabe s
 Abschaltton spielt, dann hält der Pi an und das SHIM schaltet ihn aus. Andere Ein-Aus-Taster funktionieren genauso mit der
 Hardware *Eigene Pins*.
 
+### Externes Abschaltsignal
+
+Mit der Hardware *Externes Signal* horcht das Plugin nur auf einen Pin (Standard GPIO4), den ein Soft-Taster oder eine
+Stromverwaltungs-Platine ansteuert; einen Abschalt-Pin gibt es nicht. War das Signal so lange aktiv wie *Drücken für*
+(Standard 1,5 s) und wird dann wieder inaktiv, fährt die Box herunter; kürzere Signale werden ignoriert. Ein Signal, das
+beim Start schon aktiv ist (der Druck, der die Box eingeschaltet hat), wird ignoriert: Das Horchen beginnt, sobald der
+Pin inaktiv war und die *Beruhigungszeit* (Standard 2 s) vergangen ist. Weitere Einstellungen: *Aktiver Pegel* (Standard
+niedrig), *Pull-Widerstand* (Standard keiner; Pull-up braucht aktiv niedrig, Pull-down aktiv hoch) und *Entprellen*
+(Standard 0,05 s).
+
 ### Das SHIM getrennt verdrahten
 
 Das SHIM hat einen 12-poligen Header, der gelötet werden muss. Um Pins für anderes zu sparen, kannst du es getrennt

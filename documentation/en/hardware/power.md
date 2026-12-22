@@ -16,6 +16,15 @@ off on GPIO4). No Pimoroni script is needed.
 A press shuts Lauschkiste down like a shutdown card: playback stops, positions are saved, the shutdown sound plays, then
 the Pi halts and the SHIM switches it off. Other power buttons work the same way with the hardware *Own pins*.
 
+### External shutdown signal
+
+With the hardware *External signal* the plugin only listens to one pin (default GPIO4) that a soft button or a power
+management board drives; it has no power-off pin. When the signal was active for *Press for* (default 1.5 s) and then
+goes inactive again, the box shuts down; shorter signals are ignored. A signal that is already active at start-up (the
+press that powered the box on) is ignored: listening starts once the pin was inactive and the *Settle time* (default
+2 s) has passed. Further settings: *Active level* (default low), *Pull resistor* (default none; a pull-up needs active
+low, a pull-down active high) and *Debounce* (default 0.05 s).
+
 ### Wiring the SHIM separately
 
 The SHIM has a 12-pin header that needs soldering. To save pins for other things you can wire it separately:
