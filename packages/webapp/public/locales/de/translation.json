@@ -552,7 +552,32 @@
       "battery": {
         "title": "Batterieladung",
         "charging": "Batterie wird geladen",
-        "not-charging": "Batterie wird nicht geladen"
+        "not-charging": "Batterie wird nicht geladen",
+        "state": {
+          "discharging": "Entlädt",
+          "charging": "Lädt",
+          "full": "Voll",
+          "not_charging": "Lädt nicht"
+        },
+        "external-power": "Externe Stromversorgung angeschlossen",
+        "no-external-power": "Läuft auf Akku",
+        "charge-current": "Ladestrom: {{current}} mA",
+        "input-voltage": "Eingang: {{voltage}} V",
+        "system-voltage": "System: {{voltage}} V",
+        "discharge-current": "Entladestrom: {{current}} mA",
+        "faults": {
+          "title": "Fehler des Ladereglers",
+          "input": "Problem mit dem Netzteil",
+          "thermal_shutdown": "Laderegler zu heiß, abgeschaltet",
+          "safety_timer": "Sicherheits-Timer abgelaufen, Laden beendet",
+          "battery_overvoltage": "Akkuspannung zu hoch",
+          "ntc_cold": "Akku zu kalt, lädt nicht",
+          "ntc_hot": "Akku zu heiß, lädt nicht",
+          "ntc": "Fehler des Temperatursensors",
+          "boost": "Fehler am Boost-Ausgang",
+          "watchdog": "Watchdog des Ladereglers abgelaufen"
+        },
+        "indicator": "Akku {{soc}}%"
       },
       "cpu-temp": {
         "label": "CPU Temperatur",
@@ -737,6 +762,7 @@
       "onoff_shim": "Pimoroni OnOff SHIM",
       "custom": "Eigene Pins",
       "max17048": "MAX17048",
+      "bq25895": "BQ25895",
       "max98357a": "MAX98357A",
       "vu": "Pegelanzeige, dazu Lautstärke und Karten",
       "status": "Nur Lautstärke und Karten",
