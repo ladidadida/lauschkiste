@@ -145,3 +145,8 @@ def test_the_hardware_state_carries_the_notes(monkeypatch):
     state = hardware.invoke('get_state')
     assert [(n.id, n.level, n.hint) for n in state.notes] == [('x', 'todo', 'do y')]
     manager.stop()
+
+
+def test_signal_preset_has_no_power_off_pin():
+    want = bootconfig.wanted({'plugins': {'power_button': {'preset': 'signal', 'poweroff_pin': 'GPIO4'}}})
+    assert want.poweroff_line() is None
