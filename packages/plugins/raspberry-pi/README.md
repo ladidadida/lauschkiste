@@ -4,7 +4,7 @@ The Raspberry Pi plugins of [Lauschkiste](https://github.com/ladidadida/lauschki
 
 - `device_raspberry_pi`: the Pi as the device: pin map, interfaces (I²C, SPI, I²S), sound cards, boot configuration,
   shutdown and reboot, firmware health, and its steps in `lauschctl setup`
-- the peripherals: `gpio_controls` (buttons, rotary encoders, a status LED), `battery` (MAX17048, INA219),
+- the peripherals: `gpio_controls` (buttons, rotary encoders, a status LED), `battery` (MAX17048, INA219, BQ25895 charger),
   `power_button` (Pimoroni OnOff SHIM) and `phat_beat` (Pimoroni pHAT BEAT)
 
 Install it next to [`lauschkiste`](https://pypi.org/project/lauschkiste/) (same version; `install.sh` does). Installing does not

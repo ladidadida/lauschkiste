@@ -34,6 +34,38 @@
         "i2c_bus": {
           "label": "I²C bus",
           "help": "Linux bus number (/dev/i2c-1 is 1)"
+        },
+        "charge_current_ma": {
+          "label": "Charge current (mA)",
+          "help": "BQ25895 only"
+        },
+        "charge_voltage_mv": {
+          "label": "Charge voltage (mV)",
+          "help": "BQ25895 only; 4192 for a normal LiPo/Li-ion cell"
+        },
+        "precharge_current_ma": {
+          "label": "Precharge current (mA)",
+          "help": "BQ25895 only; while the battery is deeply discharged"
+        },
+        "termination_current_ma": {
+          "label": "Termination current (mA)",
+          "help": "BQ25895 only; charging ends when it falls below this"
+        },
+        "input_current_limit_ma": {
+          "label": "Input current limit (mA)",
+          "help": "BQ25895 only; automatic by default"
+        },
+        "min_system_voltage_mv": {
+          "label": "Minimum system voltage (mV)",
+          "help": "BQ25895 only"
+        },
+        "temperature_limit_c": {
+          "label": "Temperature limit of the charger (°C)",
+          "help": "BQ25895 only; it reduces the charge current above this"
+        },
+        "safety_timer_h": {
+          "label": "Safety timer (hours)",
+          "help": "BQ25895 only; charging stops after this time"
         }
       }
     },

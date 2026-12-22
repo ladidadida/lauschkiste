@@ -16,7 +16,7 @@ the [roadmap](roadmap-core-architecture.md).
 | Editing | playlists of library songs (create, order, play, on a card), audiobooks (title, author, cover, chapter order and names) in the web app |
 | Cards | RFID cards with actions (play, volume, timers, shutdown, ...), learning mode, second swipe, card database in the web app |
 | Readers | RC522 (SPI), MFRC522 and PN532 (I²C), USB readers, RDM6300, NFC (nfcpy) as plugins |
-| Hardware | the Raspberry Pi as a device plugin, GPIO buttons and rotary encoders, status LED, battery monitor (MAX17048, INA219), power button (OnOff SHIM), Pimoroni pHAT BEAT with LED level meter, I²S sound cards; see [Hardware](hardware.md) |
+| Hardware | the Raspberry Pi as a device plugin, GPIO buttons and rotary encoders, status LED, battery monitor (MAX17048, INA219, BQ25895 charger), power button (OnOff SHIM), Pimoroni pHAT BEAT with LED level meter, I²S sound cards; see [Hardware](hardware.md) |
 | Volume and timers | volume with soft maximum and outputs, fade-out, named timers (stop, fade, shutdown), startup and shutdown sound |
 | Input | evdev devices (USB buttons, media keys, Bluetooth headset buttons) |
 | Web app | player, library, cards, settings of all modules and plugins, plugin management, hardware and pin overview, help, German and English |

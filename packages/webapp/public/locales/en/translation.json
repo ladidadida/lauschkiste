@@ -552,7 +552,29 @@
       "battery": {
         "title": "Battery",
         "charging": "Battery is charging",
-        "not-charging": "Battery is not charging"
+        "not-charging": "Battery is not charging",
+        "state": {
+          "discharging": "Discharging",
+          "charging": "Charging",
+          "full": "Full",
+          "not_charging": "Not charging"
+        },
+        "external-power": "External power connected",
+        "no-external-power": "Running on battery",
+        "charge-current": "Charge current: {{current}} mA",
+        "faults": {
+          "title": "Charger faults",
+          "input": "Problem with the power supply",
+          "thermal_shutdown": "Charger too hot, shut down",
+          "safety_timer": "Safety timer expired, charging stopped",
+          "battery_overvoltage": "Battery voltage too high",
+          "ntc_cold": "Battery too cold, not charging",
+          "ntc_hot": "Battery too hot, not charging",
+          "ntc": "Temperature sensor fault",
+          "boost": "Boost output fault",
+          "watchdog": "Charger watchdog expired"
+        },
+        "indicator": "Battery {{soc}}%"
       },
       "cpu-temp": {
         "label": "CPU Temperature",
@@ -735,6 +757,7 @@
       "onoff_shim": "Pimoroni OnOff SHIM",
       "custom": "Own pins",
       "max17048": "MAX17048",
+      "bq25895": "BQ25895",
       "max98357a": "MAX98357A",
       "vu": "Level meter, plus volume and cards",
       "status": "Volume and cards only",
