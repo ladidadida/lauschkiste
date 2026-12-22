@@ -2,15 +2,21 @@
 
 import logging
 import threading
+import time
+from pathlib import Path
 from typing import Any, Callable, Dict, List, Mapping, Optional
 
 from lauschkiste.contract import OperationError
+import lauschkiste.common.statefile as statefile
 from lauschkiste_plugin_spotify.client import ReceiverClient, ReceiverError
 
 logger = logging.getLogger('lauschkiste.spotify')
 
 POLL_SEC = 1.0
+POSITION_SAVE_INTERVAL_SEC = 10.0
+FINISHED_MARGIN_MS = 15_000
 URI_PREFIX = 'spotify:'
+PLAYLIST_PREFIX = 'spotify:playlist:'
 
 
 def raw_status(receiver: Mapping[str, Any]) -> Dict[str, Any]:
@@ -47,9 +53,16 @@ class SpotifyBackend:
     Content is a ``spotify:`` address (playlist, album, show, track); there is no queue of files, so ``play_files``,
     ``play_folder`` and ``jump`` are not available (the player answers 501)."""
 
-    def __init__(self, client: ReceiverClient, poll_sec: float = POLL_SEC):
+    def __init__(self, client: ReceiverClient, poll_sec: float = POLL_SEC,
+                 positions_path: Optional[Path] = None):
         self._client = client
         self._poll_sec = poll_sec
+        self._positions_path = positions_path
+        self._positions = statefile.read_json(positions_path) if positions_path else {}
+        self._position_lock = threading.Lock()
+        self._position_saved_at = 0.0
+        self._saved_position_key: Optional[tuple] = None
+        self._last_receiver_status: Dict[str, Any] = {}
         self._callback: Optional[Callable[[Mapping[str, Any]], None]] = None
         self._active = False
         self._status: Dict[str, Any] = {'state': 'stop', 'playlistlength': 0}
@@ -67,6 +80,8 @@ class SpotifyBackend:
         self._callback = callback
 
     def set_active(self, active: bool) -> None:
+        if not active:
+            self._save_position(self._last_receiver_status, force=True)
         with self._cv:
             self._active = active
             self._cv.notify_all()
@@ -91,6 +106,7 @@ class SpotifyBackend:
         try:
             receiver = self._client.status()
         except ReceiverError:
+            receiver = {}
             status = {'state': 'stop', 'playlistlength': 0}
         else:
             self._volume_steps = int(receiver.get('volume_steps') or 100)
@@ -98,6 +114,8 @@ class SpotifyBackend:
             self._repeat = bool(receiver.get('repeat_context'))
             status = raw_status(receiver)
             status['volume'] = receiver.get('volume')
+        self._last_receiver_status = receiver
+        self._save_position(receiver)
         self._status = status
         if self._callback and self._active and status != last_seen:
             self._callback(status)
@@ -115,16 +133,91 @@ class SpotifyBackend:
     def _play(self, uri: Optional[str]) -> None:
         uri = check_uri(uri)
         try:
-            connected = bool(self._client.status())
+            receiver = self._client.status()
         except ReceiverError as error:
             raise OperationError(503, 'spotify_unavailable', str(error)) from error
-        if not connected:
+        if not receiver:
             # the receiver accepts a play request without a session and then does nothing
             raise OperationError(409, 'spotify_not_connected',
                                  "The box is not signed in to Spotify yet: open the Spotify app on a phone in the same "
                                  "network and choose the box as the speaker once")
-        self._client.play(uri)
+        self._last_receiver_status = receiver
+        self._save_position(receiver, force=True)
+        with self._position_lock:
+            position = self._positions.get(uri) if uri.startswith(PLAYLIST_PREFIX) else None
+            position = dict(position) if isinstance(position, dict) else None
+        if isinstance(position, dict) and isinstance(position.get('track_uri'), str):
+            position_ms = position.get('position_ms')
+            if isinstance(position_ms, int) and not isinstance(position_ms, bool) and position_ms >= 0:
+                self._client.play(uri, skip_to_uri=position['track_uri'], position=position_ms)
+            else:
+                self._client.play(uri)
+        else:
+            self._client.play(uri)
         self.refresh()
+
+    def _save_position(self, receiver: Mapping[str, Any], force: bool = False) -> None:
+        context_uri = receiver.get('context_uri')
+        track = receiver.get('track')
+        if not isinstance(context_uri, str) or not context_uri.startswith(PLAYLIST_PREFIX):
+            return
+        if not isinstance(track, dict):
+            if receiver.get('stopped'):
+                with self._position_lock:
+                    entry = self._positions.get(context_uri)
+                    duration = entry.get('duration_ms') if isinstance(entry, dict) else None
+                    position = entry.get('position_ms') if isinstance(entry, dict) else None
+                    finished = isinstance(duration, int) and duration > 0 and isinstance(position, int) \
+                        and position >= duration - FINISHED_MARGIN_MS
+                if finished:
+                    self._forget_position(context_uri)
+            return
+        if not isinstance(track.get('uri'), str):
+            return
+        position = track.get('position')
+        if not isinstance(position, int) or isinstance(position, bool) or position < 0:
+            return
+        duration = track.get('duration')
+        finished = (receiver.get('stopped') and isinstance(duration, int) and not isinstance(duration, bool)
+                    and duration > 0
+                    and position >= duration - FINISHED_MARGIN_MS)
+        if finished:
+            self._forget_position(context_uri)
+            return
+        entry = {'track_uri': track['uri'], 'position_ms': position,
+                 'duration_ms': duration if isinstance(duration, int) and not isinstance(duration, bool) else None}
+        paused = bool(receiver.get('paused'))
+        key = (context_uri, entry['track_uri'], paused, bool(receiver.get('stopped')))
+        now = time.monotonic()
+        with self._position_lock:
+            changed = self._positions.get(context_uri) != entry
+            due = now - self._position_saved_at >= POSITION_SAVE_INTERVAL_SEC
+            key_changed = key != self._saved_position_key
+            if changed:
+                self._positions[context_uri] = entry
+            if not self._positions_path or not (force or key_changed or due):
+                return
+            try:
+                statefile.write_json(self._positions_path, self._positions)
+            except OSError as error:
+                logger.error(f"Could not save Spotify playlist positions to '{self._positions_path}': {error}")
+                return
+            self._position_saved_at = now
+            self._saved_position_key = key
+
+    def _forget_position(self, context_uri: str) -> None:
+        with self._position_lock:
+            entry = self._positions.pop(context_uri, None)
+            if entry is None or not self._positions_path:
+                return
+            try:
+                statefile.write_json(self._positions_path, self._positions)
+            except OSError as error:
+                self._positions[context_uri] = entry
+                logger.error(f"Could not save Spotify playlist positions to '{self._positions_path}': {error}")
+                return
+            self._position_saved_at = time.monotonic()
+            self._saved_position_key = None
 
     def play_single(self, song_url: str) -> None:
         self._play(song_url)
@@ -193,6 +286,7 @@ class SpotifyBackend:
         return volume
 
     def exit(self) -> None:
+        self._save_position(self._last_receiver_status, force=True)
         with self._cv:
             self._closed = True
             self._cv.notify_all()

@@ -29,6 +29,10 @@ class Player(CoreModule):
     def toggle(self) -> None:
         Player.calls.append('toggle')
 
+    @action()
+    def rewind(self) -> None:
+        Player.calls.append('rewind')
+
 
 class Clock:
     def __init__(self):
@@ -221,6 +225,8 @@ def test_leds_stay_dark_at_night_when_switched_off(mock_pins, monkeypatch):
 def test_buttons_run_actions_leds_show_volume_and_pins_are_claimed(mock_pins, monkeypatch):
     manager, bus = start({'leds': 'vu'}, monkeypatch)
     mock_pins.add(6)
+    time.sleep(0.1)
+    mock_pins.remove(6)
     assert wait(lambda: Player.calls == ['toggle'])
     assert 'phat_beat' in manager.handle('player').instance.level_meters.names()
 
@@ -271,6 +277,43 @@ def test_buttons_press_hold_and_repeat():
     state[0] = True
     buttons.poll()
     assert calls.count('press') == 2
+
+
+def test_play_button_short_press_waits_for_release_and_long_press_rewinds():
+    clock = Clock()
+    calls = []
+    state = [False]
+    button = phat_beat.Button(press=lambda: calls.append('toggle'), hold=lambda: calls.append('rewind'),
+                              hold_time=1.0)
+    buttons = phat_beat.Buttons(lambda: state, [button], clock=clock)
+
+    state[0] = True
+    buttons.poll()
+    assert calls == []
+    clock.now += 0.9
+    buttons.poll()
+    assert calls == []
+    state[0] = False
+    buttons.poll()
+    assert calls == ['toggle']
+
+    state[0] = True
+    buttons.poll()
+    clock.now += 1.0
+    buttons.poll()
+    state[0] = False
+    buttons.poll()
+    assert calls == ['toggle', 'rewind']
+
+
+def test_play_button_defaults_to_playlist_rewind():
+    actions = []
+    config = phat_beat.PhatBeatSettings().model_dump()
+    buttons = phat_beat.buttons_from(config, lambda entry: actions.append(entry['action']) or (lambda: None))
+
+    assert actions == ['player.toggle', 'player.rewind', 'player.next', 'player.prev',
+                       'volume.change_volume', 'volume.change_volume', 'hardware.shutdown']
+    assert buttons['play_pause'].hold_time == 1.0
 
 
 def test_boot_configuration_switches_its_dac_on():

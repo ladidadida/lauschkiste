@@ -55,8 +55,14 @@ class ReceiverClient:
         """The tracks of a playlist, album or show (needs ``metadata.enabled`` in the receiver)."""
         return self._call('GET', '/context/tracks?uri=' + urllib.parse.quote(uri, safe=':'))
 
-    def play(self, uri: str, paused: bool = False) -> None:
-        self._call('POST', '/player/play', {'uri': uri, 'paused': paused})
+    def play(self, uri: str, paused: bool = False, skip_to_uri: Optional[str] = None,
+             position: Optional[int] = None) -> None:
+        body: Dict[str, Any] = {'uri': uri, 'paused': paused}
+        if skip_to_uri is not None:
+            body['skip_to_uri'] = skip_to_uri
+        if position is not None:
+            body['position'] = int(position)
+        self._call('POST', '/player/play', body)
 
     def resume(self) -> None:
         self._call('POST', '/player/resume')

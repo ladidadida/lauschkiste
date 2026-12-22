@@ -12,6 +12,7 @@ from lauschkiste_plugin_spotify.client import ReceiverClient, ReceiverError
 from lauschkiste_plugin_spotify.process import Receiver, receiver_config
 
 STATUS = {'username': 'kid', 'stopped': False, 'paused': False, 'volume': 25, 'volume_steps': 100,
+          'context_uri': 'spotify:playlist:a',
           'shuffle_context': True, 'repeat_context': False,
           'track': {'uri': 'spotify:track:1', 'name': 'Song', 'artist_names': ['A', 'B'], 'album_name': 'Album',
                     'album_cover_url': 'https://img/1', 'position': 12500, 'duration': 200000}}
@@ -95,6 +96,63 @@ def test_play_album_sends_the_uri(client):
     try:
         backend.play_album('', '', 'spotify:playlist:abc')
         assert ('POST', '/player/play', {'uri': 'spotify:playlist:abc', 'paused': False}) in SEEN
+    finally:
+        backend.exit()
+
+
+def test_playlist_position_is_saved_and_restored(client, tmp_path):
+    positions_path = tmp_path / 'positions.json'
+    backend = SpotifyBackend(client, positions_path=positions_path)
+    backend.refresh()
+    backend.exit()
+
+    backend = SpotifyBackend(client, positions_path=positions_path)
+    try:
+        backend.play_album('', '', 'spotify:playlist:a')
+        assert ('POST', '/player/play', {'uri': 'spotify:playlist:a', 'paused': False,
+                                         'skip_to_uri': 'spotify:track:1', 'position': 12500}) in SEEN
+    finally:
+        backend.exit()
+
+
+def test_other_playlist_starts_without_another_playlists_position(client, tmp_path):
+    positions_path = tmp_path / 'positions.json'
+    backend = SpotifyBackend(client, positions_path=positions_path)
+    try:
+        backend.play_album('', '', 'spotify:playlist:b')
+        assert ('POST', '/player/play', {'uri': 'spotify:playlist:b', 'paused': False}) in SEEN
+        assert json.loads(positions_path.read_text())['spotify:playlist:a'] == {
+            'track_uri': 'spotify:track:1', 'position_ms': 12500, 'duration_ms': 200000}
+    finally:
+        backend.exit()
+
+
+def test_finished_playlist_starts_from_the_beginning_next_time(client, tmp_path, monkeypatch):
+    positions_path = tmp_path / 'positions.json'
+    positions_path.write_text(json.dumps({'spotify:playlist:a': {
+        'track_uri': 'spotify:track:1', 'position_ms': 190000}}))
+    monkeypatch.setitem(STATUS, 'stopped', True)
+    monkeypatch.setitem(STATUS, 'track', {**STATUS['track'], 'position': 199000})
+    backend = SpotifyBackend(client, positions_path=positions_path)
+    try:
+        backend.refresh()
+        backend.play_album('', '', 'spotify:playlist:a')
+        assert ('POST', '/player/play', {'uri': 'spotify:playlist:a', 'paused': False}) in SEEN
+        assert json.loads(positions_path.read_text()) == {}
+    finally:
+        backend.exit()
+
+
+def test_stopped_playlist_without_a_track_clears_a_finished_position(client, tmp_path, monkeypatch):
+    positions_path = tmp_path / 'positions.json'
+    positions_path.write_text(json.dumps({'spotify:playlist:a': {
+        'track_uri': 'spotify:track:1', 'position_ms': 199000, 'duration_ms': 200000}}))
+    monkeypatch.setitem(STATUS, 'stopped', True)
+    monkeypatch.setitem(STATUS, 'track', None)
+    backend = SpotifyBackend(client, positions_path=positions_path)
+    try:
+        backend.refresh()
+        assert json.loads(positions_path.read_text()) == {}
     finally:
         backend.exit()
 

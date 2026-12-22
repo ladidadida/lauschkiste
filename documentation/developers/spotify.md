@@ -79,7 +79,8 @@ includes PipeWire), `audio_device`, `api_port`. A change restarts the receiver.
 ## Not supported
 
 Downloads and offline play (`cache.providers` is not used), a queue of files (`play_files`, `play_folder`, `jump` and
-"stop after current" answer 501), a position kept per card.
+"stop after current" answer 501). Playlist positions are saved on the box in `settings/spotify/positions.json` and
+restored when that playlist is started again; they are shared by cards for the same playlist.
 
 ## Open points
 

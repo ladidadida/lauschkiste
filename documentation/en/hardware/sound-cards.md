@@ -70,14 +70,15 @@ LEDs. It is in daily use in a Pirate Radio.
 
 | Button | Pin | Does |
 | --- | --- | --- |
-| Play/pause | GPIO6 | `player.toggle` |
+| Play/pause | GPIO6 | Short press: `player.toggle`; hold for 1 second: restart the playlist from its first track |
 | Next | GPIO5 | `player.next` |
 | Previous | GPIO13 | `player.prev` |
 | Volume up | GPIO16 | +5, repeats while held |
 | Volume down | GPIO26 | -5, repeats while held |
 | On/off | GPIO12 | shuts down when held for 2 seconds |
 
-Each button can run any other action instead. The LEDs show the volume after a change and light green for a known card
+The play button's held action and hold time can be changed in Settings → Plugins → Pimoroni pHAT BEAT. Each button can
+run any other action instead. The LEDs show the volume after a change and light green for a known card
 and red for an unknown one. With `leds: vu` they also show the level of the music while it plays. `leds: off` leaves them
 dark and frees their pins; `animations: false` switches off the animation at start and shutdown; `colors` picks
 `classic`, `rainbow`, `ocean`, `sunset`, `unicorn`, `forest` or `fire`; `reverse: true` turns the bars round if the HAT

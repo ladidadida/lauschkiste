@@ -91,6 +91,13 @@
         "play_pause": {
           "label": "Play/pause button"
         },
+        "play_pause_hold": {
+          "label": "Play/pause button (held)",
+          "help": "Defaults to restarting the playlist from its first track"
+        },
+        "play_pause_hold_time": {
+          "label": "Hold play/pause button for (seconds)"
+        },
         "next": {
           "label": "Next button"
         },

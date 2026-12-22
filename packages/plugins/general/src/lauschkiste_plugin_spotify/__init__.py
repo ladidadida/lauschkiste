@@ -83,7 +83,8 @@ class Spotify(Plugin):
             audio_device=config.get('audio_device', default=''), bitrate=int(config.get('bitrate', default=160)),
             initial_volume=int(config.get('initial_volume', default=50))))
         if self._backend is None:
-            self._backend = SpotifyBackend(self._client)
+            self._backend = SpotifyBackend(
+                self._client, positions_path=lauschkiste.common.paths.resolve('settings/spotify/positions.json'))
             self._source = SpotifySource(self._client)
         self._source.box_name = config.get('device_name', default='Lauschkiste')
         self._source.refresh()

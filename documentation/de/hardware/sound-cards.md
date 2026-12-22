@@ -71,13 +71,14 @@ RGB-LEDs. Sie ist täglich in einem Pirate Radio im Einsatz.
 
 | Taste | Pin | Tut |
 | --- | --- | --- |
-| Play/Pause | GPIO6 | `player.toggle` |
+| Play/Pause | GPIO6 | Kurz drücken: `player.toggle`; 1 Sekunde halten: Wiedergabeliste von vorn starten |
 | Weiter | GPIO5 | `player.next` |
 | Zurück | GPIO13 | `player.prev` |
 | Lauter | GPIO16 | +5, wiederholt bei gedrückter Taste |
 | Leiser | GPIO26 | -5, wiederholt bei gedrückter Taste |
 | Ein/Aus | GPIO12 | fährt herunter, wenn 2 Sekunden gehalten |
 
+Die Aktion und Haltezeit der gedrückten Play/Pause-Taste lassen sich unter Einstellungen → Plugins → Pimoroni pHAT BEAT ändern.
 Jede Taste kann stattdessen eine andere Aktion ausführen. Die LEDs zeigen nach einer Änderung die Lautstärke und leuchten grün
 für eine bekannte und rot für eine unbekannte Karte. Mit `leds: vu` zeigen sie beim Abspielen auch den Pegel der Musik.
 `leds: off` lässt sie dunkel und gibt ihre Pins frei; `animations: false` schaltet die Animation beim Start und Herunterfahren aus;

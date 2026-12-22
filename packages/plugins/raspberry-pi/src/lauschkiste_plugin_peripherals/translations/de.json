@@ -91,6 +91,13 @@
         "play_pause": {
           "label": "Taste Play/Pause"
         },
+        "play_pause_hold": {
+          "label": "Taste Play/Pause (gedrückt halten)",
+          "help": "Standardmäßig startet die Wiedergabeliste von vorn"
+        },
+        "play_pause_hold_time": {
+          "label": "Taste Play/Pause halten für (Sekunden)"
+        },
         "next": {
           "label": "Taste Vor"
         },

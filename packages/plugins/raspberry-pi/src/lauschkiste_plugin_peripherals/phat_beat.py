@@ -81,6 +81,10 @@ def _action(action: str, **args) -> ActionEntry:
 
 class PhatBeatSettings(BaseModel):
     play_pause: Optional[ActionEntry] = Field(_action('player.toggle'), title='Play/pause button')
+    play_pause_hold: Optional[ActionEntry] = Field(
+        _action('player.rewind'), title='Play/pause button (held)',
+        description='Defaults to restarting the playlist from its first track')
+    play_pause_hold_time: float = Field(1.0, ge=0.5, le=10, title='Hold play/pause button for (seconds)')
     next: Optional[ActionEntry] = Field(_action('player.next'), title='Next button')
     previous: Optional[ActionEntry] = Field(_action('player.prev'), title='Previous button')
     volume_up: Optional[ActionEntry] = Field(_action('volume.change_volume', step=5), title='Volume up button',
@@ -361,11 +365,14 @@ class Buttons:
         now = self._clock()
         for button, pressed in zip(self._buttons, self._read()):
             if not pressed:
+                if button.down is not None and button.press is not None and button.hold is not None \
+                        and button.repeat is None and button.fired is None:
+                    button.press()
                 button.down = button.fired = None
                 continue
             if button.down is None:
                 button.down = now
-                if button.press is not None:
+                if button.press is not None and (button.hold is None or button.repeat is not None):
                     button.press()
             elif button.hold is not None and now - button.down >= button.hold_time:
                 if button.fired is None or (button.repeat is not None and now - button.fired >= button.repeat):
@@ -383,6 +390,9 @@ def buttons_from(config: Dict[str, Any], bind: Callable[[Dict[str, Any]], Option
             result[name] = Button(hold=run, hold_time=config['power_hold_time'])
         elif name in REPEATING:
             result[name] = Button(press=run, hold=run, hold_time=0.5, repeat=0.25)
+        elif name == 'play_pause':
+            hold = bind(config['play_pause_hold']) if config.get('play_pause_hold') else None
+            result[name] = Button(press=run, hold=hold, hold_time=config['play_pause_hold_time'])
         else:
             result[name] = Button(press=run)
     return result
@@ -421,7 +431,7 @@ class PhatBeat(Plugin):
     name = 'phat_beat'
     setup_kind = 'peripheral'
     title = 'Pimoroni pHAT BEAT'
-    interface_version = '1.5'
+    interface_version = '1.6'
     needs = ('gpio', 'i2s')
     requires = {'hardware': '>=2.0,<3', 'player': '>=8.0,<9'}
     extras = ('gpio',)
