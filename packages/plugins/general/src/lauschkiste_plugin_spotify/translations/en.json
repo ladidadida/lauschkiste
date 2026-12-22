@@ -1,0 +1,36 @@
+{
+  "plugins": {
+    "spotify": {
+      "name": "Spotify",
+      "description": "Play Spotify (Premium account needed) on the box: choose the box as a speaker in the Spotify app once to sign in, then find your playlists and albums in Library, Music, and start them with cards. Needs go-librespot on the box (lauschctl setup spotify).",
+      "fields": {
+        "binary": {
+          "label": "Receiver program",
+          "help": "The go-librespot program (name or full path)"
+        },
+        "device_name": {
+          "label": "Name in the Spotify app"
+        },
+        "bitrate": {
+          "label": "Quality (kbit/s)",
+          "help": "96, 160 or 320"
+        },
+        "initial_volume": {
+          "label": "Volume at start (percent)"
+        },
+        "audio_backend": {
+          "label": "Sound output",
+          "help": "alsa or pulseaudio (also PipeWire)"
+        },
+        "audio_device": {
+          "label": "Sound device",
+          "help": "Empty: the default device"
+        },
+        "api_port": {
+          "label": "Port of the receiver's control interface",
+          "help": "Only reachable from the box itself"
+        }
+      }
+    }
+  }
+}
