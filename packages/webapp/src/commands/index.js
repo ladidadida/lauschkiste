@@ -419,6 +419,24 @@ const commands = {
     rest: { method: 'PUT', path: '/api/v1/samba/password' },
     argKeys: ['password'],
   },
+  wifiStatus: {
+    rest: { method: 'GET', path: '/api/v1/wifi/status' },
+  },
+  wifiNetworks: {
+    rest: { method: 'GET', path: '/api/v1/wifi/networks' },
+  },
+  wifiScan: {
+    rest: { method: 'GET', path: '/api/v1/wifi/scan' },
+    argKeys: ['rescan'],
+  },
+  wifiConnect: {
+    rest: { method: 'POST', path: '/api/v1/wifi/connect' },
+    argKeys: ['ssid', 'password', 'hidden'],
+  },
+  wifiForget: {
+    rest: { method: 'POST', path: '/api/v1/wifi/forget' },
+    argKeys: ['name'],
+  },
   installPluginExtras: {
     rest: { method: 'POST', path: '/api/v1/plugins/{name}/extras' },
     argKeys: ['name'],

@@ -8,6 +8,7 @@ bundle holds, one plugin each:
 - RFID reader drivers: `rfid_generic_usb`, `rfid_rc522_spi`, `rfid_mfrc522_i2c`, `rfid_pn532_i2c_py532`,
   `rfid_rdm6300_serial`, `rfid_generic_nfcpy`
 - `samba`: share the library on the network
+- `wifi`: the WiFi connection and the box's own hotspot, saved and visible networks, joining a new network (NetworkManager)
 - `audiobookshelf`: audiobooks from an Audiobookshelf server
 - `podcast_directories`, `radio_directories`: find podcasts and radio stations
 - `ard_sounds`: shows of ARD Sounds (formerly ARD Audiothek) as podcasts, also without an RSS feed
