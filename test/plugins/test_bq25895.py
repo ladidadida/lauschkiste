@@ -177,3 +177,36 @@ def test_a_new_optional_field_in_a_nullable_result_is_a_minor_change():
     new = {'anyOf': [{'type': 'object', 'properties': {'a': {'type': 'integer'}, 'b': {'type': 'string'}},
                       'required': ['a']}, {'type': 'null'}]}
     assert _compare_schema(old, new, 'output', 'x', []) == MINOR
+
+
+def test_a_dropped_bus_transfer_is_tried_again(monkeypatch):
+    from lauschkiste_plugin_peripherals import bq25895
+    monkeypatch.setattr(bq25895, 'BUS_RETRY_PAUSE', 0)
+    bus = FakeBus()
+    failures = {'left': 2}
+    real = bus.read_byte_data
+
+    def flaky(address, register):
+        if failures['left']:
+            failures['left'] -= 1
+            raise OSError(5, 'Input/output error')
+        return real(address, register)
+
+    bus.read_byte_data = flaky
+    assert reader(bus)[0].read().charging_state == 'discharging'
+
+
+def test_a_bus_that_keeps_failing_still_raises(monkeypatch):
+    from lauschkiste_plugin_peripherals import bq25895
+    monkeypatch.setattr(bq25895, 'BUS_RETRY_PAUSE', 0)
+    bus = FakeBus()
+    calls = []
+
+    def dead(address, register):
+        calls.append(register)
+        raise OSError(121, 'Remote I/O error')
+
+    bus.read_byte_data = dead
+    with pytest.raises(OSError):
+        reader(bus)
+    assert len(calls) == bq25895.BUS_ATTEMPTS

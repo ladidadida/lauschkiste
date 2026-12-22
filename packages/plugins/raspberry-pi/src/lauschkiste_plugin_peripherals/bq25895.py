@@ -10,12 +10,16 @@ bits it manages differ.
 """
 
 import logging
+import time
 from dataclasses import dataclass, field
-from typing import Any, List, Optional
+from typing import Any, Callable, List, Optional
 
 logger = logging.getLogger('lauschkiste.battery.bq25895')
 
 ADDRESS = 0x6A
+#: Tries per bus access, and the pause between them (seconds)
+BUS_ATTEMPTS = 4
+BUS_RETRY_PAUSE = 0.02
 
 REG_IINLIM = 0x00
 REG_ADC = 0x02
@@ -160,11 +164,22 @@ class Bq25895Reader:
             raise RuntimeError(f"No BQ25895 at address {address:#04x} on I²C bus {bus} (part number {part:#05b})")
         self.apply()
 
+    def _retry(self, call: Callable[[], Any]) -> Any:
+        """Runs a bus access again after a short pause when it fails: the Raspberry Pi's I²C bus drops
+        the odd transfer (NACK, Errno 5 or 121), which says nothing about the charger."""
+        for attempt in range(BUS_ATTEMPTS):
+            try:
+                return call()
+            except OSError:
+                if attempt == BUS_ATTEMPTS - 1:
+                    raise
+                time.sleep(BUS_RETRY_PAUSE)
+
     def _read(self, register: int) -> int:
-        return self._bus.read_byte_data(self._address, register)
+        return self._retry(lambda: self._bus.read_byte_data(self._address, register))
 
     def _write(self, register: int, value: int) -> None:
-        self._bus.write_byte_data(self._address, register, value)
+        self._retry(lambda: self._bus.write_byte_data(self._address, register, value))
 
     def _update(self, register: int, mask: int, value: int) -> bool:
         """Sets the masked bits; True if they had to be changed."""
