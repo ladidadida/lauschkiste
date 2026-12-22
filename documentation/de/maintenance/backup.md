@@ -26,7 +26,10 @@ Anderer WebDAV-Server (ownCloud, Synology, ...): die volle Adresse eines WebDAV-
 
 ## Benutzen
 
-Alles gibt es auch über die Weboberfläche der Box unter `/docs` (Abschnitt *backup*):
+In der Webapp hat die Seite *Sicherung (Nextcloud)* in den Einstellungen die Knöpfe *Verbindung testen* (probiert die
+Anmeldung und legt den Ordner an) und *Jetzt sichern* und listet die Sicherungen auf dem Server. Speichere vorher die
+Einstellungen. Wiederherstellen und Löschen gibt es dort noch nicht; nimm die Routen unter `/docs` auf der Box (Abschnitt
+*backup*):
 
 | Route | Was sie tut |
 | --- | --- |

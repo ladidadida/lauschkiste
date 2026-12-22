@@ -25,6 +25,7 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import request from '../../../utils/request';
 import { pluginName } from '../../../utils/plugin-name';
 import ModuleSettings from '../form/module-settings';
+import BackupPanel from './backup';
 import { useRestart } from '../restart';
 import SettingsPage from './page';
 
@@ -261,6 +262,7 @@ const PluginSettings = () => {
   return (
     <SettingsPage title={pluginName(t, name)}>
       <ModuleSettings module={name} title={t('settings.plugins.settings-title')} />
+      {name === 'backup' && <BackupPanel />}
     </SettingsPage>
   );
 };

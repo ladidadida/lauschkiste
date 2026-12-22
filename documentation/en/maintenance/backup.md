@@ -24,7 +24,9 @@ Another WebDAV server (ownCloud, Synology, ...): put the full address of a WebDA
 
 ## Using it
 
-Everything is also available through the box's web interface at `/docs` (section *backup*):
+In the web app, the *Backup (Nextcloud)* settings page has the buttons *Test connection* (tries the login and creates the
+folder) and *Back up now*, and lists the backups on the server. Save the settings first. Restoring and deleting are not
+there yet; use the routes at `/docs` on the box (section *backup*):
 
 | Route | What it does |
 | --- | --- |
