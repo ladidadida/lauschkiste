@@ -1,7 +1,7 @@
 [project]
 name = "lauschkiste-plugins-raspberry-pi"
 version = "0.1.0a11"
-description = "Lauschkiste plugins for the Raspberry Pi: the device and its peripherals (buttons, LEDs, battery, power button, pHAT BEAT)"
+description = "Lauschkiste plugins for the Raspberry Pi: the device and its peripherals (buttons, LEDs, battery, power button, amplifier, pHAT BEAT)"
 license = "MIT"
 requires-python = ">=3.11"
 readme = "README.md"
@@ -47,6 +47,7 @@ device_raspberry_pi = "lauschkiste_plugin_device_raspberry_pi:DeviceRaspberryPi"
 gpio_controls = "lauschkiste_plugin_peripherals.gpio_controls:GpioControls"
 battery = "lauschkiste_plugin_peripherals.battery:Battery"
 power_button = "lauschkiste_plugin_peripherals.power_button:PowerButton"
+amplifier = "lauschkiste_plugin_peripherals.amplifier:Amplifier"
 phat_beat = "lauschkiste_plugin_peripherals.phat_beat:PhatBeat"
 
 [tool.uv.sources]

@@ -112,7 +112,7 @@ ci/                CI helper scripts: build_wheels.sh, test_install.sh (install.
     the directories (podcast and radio search services at `podcasts.directories` and `radio.directories`).
   - `raspberry-pi` (`lauschkiste-plugins-raspberry-pi`): `device_raspberry_pi` (pins, interfaces, sound cards, power,
     firmware health, and its setup steps; `lauschctl setup` enables it on a Pi) and the peripherals (`gpio_controls`,
-    `battery`, `power_button`, `phat_beat`, see `documentation/developers/hardware.md`).
+    `battery`, `power_button`, `amplifier`, `phat_beat`, see `documentation/developers/hardware.md`).
 - **Settings:** modules and plugins describe their config section as a pydantic model
   (`settings = ...`); the web app renders forms from its schema
   (`/api/v1/settings/modules/<name>`), see "Settings" in `documentation/developers/core-and-plugins.md`.

@@ -5,12 +5,13 @@ from lauschkiste.core_modules import CORE_MODULES
 from lauschkiste_plugin_audiobookshelf import Audiobookshelf
 from lauschkiste_plugin_device_raspberry_pi import DeviceRaspberryPi
 from lauschkiste_plugin_peripherals.battery import Battery
+from lauschkiste_plugin_peripherals.amplifier import Amplifier
 from lauschkiste_plugin_peripherals.gpio_controls import GpioControls
 from lauschkiste_plugin_peripherals.phat_beat import PhatBeat
 from lauschkiste_plugin_peripherals.power_button import PowerButton
 
 MODULES = [m for m in CORE_MODULES if m.settings is not None] + [
-    Audiobookshelf, DeviceRaspberryPi, Battery, GpioControls, PowerButton, PhatBeat]
+    Audiobookshelf, DeviceRaspberryPi, Battery, GpioControls, PowerButton, Amplifier, PhatBeat]
 
 
 @pytest.mark.parametrize('module', MODULES, ids=lambda m: m.name)

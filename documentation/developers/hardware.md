@@ -89,6 +89,7 @@ button two GPIO pins. Through the core they get the GPIO line of a pin and regis
 | `gpio_controls` | buttons, rotary encoders, status LED |
 | `battery` | battery monitor with drivers INA219, MAX17048, simulator |
 | `power_button` | button that shuts down cleanly, pin that cuts the power afterwards (OnOff SHIM preset) |
+| `amplifier` | mute and shutdown pins of an amplifier (PAM8403): muted while nothing plays, shut down when idle |
 | `phat_beat` | Pimoroni pHAT BEAT: six buttons, two LED bars (volume, cards, level meter); its DAC is a sound card of the device |
 
 A device plugin that shows the output level registers at the player's extension point
