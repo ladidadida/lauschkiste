@@ -85,4 +85,5 @@ packages = [
   "src/lauschkiste_plugin_directories",
   "src/lauschkiste_plugin_rfid_readers",
   "src/lauschkiste_plugin_samba",
+  "src/lauschkiste_plugin_wifi",
 ]
