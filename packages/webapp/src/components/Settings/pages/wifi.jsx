@@ -94,6 +94,20 @@ const WifiSettings = () => {
     }
   };
 
+  const saveNetwork = async () => {
+    const result = await run(
+      'wifiSave',
+      { ssid, password: password || undefined, hidden },
+      t('settings.wifi.saved-for-later', { ssid }),
+    );
+    if (result) {
+      setNetworks(result);
+      setPassword('');
+      setSsid('');
+      setHidden(false);
+    }
+  };
+
   const forget = async (name) => {
     const result = await run('wifiForget', { name }, t('settings.wifi.forgotten', { name }));
     setForgetting(null);
@@ -224,14 +238,22 @@ const WifiSettings = () => {
       <Alert severity={status.hotspot.active ? 'info' : 'warning'}>
         {status.hotspot.active ? t('settings.wifi.hotspot-switch-warning') : t('settings.wifi.switch-warning')}
       </Alert>
-      <Button
-        disabled={busy || switching || !ssid.trim() || (password.length > 0 && password.length < 8)}
-        onClick={connect}
-        sx={{ alignSelf: 'flex-start' }}
-        variant="contained"
-      >
-        {t('settings.wifi.connect')}
-      </Button>
+      <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }}>
+        <Button
+          disabled={busy || switching || !ssid.trim() || (password.length > 0 && password.length < 8)}
+          onClick={saveNetwork}
+          variant="outlined"
+        >
+          {t('settings.wifi.save-for-later')}
+        </Button>
+        <Button
+          disabled={busy || switching || !ssid.trim() || (password.length > 0 && password.length < 8)}
+          onClick={connect}
+          variant="contained"
+        >
+          {t('settings.wifi.connect')}
+        </Button>
+      </Stack>
     </Stack>
   );
 

@@ -1,7 +1,7 @@
 {
   "events": {},
   "extension_points": {},
-  "interface_version": "1.0",
+  "interface_version": "1.1",
   "kind": "plugin",
   "name": "wifi",
   "operations": {
@@ -460,6 +460,76 @@
           "available"
         ],
         "type": "object"
+      }
+    },
+    "save_network": {
+      "args": {
+        "additionalProperties": false,
+        "properties": {
+          "hidden": {
+            "default": false,
+            "type": "boolean"
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "ssid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ssid"
+        ],
+        "type": "object"
+      },
+      "kind": "action",
+      "method": "POST",
+      "path": "/api/v1/wifi/save",
+      "returns": {
+        "items": {
+          "properties": {
+            "active": {
+              "type": "boolean"
+            },
+            "autoconnect": {
+              "type": "boolean"
+            },
+            "hotspot": {
+              "type": "boolean"
+            },
+            "in_range": {
+              "type": "boolean"
+            },
+            "name": {
+              "type": "string"
+            },
+            "priority": {
+              "type": "integer"
+            },
+            "ssid": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "ssid",
+            "autoconnect",
+            "priority",
+            "active",
+            "in_range",
+            "hotspot"
+          ],
+          "type": "object"
+        },
+        "type": "array"
       }
     },
     "scan": {

@@ -1123,6 +1123,8 @@
       "password": "Passwort",
       "password-help": "8 bis 63 Zeichen. Leer lassen bei einem offenen oder schon gespeicherten Netz.",
       "hidden": "Verstecktes Netz",
+      "save-for-later": "Für später speichern",
+      "saved-for-later": "„{{ssid}}“ gespeichert. Die Box verbindet sich automatisch, sobald das Netz in Reichweite ist.",
       "switch-warning": "Nutzt du die Box über WLAN, kann die Verbindung abbrechen, während die Box das Netz wechselt. Erreiche sie danach unter ihrer neuen Adresse.",
       "connect": "Verbinden",
       "error": "Das hat nicht geklappt.",

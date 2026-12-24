@@ -32,6 +32,8 @@ it with the password and open `http://10.0.0.1`. Back home it connects to your W
 
 In the web app, open *Settings → System → WiFi* (switch the *WiFi* plugin on under *Plugins* first). The page shows the
 connection and the hotspot, lists the saved networks and lets you search for a network, enter its password and join it.
+You can also type the name and password of a network that is out of range and save it for later; the box connects
+automatically when it becomes available.
 
 You can do this while you are on the hotspot. The box has one WiFi radio, so it closes the hotspot to join the new
 network, and your phone loses the connection for a moment. If joining works, connect your phone to your own WiFi and

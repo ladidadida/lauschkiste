@@ -24,6 +24,7 @@ class Nmcli:
         self.hotspot_active = False
         self.denied = False
         self.fail = None
+        self.added_profiles = {}
 
     def __call__(self, command, **kwargs):
         sudo = command[:2] == ['sudo', '-n']
@@ -35,6 +36,8 @@ class Nmcli:
             return subprocess.CompletedProcess(command, 1, '', 'Error: Not authorized to control networking.')
         if self.fail and ('connect' in args or 'up' in args):
             return subprocess.CompletedProcess(command, 4, '', self.fail)
+        if args[:3] == ['connection', 'add', 'type']:
+            self.added_profiles[args[args.index('con-name') + 1]] = args[args.index('ssid') + 1]
         return subprocess.CompletedProcess(command, 0, self.answer(args), '')
 
     def answer(self, args):
@@ -43,7 +46,11 @@ class Nmcli:
         if 'IP4.ADDRESS' in args:
             return 'IP4.ADDRESS[1]:' + ('10.42.0.1/24' if self.hotspot_active else '192.168.0.82/24') + '\n'
         if args[-3:-1] == ['connection', 'show'] or args[:1] == ['-t'] and 'NAME,TYPE' in args[2]:
-            return CONNECTIONS.replace('no\n', 'yes\n') if self.hotspot_active else CONNECTIONS
+            connections = CONNECTIONS.replace('no\n', 'yes\n') if self.hotspot_active else CONNECTIONS
+            return connections + ''.join(f'{name}:802-11-wireless:yes:0:no\n' for name in self.added_profiles)
+        if 'id' in args and args[-2] == 'id' and args[-1] in self.added_profiles:
+            return (f'802-11-wireless.ssid:{self.added_profiles[args[-1]]}\n'
+                    '802-11-wireless.mode:infrastructure\nipv4.addresses:\n')
         if args[-3:-1] == ['connection', 'show'] or 'id' in args and args[-2] == 'id':
             return DETAILS[args[-1]]
         if args[:2] == ['device', 'wifi'] and args[2] == 'list' or 'IN-USE,SSID,SIGNAL,SECURITY' in args:
@@ -110,6 +117,31 @@ def test_connecting_to_a_new_network_passes_the_password_and_hides_it_in_errors(
     with pytest.raises(OperationError) as error:
         plugin.connect('Bodensee', 'geheim1234')
     assert 'geheim1234' not in error.value.message and error.value.code == 'wifi_failed'
+
+
+def test_saving_an_unavailable_network_creates_an_autoconnect_profile_without_connecting(plugin):
+    networks = plugin.save_network(' Bodensee ', 'geheim1234', hidden=True)
+    saved = next(args for _, args in plugin._run.calls if args[:3] == ['connection', 'add', 'type'])
+    assert saved == [
+        'connection', 'add', 'type', 'wifi', 'ifname', 'wlan0', 'con-name', 'Bodensee', 'ssid', 'Bodensee',
+        'connection.autoconnect', 'yes', 'wifi-sec.key-mgmt', 'wpa-psk', 'wifi-sec.psk', 'geheim1234',
+        '802-11-wireless.hidden', 'yes',
+    ]
+    assert not any(args[:3] == ['device', 'wifi', 'connect'] for _, args in plugin._run.calls)
+    assert any(network.ssid == 'Bodensee' and network.autoconnect for network in networks)
+
+
+def test_saving_an_open_network_does_not_add_wifi_security_settings(plugin):
+    plugin.save_network('Cafe')
+    saved = next(args for _, args in plugin._run.calls if args[:3] == ['connection', 'add', 'type'])
+    assert 'wifi-sec.key-mgmt' not in saved and 'wifi-sec.psk' not in saved
+
+
+def test_saving_a_network_that_is_already_saved_is_refused(plugin):
+    with pytest.raises(OperationError) as error:
+        plugin.save_network('FRITZ!Box 7490')
+    assert error.value.code == 'wifi_network_exists'
+    assert not any(args[:3] == ['connection', 'add', 'type'] for _, args in plugin._run.calls)
 
 
 def test_a_saved_network_is_joined_again_without_a_password(plugin):

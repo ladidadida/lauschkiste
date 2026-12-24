@@ -935,6 +935,8 @@
       "password": "Password",
       "password-help": "8 to 63 characters. Leave empty for an open network or one that is saved already.",
       "hidden": "Hidden network",
+      "save-for-later": "Save for later",
+      "saved-for-later": "\"{{ssid}}\" saved. The box will connect automatically when it is in range.",
       "switch-warning": "If you are using the box over WiFi, the connection may drop while the box switches networks. Reach it again at its new address.",
       "connect": "Connect",
       "error": "That did not work.",

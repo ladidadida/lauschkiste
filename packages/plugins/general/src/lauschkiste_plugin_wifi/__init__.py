@@ -112,7 +112,7 @@ class Wifi(Plugin):
 
     name = 'wifi'
     title = 'WiFi'
-    interface_version = '1.0'
+    interface_version = '1.1'
     concurrency = 'threadsafe'
 
     def __init__(self):
@@ -252,14 +252,19 @@ class Wifi(Plugin):
         return [VisibleNetwork(ssid=n['ssid'], signal=n['signal'], security=n['security'], known=n['ssid'] in known,
                                in_use=n['in_use']) for n in found]
 
-    @action(path='/connect')
-    def connect(self, ssid: str, password: Optional[str] = None, hidden: bool = False) -> WifiStatus:
-        """Connect to a network; a new one is saved, a saved one is joined again (without a password)."""
+    @staticmethod
+    def _validate_network(ssid: str, password: Optional[str]) -> str:
         ssid = ssid.strip()
         if not ssid or len(ssid.encode()) > 32:
             raise OperationError(422, 'invalid_ssid', 'The network name must be 1 to 32 bytes long')
         if password is not None and password != '' and not 8 <= len(password) <= 63:
             raise OperationError(422, 'invalid_password', 'A WiFi password has 8 to 63 characters')
+        return ssid
+
+    @action(path='/connect')
+    def connect(self, ssid: str, password: Optional[str] = None, hidden: bool = False) -> WifiStatus:
+        """Connect to a network; a new one is saved, a saved one is joined again (without a password)."""
+        ssid = self._validate_network(ssid, password)
         if not self.installed():
             raise OperationError(409, 'wifi_unavailable', 'NetworkManager (nmcli) is not installed')
         with self._lock:
@@ -278,6 +283,31 @@ class Wifi(Plugin):
                                                 name='wifi.switch', daemon=True)
                 self._thread.start()
         return self.get_status()
+
+    @action(path='/save')
+    def save_network(self, ssid: str, password: Optional[str] = None, hidden: bool = False) -> List[SavedNetwork]:
+        """Save a WiFi network for automatic connection when it is in range, without joining it now."""
+        ssid = self._validate_network(ssid, password)
+        if not self.installed():
+            raise OperationError(409, 'wifi_unavailable', 'NetworkManager (nmcli) is not installed')
+        with self._lock:
+            if self._thread is not None and self._thread.is_alive():
+                raise OperationError(409, 'wifi_busy', 'The box is switching networks already')
+            profiles = self._profiles()
+            if any(p['ssid'] == ssid and not p['hotspot'] for p in profiles):
+                raise OperationError(409, 'wifi_network_exists', f"WiFi '{ssid}' is already saved")
+            device, _state = self._wifi_device()
+            if device is None:
+                raise OperationError(409, 'wifi_unavailable', 'No WiFi device is available')
+            args = ['connection', 'add', 'type', 'wifi', 'ifname', device, 'con-name', ssid, 'ssid', ssid,
+                    'connection.autoconnect', 'yes']
+            if password:
+                args += ['wifi-sec.key-mgmt', 'wpa-psk', 'wifi-sec.psk', password]
+            if hidden:
+                args += ['802-11-wireless.hidden', 'yes']
+            self._nmcli(*args, secret=password)
+            logger.info(f"Saved WiFi '{ssid}' for later")
+        return self.get_networks()
 
     def _join(self, ssid: str, password: Optional[str], hidden: bool, profiles: List[Dict[str, Any]]) -> None:
         saved = next((p for p in profiles if p['ssid'] == ssid and not p['hotspot']), None)

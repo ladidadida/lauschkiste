@@ -433,6 +433,10 @@ const commands = {
     rest: { method: 'POST', path: '/api/v1/wifi/connect' },
     argKeys: ['ssid', 'password', 'hidden'],
   },
+  wifiSave: {
+    rest: { method: 'POST', path: '/api/v1/wifi/save' },
+    argKeys: ['ssid', 'password', 'hidden'],
+  },
   wifiForget: {
     rest: { method: 'POST', path: '/api/v1/wifi/forget' },
     argKeys: ['name'],

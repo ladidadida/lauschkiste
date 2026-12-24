@@ -71,6 +71,24 @@ test('connects with the name and password that were entered', async () => {
   expect(request).toHaveBeenCalledWith('wifiConnect', { ssid: 'Bodensee', password: 'short12345', hidden: false });
 });
 
+test('saves a manually entered network for later without connecting', async () => {
+  request.mockImplementation(async (command) => ({
+    result: command === 'wifiStatus' ? STATUS : command === 'wifiNetworks' ? NETWORKS
+      : command === 'wifiSave' ? [...NETWORKS, {
+        name: 'Bodensee', ssid: 'Bodensee', autoconnect: true, priority: 0, active: false, in_range: false, hotspot: false,
+      }] : undefined,
+  }));
+  show();
+  await screen.findByText('settings.wifi.connected-to FRITZ!Box 7490');
+  await userEvent.type(screen.getByLabelText('settings.wifi.ssid'), 'Bodensee');
+  await userEvent.type(screen.getByLabelText('settings.wifi.password'), 'geheim1234');
+  await userEvent.click(screen.getByRole('button', { name: 'settings.wifi.save-for-later' }));
+  expect(request).toHaveBeenCalledWith('wifiSave', { ssid: 'Bodensee', password: 'geheim1234', hidden: false });
+  expect(request).not.toHaveBeenCalledWith('wifiConnect', expect.anything());
+  expect(await screen.findByText('settings.wifi.saved-for-later Bodensee')).toBeInTheDocument();
+  expect(screen.getAllByRole('button', { name: 'settings.wifi.forget' })).toHaveLength(2);
+});
+
 test('asks twice before forgetting a network', async () => {
   answer(STATUS);
   show();
