@@ -25,6 +25,7 @@ import LanguageSelect from '../general/language-select';
 import SettingsStatus from '../status';
 import SystemControls from '../systemcontrols';
 import SambaSettings from './samba';
+import WifiSettings from './wifi';
 import SettingsPage from './page';
 
 const StatusSettings = () => {
@@ -132,6 +133,7 @@ const SystemSettings = () => {
         </CardContent>
       </Card>
       <SystemControls />
+      <WifiSettings />
       <Card>
         <CardHeader title={t('settings.language.section')} />
         <Divider />

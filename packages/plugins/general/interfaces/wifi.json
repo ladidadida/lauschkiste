@@ -1,0 +1,582 @@
+{
+  "events": {},
+  "extension_points": {},
+  "interface_version": "1.1",
+  "kind": "plugin",
+  "name": "wifi",
+  "operations": {
+    "connect": {
+      "args": {
+        "additionalProperties": false,
+        "properties": {
+          "hidden": {
+            "default": false,
+            "type": "boolean"
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "ssid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ssid"
+        ],
+        "type": "object"
+      },
+      "kind": "action",
+      "method": "POST",
+      "path": "/api/v1/wifi/connect",
+      "returns": {
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "attempt": {
+            "anyOf": [
+              {
+                "properties": {
+                  "message": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "ssid": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "enum": [
+                      "connecting",
+                      "connected",
+                      "failed"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "ssid",
+                  "state"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "connected": {
+            "default": false,
+            "type": "boolean"
+          },
+          "device": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "enabled": {
+            "default": false,
+            "type": "boolean"
+          },
+          "hostname": {
+            "default": "",
+            "type": "string"
+          },
+          "hotspot": {
+            "properties": {
+              "active": {
+                "default": false,
+                "type": "boolean"
+              },
+              "address": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "automatic": {
+                "default": false,
+                "type": "boolean"
+              },
+              "configured": {
+                "default": false,
+                "type": "boolean"
+              },
+              "profile": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "ssid": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              }
+            },
+            "type": "object"
+          },
+          "signal": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "ssid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "available"
+        ],
+        "type": "object"
+      }
+    },
+    "forget": {
+      "args": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "kind": "action",
+      "method": "POST",
+      "path": "/api/v1/wifi/forget",
+      "returns": {
+        "items": {
+          "properties": {
+            "active": {
+              "type": "boolean"
+            },
+            "autoconnect": {
+              "type": "boolean"
+            },
+            "hotspot": {
+              "type": "boolean"
+            },
+            "in_range": {
+              "type": "boolean"
+            },
+            "name": {
+              "type": "string"
+            },
+            "priority": {
+              "type": "integer"
+            },
+            "ssid": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "ssid",
+            "autoconnect",
+            "priority",
+            "active",
+            "in_range",
+            "hotspot"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      }
+    },
+    "get_networks": {
+      "args": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "kind": "query",
+      "method": "GET",
+      "path": "/api/v1/wifi/networks",
+      "returns": {
+        "items": {
+          "properties": {
+            "active": {
+              "type": "boolean"
+            },
+            "autoconnect": {
+              "type": "boolean"
+            },
+            "hotspot": {
+              "type": "boolean"
+            },
+            "in_range": {
+              "type": "boolean"
+            },
+            "name": {
+              "type": "string"
+            },
+            "priority": {
+              "type": "integer"
+            },
+            "ssid": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "ssid",
+            "autoconnect",
+            "priority",
+            "active",
+            "in_range",
+            "hotspot"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      }
+    },
+    "get_status": {
+      "args": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "kind": "query",
+      "method": "GET",
+      "path": "/api/v1/wifi/status",
+      "returns": {
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "attempt": {
+            "anyOf": [
+              {
+                "properties": {
+                  "message": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "ssid": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "enum": [
+                      "connecting",
+                      "connected",
+                      "failed"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "ssid",
+                  "state"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "connected": {
+            "default": false,
+            "type": "boolean"
+          },
+          "device": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "enabled": {
+            "default": false,
+            "type": "boolean"
+          },
+          "hostname": {
+            "default": "",
+            "type": "string"
+          },
+          "hotspot": {
+            "properties": {
+              "active": {
+                "default": false,
+                "type": "boolean"
+              },
+              "address": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "automatic": {
+                "default": false,
+                "type": "boolean"
+              },
+              "configured": {
+                "default": false,
+                "type": "boolean"
+              },
+              "profile": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "ssid": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              }
+            },
+            "type": "object"
+          },
+          "signal": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "ssid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "available"
+        ],
+        "type": "object"
+      }
+    },
+    "save_network": {
+      "args": {
+        "additionalProperties": false,
+        "properties": {
+          "hidden": {
+            "default": false,
+            "type": "boolean"
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "ssid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ssid"
+        ],
+        "type": "object"
+      },
+      "kind": "action",
+      "method": "POST",
+      "path": "/api/v1/wifi/save",
+      "returns": {
+        "items": {
+          "properties": {
+            "active": {
+              "type": "boolean"
+            },
+            "autoconnect": {
+              "type": "boolean"
+            },
+            "hotspot": {
+              "type": "boolean"
+            },
+            "in_range": {
+              "type": "boolean"
+            },
+            "name": {
+              "type": "string"
+            },
+            "priority": {
+              "type": "integer"
+            },
+            "ssid": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "ssid",
+            "autoconnect",
+            "priority",
+            "active",
+            "in_range",
+            "hotspot"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      }
+    },
+    "scan": {
+      "args": {
+        "additionalProperties": false,
+        "properties": {
+          "rescan": {
+            "default": true,
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "kind": "query",
+      "method": "GET",
+      "path": "/api/v1/wifi/scan",
+      "returns": {
+        "items": {
+          "properties": {
+            "in_use": {
+              "type": "boolean"
+            },
+            "known": {
+              "type": "boolean"
+            },
+            "security": {
+              "type": "string"
+            },
+            "signal": {
+              "type": "integer"
+            },
+            "ssid": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "ssid",
+            "signal",
+            "security",
+            "known",
+            "in_use"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      }
+    }
+  },
+  "requires": {}
+}

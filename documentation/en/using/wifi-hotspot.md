@@ -30,8 +30,19 @@ it with the password and open `http://10.0.0.1`. Back home it connects to your W
 
 ## Add a new WiFi
 
-Connect to the hotspot, log in to the box with SSH (`ssh <user>@10.0.0.1`) and add the WiFi with `sudo raspi-config`
-(*System options → Wireless LAN*).
+In the web app, open *Settings → System → WiFi* (switch the *WiFi* plugin on under *Plugins* first). The page shows the
+connection and the hotspot, lists the saved networks and lets you search for a network, enter its password and join it.
+You can also type the name and password of a network that is out of range and save it for later; the box connects
+automatically when it becomes available.
+
+You can do this while you are on the hotspot. The box has one WiFi radio, so it closes the hotspot to join the new
+network, and your phone loses the connection for a moment. If joining works, connect your phone to your own WiFi and
+open `http://<name of the box>.local`. If it fails (wrong password, out of range), the box opens the hotspot again after
+a minute; connect to it and the WiFi page tells you why. While the hotspot is open the box cannot search for networks:
+type the name of the network.
+
+Without the web app, log in to the box with SSH (`ssh <user>@10.0.0.1`) and use `sudo raspi-config`
+(*System options → Wireless LAN*) or `nmtui`.
 
 ## Switch it off
 
