@@ -26,7 +26,10 @@ DEFAULT_COVER_CACHE = 'cache/covers'
 
 
 class LibrarySource(Protocol):
-    """Further music a player backend or plugin can play (e.g. a streaming service)."""
+    """Further music a player backend or plugin can play (e.g. a music server).
+
+    A source whose songs are URLs uses the name it is registered under as their scheme (``<name>://...``), so that
+    the metadata of a playing song is found. Optional: ``search(query)``, songs like those of ``list_songs``."""
 
     def describe(self) -> Dict[str, Any]:
         """``{'id', 'label', 'views': [{'id', 'label', 'kind': 'items'|'folders', 'content_types'}]}``"""
@@ -119,6 +122,12 @@ def _duration(value) -> Optional[float]:
         return None
 
 
+def source_of(song_url: str, sources) -> Optional[str]:
+    """The source among ``sources`` (the extension point) a song URL belongs to, or None."""
+    scheme, separator, _ = song_url.partition('://')
+    return scheme if separator and scheme in sources else None
+
+
 def song_from_source(provider: str, data: Dict[str, Any]) -> Song:
     """A :class:`Song` from a source's song mapping ."""
     def text(key):
@@ -136,7 +145,7 @@ class Library(CoreModule):
     """Music library: files, index with metadata, cover art; further sources plug in at ``library.sources``."""
 
     name = 'library'
-    interface_version = '1.2'
+    interface_version = '1.3'
     concurrency = 'threadsafe'
 
     settings = LibrarySettings
@@ -356,6 +365,7 @@ class Library(CoreModule):
     @query(path='/song')
     def get_song(self, song_url: str, provider: Optional[str] = None) -> Optional[Song]:
         """Metadata of a single song, or null if it is unknown."""
+        provider = provider or source_of(song_url, self.sources)
         source = self._source(provider)
         if source is None:
             relpath = self._index.relative(song_url)
@@ -365,13 +375,29 @@ class Library(CoreModule):
         return song_from_source(provider, data) if data else None
 
     @query(path='/search')
-    def search(self, query: str) -> List[Song]:
-        """Songs of the local library matching title, artist, album or path."""
-        return [self._local_song(song) for song in self._index.search(query)]
+    def search(self, query: str, provider: Optional[str] = None) -> List[Song]:
+        """Songs matching title, artist or album (local ones also by path), of one source or all of them."""
+        songs: List[Song] = []
+        for name in [provider] if provider else [LOCAL_SOURCE, *self.sources.names()]:
+            source = self._source(name)
+            if source is None:
+                songs.extend(self._local_song(song) for song in self._index.search(query))
+                continue
+            find = getattr(source, 'search', None)
+            if not callable(find):
+                continue
+            try:
+                songs.extend(song_from_source(name, song) for song in find(query) or [])
+            except Exception as error:
+                if provider:
+                    raise
+                logger.warning(f"Library source '{name}' cannot search: {error}")
+        return songs
 
     @query(path='/cover/song')
     def get_song_cover(self, song_url: str, provider: Optional[str] = None) -> CoverArt:
         """Cover art URL of a song."""
+        provider = provider or source_of(song_url, self.sources)
         source = self._source(provider)
         if source is None:
             return CoverArt(cover_url=self._cover_url(self._index.relative(song_url)))

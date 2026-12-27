@@ -27,14 +27,16 @@ import { LOCAL_LIBRARY_SOURCE } from '../../../config';
 const MIN_LENGTH = 2;
 const DELAY_MS = 300;
 
+const isLocal = ({ provider }) => !provider || provider === LOCAL_LIBRARY_SOURCE;
+
 // Albums of the found songs, in order of appearance.
 const albumsOf = (songs) => {
   const albums = new Map();
-  songs.forEach(({ album, albumartist, artist }) => {
+  songs.forEach(({ album, albumartist, artist, provider = LOCAL_LIBRARY_SOURCE }) => {
     if (!album) return;
     const albumArtist = albumartist || artist || null;
-    const key = `${albumArtist}\u0000${album}`;
-    if (!albums.has(key)) albums.set(key, { album, albumartist: albumArtist });
+    const key = `${provider}\u0000${albumArtist}\u0000${album}`;
+    if (!albums.has(key)) albums.set(key, { album, albumartist: albumArtist, provider });
   });
   return [...albums.values()];
 };
@@ -60,7 +62,7 @@ const MusicSearch = () => {
       const { result } = await request('librarySearch', { query: text });
       if (!isCurrent) return;
       setIsSearching(false);
-      setSongs((result || []).filter(({ file }) => file.startsWith('music/')));
+      setSongs((result || []).filter((song) => !isLocal(song) || song.file.startsWith('music/')));
     }, DELAY_MS);
     return () => {
       isCurrent = false;
@@ -72,19 +74,19 @@ const MusicSearch = () => {
 
   const close = () => setOpen(false);
 
-  const playAlbum = ({ albumartist, album }) => {
-    request('play_album', { albumartist, album, provider: LOCAL_LIBRARY_SOURCE });
+  const playAlbum = ({ albumartist, album, provider }) => {
+    request('play_album', { albumartist, album, provider });
     close();
   };
 
-  const openAlbum = ({ albumartist, album }) => {
+  const openAlbum = ({ albumartist, album, provider }) => {
     close();
-    navigate(`/library/${LOCAL_LIBRARY_SOURCE}/albums/${encodeURIComponent(albumartist || '')}/${
+    navigate(`/library/${provider}/albums/${encodeURIComponent(albumartist || '')}/${
       encodeURIComponent(album)}`);
   };
 
-  const playSong = ({ file }) => {
-    request('play_single', { song_url: file });
+  const playSong = ({ file, provider }) => {
+    request('play_single', { song_url: file, provider });
     close();
   };
 
@@ -120,7 +122,7 @@ const MusicSearch = () => {
               {albums.map((album) => (
                 <ListItem
                   disablePadding
-                  key={`${album.albumartist}:${album.album}`}
+                  key={`${album.provider}:${album.albumartist}:${album.album}`}
                   secondaryAction={
                     <IconButton
                       aria-label={t('player.display.show-in-library')}

@@ -1,0 +1,50 @@
+{
+  "plugins": {
+    "opensubsonic": {
+      "name": "OpenSubsonic (Musik von Navidrome und anderen Servern)",
+      "description": "Zeigt Alben und Playlists eines Musikservers mit Subsonic-Schnittstelle (Navidrome, Gonic, Ampache, …) neben der eigenen Musik und streamt sie.",
+      "fields": {
+        "server_url": {
+          "label": "Serveradresse",
+          "help": "Zum Beispiel https://musik.example.org oder http://nas:4533"
+        },
+        "api_key": {
+          "label": "API-Schlüssel",
+          "help": "Wenn der Server API-Schlüssel kennt; sonst Benutzername und Passwort. Leer lassen, um den gespeicherten zu behalten."
+        },
+        "username": {
+          "label": "Benutzername",
+          "help": "Leer lassen, um den API-Schlüssel zu benutzen."
+        },
+        "password": {
+          "label": "Passwort",
+          "help": "Leer lassen, um das gespeicherte zu behalten."
+        },
+        "refresh_minutes": {
+          "label": "Nach neuer Musik fragen alle (Minuten)"
+        }
+      }
+    },
+    "jellyfin": {
+      "name": "Jellyfin (Musik von einem Server)",
+      "description": "Zeigt Alben und Playlists eines Jellyfin-Servers neben der eigenen Musik und streamt sie.",
+      "fields": {
+        "server_url": {
+          "label": "Serveradresse",
+          "help": "Zum Beispiel https://jellyfin.example.org oder http://nas:8096"
+        },
+        "username": {
+          "label": "Benutzername",
+          "help": "Am besten ein eigener Benutzer, der nur die Musik für die Box sieht."
+        },
+        "password": {
+          "label": "Passwort",
+          "help": "Leer lassen, um das gespeicherte zu behalten."
+        },
+        "refresh_minutes": {
+          "label": "Nach neuer Musik fragen alle (Minuten)"
+        }
+      }
+    }
+  }
+}

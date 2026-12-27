@@ -31,6 +31,25 @@ Der Benutzername ist der Benutzer, mit dem du dich per SSH anmeldest. Das Passwo
 (mindestens 8 Zeichen); `lauschctl setup samba` fragt danach, und du kannst es auf der Webseite unter
 Einstellungen → Bibliothek ändern. Ohne den `lauschctl`-Schritt geht auch `sudo smbpasswd -a <benutzer>`.
 
+## Musik von einem Server zu Hause
+
+Liegt deine Musik schon auf einem Server, zeigt die Box dessen Alben und Playlists neben den eigenen und streamt sie:
+
+- Das Plugin *OpenSubsonic* arbeitet mit [Navidrome](https://www.navidrome.org) und anderen Servern mit
+  Subsonic-Schnittstelle zusammen, etwa Gonic oder Ampache.
+- Das Plugin *Jellyfin* arbeitet mit der Musik eines [Jellyfin](https://jellyfin.org)-Servers zusammen.
+
+1. Leg auf dem Server am besten einen eigenen Benutzer für die Box an, der nur die Musik für die Kinder sieht.
+2. Öffne auf der Webseite Einstellungen → Plugins, schalte das Plugin ein und trage Serveradresse, Benutzername und
+   Passwort ein. Ein Server mit API-Schlüsseln (Navidrome ab Version 0.65) nimmt auch einen Schlüssel: Lass dann den
+   Benutzernamen leer. Passwort und Schlüssel liegen in einer Datei, die nur der Benutzer der Box lesen kann, und
+   werden nie wieder angezeigt.
+3. Die Alben und Playlists erscheinen unter Bibliothek → Musik, mit einem Knopf je Quelle zum Filtern. Auch die Suche
+   im Player findet ihre Lieder. Auf einer Karte funktionieren sie wie eigene Alben.
+
+Diese Musik braucht zum Abspielen den Server; auf die Box herunterladen lässt sie sich noch nicht. Die eigenen Playlists
+der Box enthalten nur Lieder ihrer eigenen Bibliothek.
+
 ## Titelbilder
 
 Die Webseite zeigt das Titelbild eines Albums, wenn sie eins findet. Sie sucht zuerst ein Bild in den Audiodateien, dann

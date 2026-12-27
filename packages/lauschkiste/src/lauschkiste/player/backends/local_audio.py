@@ -138,6 +138,7 @@ class PlayerLocalAudio:
         logger.info(f"Playing '{path}' from {start_position:.3f}s")
         self._stream_metadata = {}
         is_stream = '://' in path
+        url = path
         try:
             import av
             if is_stream:
@@ -152,14 +153,16 @@ class PlayerLocalAudio:
             else:
                 container = av.open(path)
         except Exception as e:
-            logger.error(f"Could not open '{path}': {e.__class__.__name__}: {e}")
+            reason = str(e).replace(url, path)  # the resolved URL may contain credentials
+            logger.error(f"Could not open '{path}': {e.__class__.__name__}: {reason}")
             return 'failed' if is_stream else 'ended'
         self._duration = container.duration / 1_000_000 if container.duration else None
         live = is_stream and self._duration is None and not self._ordered
         try:
             completed = self._decode_loop(container, start_position, is_stream)
         except Exception as e:
-            logger.error(f"Error decoding '{path}', skipping: {e.__class__.__name__}: {e}")
+            reason = str(e).replace(url, path)
+            logger.error(f"Error decoding '{path}', skipping: {e.__class__.__name__}: {reason}")
             return 'failed' if is_stream else 'ended'
         finally:
             if not is_stream:

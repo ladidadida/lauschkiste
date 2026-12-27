@@ -61,7 +61,7 @@ const AlbumListItem = ({
 
     setCoverImage(cover_url || noCover);
     if (cover_url) {
-      setCoverImage(cover_url);
+      setCoverImage(coverSrc(cover_url));
     }
     else if (albumartist && album && show_covers) {
       getCoverArt();

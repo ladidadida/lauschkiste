@@ -84,7 +84,11 @@ later to the plugin settings in the web app.
 A plugin can add content to one or more types. Each type has an extension point:
 
 - `library.sources` (music) and `audiobooks.sources`: list items and play them; a source with its own progress
-  (Audiobookshelf) keeps the position itself.
+  (Audiobookshelf) keeps the position itself. A music source whose songs are URLs uses its name as their scheme
+  (`jellyfin://<id>`) and registers a resolver for it at `player.resolvers`, which adds the server address and the
+  login only when the song is opened; the player finds title and cover through the scheme. The package
+  `lauschkiste_plugin_music_servers` (`opensubsonic`, `jellyfin`) shares all of this: a further server needs only a
+  `Client` (`source.py`).
 - `podcasts.directories` and `radio.directories`: search services for finding feeds and stations.
 - `podcasts.feeds`: pages that are no RSS or Atom feed but list episodes (the `ard_sounds` plugin: shows of ARD
   Sounds). A source may mark episodes as stream only (`downloadable: false`); the cache refuses them.

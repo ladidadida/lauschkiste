@@ -20,7 +20,7 @@ const commands = {
   },
   librarySearch: {
     rest: { method: 'GET', path: '/api/v1/library/search' },
-    argKeys: ['query'],
+    argKeys: ['query', 'provider'],
   },
   rfidLearn: {
     rest: { method: 'POST', path: '/api/v1/rfid/learn' },

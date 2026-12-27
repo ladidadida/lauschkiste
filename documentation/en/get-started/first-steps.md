@@ -11,6 +11,7 @@ Pick one or more; all of them work side by side.
 | my own **music or audiobooks** | Upload folders in the web page (below). |
 | **radio stations** from the internet | Add them in the web page: [Radio](../using/radio.md). No files needed. |
 | **podcasts** | Search and subscribe in the web page: [Podcasts](../using/podcasts.md). |
+| music from my **Navidrome** or **Jellyfin** server | [Music](../using/music.md#music-from-a-server-at-home). |
 | books from my **Audiobookshelf** server | [Audiobooks](../using/audiobooks.md#audiobookshelf). |
 
 ### Put music on the box

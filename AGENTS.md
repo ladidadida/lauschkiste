@@ -108,7 +108,8 @@ ci/                CI helper scripts: build_wheels.sh, test_install.sh (install.
     the RFID readers (one plugin per driver, `rfid_<driver>`; each driver's dependencies are an extra of the package,
     e.g. `rc522-spi`: `uv sync --inexact --extra rc522-spi`), `samba` (the library's network share and Samba
     password from the web app; `lauschctl setup samba` enables it), `audiobookshelf` (books of an Audiobookshelf
-    server at `audiobooks.sources`, resolver at `player.resolvers`; `documentation/developers/audiobookshelf.md`) and
+    server at `audiobooks.sources`, resolver at `player.resolvers`; `documentation/developers/audiobookshelf.md`),
+    `opensubsonic` and `jellyfin` (music servers at `library.sources`, both in `lauschkiste_plugin_music_servers`) and
     the directories (podcast and radio search services at `podcasts.directories` and `radio.directories`).
   - `raspberry-pi` (`lauschkiste-plugins-raspberry-pi`): `device_raspberry_pi` (pins, interfaces, sound cards, power,
     firmware health, and its setup steps; `lauschctl setup` enables it on a Pi) and the peripherals (`gpio_controls`,

@@ -1,0 +1,50 @@
+{
+  "plugins": {
+    "opensubsonic": {
+      "name": "OpenSubsonic (music from Navidrome and other servers)",
+      "description": "Shows the albums and playlists of a music server with the Subsonic interface (Navidrome, Gonic, Ampache, …) next to your own music and streams them.",
+      "fields": {
+        "server_url": {
+          "label": "Server address",
+          "help": "For example https://music.example.org or http://nas:4533"
+        },
+        "api_key": {
+          "label": "API key",
+          "help": "If the server has API keys; otherwise user name and password. Leave empty to keep the current one."
+        },
+        "username": {
+          "label": "User name",
+          "help": "Leave empty to use the API key."
+        },
+        "password": {
+          "label": "Password",
+          "help": "Leave empty to keep the current one."
+        },
+        "refresh_minutes": {
+          "label": "Ask for new music every (minutes)"
+        }
+      }
+    },
+    "jellyfin": {
+      "name": "Jellyfin (music from a server)",
+      "description": "Shows the albums and playlists of a Jellyfin server next to your own music and streams them.",
+      "fields": {
+        "server_url": {
+          "label": "Server address",
+          "help": "For example https://jellyfin.example.org or http://nas:8096"
+        },
+        "username": {
+          "label": "User name",
+          "help": "Best a user of its own that only sees the music for the box."
+        },
+        "password": {
+          "label": "Password",
+          "help": "Leave empty to keep the current one."
+        },
+        "refresh_minutes": {
+          "label": "Ask for new music every (minutes)"
+        }
+      }
+    }
+  }
+}

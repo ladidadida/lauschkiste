@@ -25,6 +25,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 
 import request, { requestErrorMessage } from '../../../utils/request';
+import { LOCAL_LIBRARY_SOURCE } from '../../../config';
 import { toHHMMSS } from '../../../utils/utils';
 import { moveItem } from './audiobook-editor';
 
@@ -65,7 +66,7 @@ const PlaylistEditor = () => {
       return undefined;
     }
     const timer = setTimeout(async () => {
-      const { result } = await request('librarySearch', { query: query.trim() });
+      const { result } = await request('librarySearch', { query: query.trim(), provider: LOCAL_LIBRARY_SOURCE });
       setHits((result || []).slice(0, 50));
     }, SEARCH_DELAY_MS);
     return () => clearTimeout(timer);

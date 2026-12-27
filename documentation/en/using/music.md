@@ -31,6 +31,24 @@ The user name is the user you log in with over SSH. The password is a Samba pass
 characters); `lauschctl setup samba` asks for it, and you can change it in the web page under Settings → Library.
 Without the `lauschctl` step you can also run `sudo smbpasswd -a <user>`.
 
+## Music from a server at home
+
+If your music already is on a server, the box can show its albums and playlists next to its own and stream them:
+
+- The plugin *OpenSubsonic* works with [Navidrome](https://www.navidrome.org) and other servers with the Subsonic
+  interface, such as Gonic or Ampache.
+- The plugin *Jellyfin* works with the music of a [Jellyfin](https://jellyfin.org) server.
+
+1. On the server, best create a user of its own for the box that sees only the music for children.
+2. In the web page open Settings → Plugins, switch on the plugin and enter the server address, user name and password.
+   A server with API keys (Navidrome from version 0.65) also takes a key: leave the user name empty then. Password and
+   key are kept in a file only the box's user can read and are never shown again.
+3. The albums and playlists appear under Library → Music, with a button per source to filter them. The search of the
+   player finds their songs too. On a card they work like local albums.
+
+This music needs the server to play; it cannot be downloaded to the box yet. The box's own playlists hold only songs of
+its own library.
+
 ## Cover pictures
 
 The web page shows the cover of an album if it finds one. It looks first for a picture inside the audio files, then for

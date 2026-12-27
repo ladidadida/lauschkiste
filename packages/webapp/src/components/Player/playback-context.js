@@ -12,10 +12,12 @@ const libraryLink = (context) => {
   switch (action) {
     case 'player.play_album':
       return `/library/${args.provider || LOCAL_LIBRARY_SOURCE}/albums/${
-        encodeURIComponent(args.albumartist || '')}/${encodeURIComponent(args.album || '')}`;
+        encodeURIComponent(args.albumartist || '')}/${encodeURIComponent(args.album || '')}${
+        args.content_uri ? `?content_uri=${encodeURIComponent(args.content_uri)}` : ''}`;
     case 'player.play_folder':
       return folderLink(args.folder);
     case 'player.play_single':
+      if (args.provider && args.provider !== LOCAL_LIBRARY_SOURCE) return '/library/music/albums';
       return folderLink((args.song_url || '').split('/').slice(0, -1).join('/'));
     case 'audiobooks.play':
       return '/library/audiobooks';

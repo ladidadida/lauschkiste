@@ -177,7 +177,9 @@
     },
     "sources": {
       "local": "Lokal",
-      "audiobookshelf": "Audiobookshelf"
+      "audiobookshelf": "Audiobookshelf",
+      "jellyfin": "Jellyfin",
+      "opensubsonic": "OpenSubsonic"
     },
     "selector-header": {
       "title": "Wähle ein Album, einen Ordner oder einen Song aus"

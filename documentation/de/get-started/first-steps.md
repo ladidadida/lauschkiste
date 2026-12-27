@@ -11,6 +11,7 @@ Such dir eins oder mehrere aus; alles funktioniert nebeneinander.
 | eigene **Musik oder Hörbücher** | Ordner auf der Webseite hochladen (unten). |
 | **Radiosender** aus dem Internet | Auf der Webseite hinzufügen: [Radio](../using/radio.md). Dazu braucht es keine Dateien. |
 | **Podcasts** | Auf der Webseite suchen und abonnieren: [Podcasts](../using/podcasts.md). |
+| Musik von meinem **Navidrome**- oder **Jellyfin**-Server | [Musik](../using/music.md#musik-von-einem-server-zu-hause). |
 | Bücher von meinem **Audiobookshelf**-Server | [Hörbücher](../using/audiobooks.md#audiobookshelf). |
 
 ### Musik auf die Box bringen

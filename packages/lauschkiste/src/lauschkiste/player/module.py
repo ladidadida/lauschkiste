@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 import lauschkiste.common.paths
 import lauschkiste.common.statefile as statefile
 import lauschkiste.content.resume
+from lauschkiste.content.library.module import LOCAL_SOURCE, source_of
 from lauschkiste.contract import CoreModule, OperationError, action, event, extension_point, query
 from lauschkiste.player.backend import LevelMeter, PlayerBackend, Resolver
 from lauschkiste.player.coordinator import PlayerCoordinator
@@ -279,7 +280,7 @@ class Player(CoreModule):
         for position, item in enumerate(self._coordinator.playlistinfo() or []):
             file = str(item.get('file') or '')
             song = None
-            if file and '://' not in file:
+            if file and ('://' not in file or source_of(file, library.sources)):
                 try:
                     song = library.get_song(file)
                 except Exception:
@@ -322,9 +323,13 @@ class Player(CoreModule):
 
     @action(path='/song')
     def play_single(self, song_url: str, provider: Optional[str] = None) -> None:
-        """Play a single song."""
+        """Play a single song of the library or of a backend's own catalog (``provider``)."""
+        backend = provider if provider in self.backends else None
+        if provider and provider != LOCAL_SOURCE and backend is None \
+                and provider not in self._ctx.modules.library.sources:
+            raise OperationError(404, 'unknown_source', f"Unknown music source '{provider}'")
         self._set_context('music', None, 'player.play_single', {'song_url': song_url, 'provider': provider})
-        self._coordinator.play_single(song_url, provider)
+        self._coordinator.play_single(song_url, backend)
 
     @action(path='/album')
     def play_album(self, albumartist: str, album: str, content_uri: Optional[str] = None,
