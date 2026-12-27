@@ -161,3 +161,70 @@ def test_a_podcast_can_be_taken_off_the_continue_list_until_something_changes(po
     assert client.get('/api/v1/podcasts').json()[0]['hidden'] is True
     client.post('/api/v1/podcasts/set_heard', json={'podcast': 'kakadu', 'episode': newer})
     assert client.get('/api/v1/podcasts').json()[0]['hidden'] is False
+
+
+THREE = RSS.replace(b'<item><title>No audio</title></item>', b"""<item><title>Oldest</title><guid>ep-0</guid>
+<pubDate>Mon, 25 Aug 2026 07:00:00 +0200</pubDate>
+<enclosure url="https://example.org/0.mp3" type="audio/mpeg" length="1"/></item>""")
+
+
+def end_of(client, ctrl, url, ended='1'):
+    """The episode at ``url`` plays its last seconds and stops."""
+    module = client.modules.instance('podcasts')
+    bus = module._ctx._bus
+    bus.publish('player.status', {'state': 'play', 'file': url, 'elapsed': '745', 'duration': '750'})
+    ctrl.play_files.reset_mock()
+    ctrl.playerstatus.return_value = {'state': 'stop', 'file': url, 'ended': ended}
+    bus.publish('player.status', {'state': 'stop', 'file': url, 'elapsed': '0', 'ended': ended == '1'})
+    module._resume._worker.submit(lambda: None).result(timeout=5)
+
+
+def subscribe_three(client, fetch, after_episode):
+    fetch.side_effect = lambda url: parse_feed(THREE)
+    client.post('/api/v1/podcasts', json={'url': 'https://example.org/feed.xml'})
+    response = client.post('/api/v1/podcasts/set_after_episode',
+                           json={'podcast': 'kakadu', 'after_episode': after_episode})
+    assert response.status_code == 204
+    assert client.get('/api/v1/podcasts').json()[0]['after_episode'] == after_episode
+    return {e['title']: e['id'] for e in client.get('/api/v1/podcasts/kakadu/episodes').json()}
+
+
+@pytest.mark.parametrize('after_episode, following', [
+    ('newer', 'https://example.org/2.mp3'), ('older', 'https://example.org/0.mp3'), ('stop', None)])
+def test_after_an_episode_the_next_one_plays_if_wanted(podcasts, after_episode, following):
+    client, ctrl, fetch, _ = podcasts
+    ids = subscribe_three(client, fetch, after_episode)
+    client.post('/api/v1/podcasts/play', json={'podcast': 'kakadu', 'episode': ids['Older']})
+    end_of(client, ctrl, 'https://example.org/1.mp3')
+    if following:
+        ctrl.play_files.assert_called_once_with([following], 0, 0.0, True)
+        end_of(client, ctrl, following)
+    ctrl.play_files.assert_not_called()
+
+
+def test_heard_episodes_are_skipped_when_going_on(podcasts):
+    client, ctrl, fetch, _ = podcasts
+    ids = subscribe_three(client, fetch, 'older')
+    client.post('/api/v1/podcasts/set_heard', json={'podcast': 'kakadu', 'episode': ids['Older']})
+    client.post('/api/v1/podcasts/play', json={'podcast': 'kakadu', 'episode': ids['Newer']})
+    end_of(client, ctrl, 'https://example.org/2.mp3')
+    ctrl.play_files.assert_called_once_with(['https://example.org/0.mp3'], 0, 0.0, True)
+
+
+def test_a_stop_near_the_end_or_the_sleep_timer_does_not_go_on(podcasts):
+    client, ctrl, fetch, _ = podcasts
+    ids = subscribe_three(client, fetch, 'older')
+    client.post('/api/v1/podcasts/play', json={'podcast': 'kakadu', 'episode': ids['Newer']})
+    end_of(client, ctrl, 'https://example.org/2.mp3', ended='0')
+    ctrl.play_files.assert_not_called()
+    episodes = {e['title']: e for e in client.get('/api/v1/podcasts/kakadu/episodes').json()}
+    assert episodes['Newer']['heard']
+
+
+def test_renaming_keeps_what_plays_after_an_episode(podcasts):
+    client, _, fetch, _ = podcasts
+    subscribe_three(client, fetch, 'newer')
+    assert client.put('/api/v1/podcasts/kakadu', json={'name': 'Kinder'}).json()['after_episode'] == 'newer'
+    for podcast, after_episode, status in [('kakadu', 'x', 422), ('nope', 'newer', 404)]:
+        assert client.post('/api/v1/podcasts/set_after_episode',
+                           json={'podcast': podcast, 'after_episode': after_episode}).status_code == status

@@ -26,6 +26,17 @@ list. Without an episode, the card
 plays the newest episode not heard yet (or the newest, if all are heard). With a chosen episode it always plays that
 one.
 
+## Going on after an episode
+
+Normally the box stops at the end of an episode. To let it go on, play an episode, tap **After this episode** in the
+player and choose what comes next. The box remembers this for each podcast:
+
+- **Next newer episode** suits serial stories: start with the oldest episode.
+- **Next older episode** suits starting with the newest one, as a card without an episode does.
+
+Episodes already heard are skipped; when none is left, the box stops. Stop and the sleep timer *after the current
+episode* end playback as usual.
+
 ## Download episodes
 
 The menu of an episode has **Download to the box**. A downloaded episode plays without the internet and continues

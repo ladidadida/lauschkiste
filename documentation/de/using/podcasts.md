@@ -25,6 +25,17 @@ Spiel eine Folge ab und tippe im Player auf das Karten-Symbol, oder wähle beim 
 abspielen*. Ohne Folge spielt die Karte die neueste noch nicht gehörte Folge (oder die neueste, wenn alle gehört sind).
 Mit einer gewählten Folge spielt sie immer diese.
 
+## Nach einer Folge weiterspielen
+
+Normalerweise hält die Box am Ende einer Folge an. Soll es weitergehen, spiel eine Folge ab, tippe im Player auf **Nach
+dieser Folge** und wähle, was dann kommt. Die Box merkt sich das für jeden Podcast:
+
+- **Nächste neuere Folge** passt zu Fortsetzungsgeschichten: Fang mit der ältesten Folge an.
+- **Nächste ältere Folge** passt, wenn du mit der neuesten beginnst, wie es eine Karte ohne gewählte Folge tut.
+
+Schon gehörte Folgen werden übersprungen; gibt es keine ungehörte mehr, hält die Box an. Stopp und der Einschlaftimer
+*nach der aktuellen Folge* beenden die Wiedergabe wie gewohnt.
+
 ## Folgen herunterladen
 
 Das Menü einer Folge hat **Auf die Box laden**. Eine heruntergeladene Folge spielt ohne Internet und macht dort weiter,

@@ -1,8 +1,11 @@
 """The data of the podcasts module: settings, podcasts, episodes, search results and events."""
 
-from typing import Any, Dict, List, Optional, Protocol
+from typing import Any, Dict, List, Literal, Optional, Protocol
 
 from pydantic import BaseModel, Field
+
+#: What plays when an episode has ended: nothing, or the next unheard episode in this direction
+AfterEpisode = Literal['stop', 'newer', 'older']
 
 
 class PodcastSettings(BaseModel):
@@ -22,6 +25,7 @@ class Podcast(BaseModel):
     updated_at: Optional[str] = None
     #: taken off the "continue" list; it comes back with a new episode or when one is heard
     hidden: bool = False
+    after_episode: AfterEpisode = 'stop'
 
 
 class Episode(BaseModel):

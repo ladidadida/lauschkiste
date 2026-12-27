@@ -59,6 +59,7 @@ def local_audio_backend(**attrs):
     backend._repeat_mode = 'off'
     backend._ordered = False
     backend._stop_after_current = False
+    backend._ended = False
     backend._speed = 1.0
     backend._volume = 100
     backend._last_played_folder = ''
@@ -217,6 +218,7 @@ def test_playerstatus_shape():
         'repeat': '0',
         'single': '0',
         'stop_after_current': '0',
+        'ended': '0',
         'speed': '1.00',
         'provider': 'local_audio',
     }
@@ -444,6 +446,18 @@ def test_stop_after_current_stops_at_the_next_entry():
     backend._state = 'play'
     backend._track_ended(1)
     assert (backend._index, backend._state) == (0, 'stop')
+
+
+def test_the_end_of_the_queue_is_reported_but_not_a_stop_or_the_sleep_timer():
+    backend = local_audio_backend(_queue=['/a.mp3'], _index=0, _state='play')
+    backend._track_ended(0)
+    assert backend.playerstatus()['ended'] == '1'
+    backend.stop()
+    assert backend.playerstatus()['ended'] == '0'
+
+    backend = local_audio_backend(_queue=['/a.mp3'], _index=0, _state='play', _stop_after_current=True)
+    backend._track_ended(0)
+    assert (backend._state, backend.playerstatus()['ended']) == ('stop', '0')
 
 
 def test_load_files_queues_paused_and_play_continues(tmp_path, monkeypatch):

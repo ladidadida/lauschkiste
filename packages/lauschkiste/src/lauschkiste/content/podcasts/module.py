@@ -23,8 +23,8 @@ from lauschkiste.content.dismissed import Dismissed
 from lauschkiste.contract import CoreModule, OperationError, action, event, extension_point, query
 from lauschkiste.content.podcasts.feed import FeedError, fetch_feed, finish_feed
 from lauschkiste.content.podcasts.models import (
-    DirectoryInfo, Episode, ImportResult, Opml, Podcast, PodcastDirectory, PodcastFeedSource, PodcastHit, PodcastSettings,
-    PodcastsChanged, SearchResult,
+    AfterEpisode, DirectoryInfo, Episode, ImportResult, Opml, Podcast, PodcastDirectory, PodcastFeedSource, PodcastHit,
+    PodcastSettings, PodcastsChanged, SearchResult,
 )
 from lauschkiste.content.podcasts.opml import normalize_url, parse_opml, render_opml
 from lauschkiste.content.resume import ResumeTracker
@@ -88,7 +88,7 @@ class Podcasts(CoreModule):
     """Podcasts: subscribe to feeds, play episodes and continue them."""
 
     name = 'podcasts'
-    interface_version = '4.1'
+    interface_version = '4.2'
     concurrency = 'threadsafe'
     requires = ('player', 'cache')
     settings = PodcastSettings
@@ -124,7 +124,8 @@ class Podcasts(CoreModule):
         self._resume = ResumeTracker(
             ctx, lauschkiste.common.paths.resolve(ctx.config.get('state_file', default=DEFAULT_STATE_FILE)),
             rewind_sec=float(ctx.config.get('rewind_sec', default=10)),
-            save_interval_sec=float(ctx.config.get('save_interval_sec', default=10)))
+            save_interval_sec=float(ctx.config.get('save_interval_sec', default=10)),
+            on_ended=self._play_next)
         self._resume.start()
         self._dismissed = Dismissed(lauschkiste.common.paths.resolve(DEFAULT_HIDDEN_FILE))
         ctx.modules.cache.providers.register(SOURCE, EpisodeProvider(self))
@@ -234,7 +235,13 @@ class Podcasts(CoreModule):
         return Podcast(id=key, name=entry.get('name') or key, url=entry['url'], image=entry.get('image'),
                        episodes=len(episodes), unheard=len(unheard),
                        updated_at=datetime.fromtimestamp(fetched_at, timezone.utc).isoformat() if fetched_at else None,
-                       hidden=self._dismissed.is_hidden(key, self._continue_marker(unheard)))
+                       hidden=self._dismissed.is_hidden(key, self._continue_marker(unheard)),
+                       after_episode=self._after_episode(entry))
+
+    @staticmethod
+    def _after_episode(entry: Dict[str, Any]) -> AfterEpisode:
+        value = entry.get('after_episode')
+        return value if value in ('newer', 'older') else 'stop'
 
     @staticmethod
     def _continue_marker(unheard: List[Episode]) -> str:
@@ -445,6 +452,43 @@ class Podcasts(CoreModule):
             'image': chosen.image or self._get(podcast).get('image'),
             'kind': 'podcast', 'title': f'{name}: {chosen.title}', 'action': 'podcasts.play',
             'args': {'podcast': podcast, 'episode': chosen.id}})
+
+    @action()
+    def set_after_episode(self, podcast: str, after_episode: AfterEpisode) -> None:
+        """Set what plays when an episode of the podcast has ended: nothing, or the next newer or older unheard one."""
+        self._get(podcast)
+        with self._lock:
+            self._podcasts[podcast]['after_episode'] = after_episode
+        self._store()
+        self._publish()
+
+    def _play_next(self, key: str) -> None:
+        """An episode ended by itself: play the next unheard one if the podcast is set to go on."""
+        podcast, _, ended = key.rpartition('/')
+        try:
+            after = self._after_episode(self._get(podcast))
+            if after == 'stop':
+                return
+            with self._lock:
+                feed = dict(self._feeds.get(podcast) or {})
+            following = self._following(podcast, feed, ended, after)
+            if following is None:
+                following = self._following(podcast, self._feed(podcast), ended, after)
+            if following is not None and self._ctx.modules.player.playerstatus().ended:
+                self.play(podcast, following)
+        except OperationError as error:
+            logger.warning(f"Podcast '{podcast}': could not go on to the next episode: {error.message}")
+        except Exception:
+            logger.exception(f"Podcast '{podcast}': could not go on to the next episode")
+
+    def _following(self, podcast: str, feed: Dict[str, Any], episode: str, after: AfterEpisode) -> Optional[str]:
+        """The nearest unheard episode before (newer) or after (older) ``episode`` in the feed."""
+        episodes = self._episodes(podcast, feed)
+        index = next((i for i, e in enumerate(episodes) if e.id == episode), None)
+        if index is None:
+            return None
+        candidates = reversed(episodes[:index]) if after == 'newer' else episodes[index + 1:]
+        return next((e.id for e in candidates if not e.heard), None)
 
     @action()
     def set_heard(self, podcast: str, episode: str, heard: bool = True) -> None:

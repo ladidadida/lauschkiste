@@ -5,6 +5,7 @@ import { Stack } from '@mui/material';
 import PlayerContext from '../../../context/player/context';
 import { PLAYER_STATUS_TOPIC } from '../../../config';
 import { contentKind } from '../playback-context';
+import AfterEpisode from './after-episode';
 import CardFromPlayer from './card-from-player';
 import MusicSearch from './music-search';
 import Queue from './queue';
@@ -22,6 +23,8 @@ const PlayerActions = () => {
         <Queue kind={kind} length={playerstatus?.playlist_length || 0} position={playerstatus?.position} />
       }
       {(kind === 'audiobook' || kind === 'podcast') && <Speed speed={playerstatus?.speed} />}
+      {kind === 'podcast' && playerstatus.context.args?.podcast &&
+        <AfterEpisode podcast={playerstatus.context.args.podcast} />}
       <CardFromPlayer context={playerstatus?.context} />
       <SleepTimer kind={kind} stopAfterCurrent={Boolean(playerstatus?.stop_after_current)} />
     </Stack>

@@ -44,6 +44,8 @@ class PlayerStatus(BaseModel):
     repeat: bool = False
     single: bool = False
     stop_after_current: bool = False
+    #: Stopped because the queue played to its end, not by a stop or the sleep timer
+    ended: bool = False
     speed: float = 1.0
     cover_url: Optional[str] = None
     context: Optional[PlaybackContext] = None
@@ -95,5 +97,6 @@ def status_from_backend(raw: Mapping[str, Any], provider: str) -> PlayerStatus:
         single=_flag(raw.get('single')),
         speed=_number(raw.get('speed')) or 1.0,
         stop_after_current=_flag(raw.get('stop_after_current')) or raw.get('single') == 'oneshot',
+        ended=_flag(raw.get('ended')),
         cover_url=_text(raw.get('cover_url')),
     )

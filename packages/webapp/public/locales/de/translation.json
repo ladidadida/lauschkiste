@@ -508,6 +508,12 @@
         "radio": ""
       }
     },
+    "after-episode": {
+      "title": "Nach dieser Folge",
+      "stop": "Anhalten",
+      "newer": "Nächste neuere Folge",
+      "older": "Nächste ältere Folge"
+    },
     "speed": {
       "title": "Abspielgeschwindigkeit"
     },

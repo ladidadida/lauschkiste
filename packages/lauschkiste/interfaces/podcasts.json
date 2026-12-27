@@ -5,6 +5,15 @@
         "podcasts": {
           "items": {
             "properties": {
+              "after_episode": {
+                "default": "stop",
+                "enum": [
+                  "stop",
+                  "newer",
+                  "older"
+                ],
+                "type": "string"
+              },
               "episodes": {
                 "default": 0,
                 "type": "integer"
@@ -75,7 +84,7 @@
       "handles": "(self, url: str) -> bool"
     }
   },
-  "interface_version": "4.1",
+  "interface_version": "4.2",
   "kind": "core",
   "name": "podcasts",
   "operations": {
@@ -108,6 +117,15 @@
       "path": "/api/v1/podcasts",
       "returns": {
         "properties": {
+          "after_episode": {
+            "default": "stop",
+            "enum": [
+              "stop",
+              "newer",
+              "older"
+            ],
+            "type": "string"
+          },
           "episodes": {
             "default": 0,
             "type": "integer"
@@ -392,6 +410,15 @@
       "returns": {
         "items": {
           "properties": {
+            "after_episode": {
+              "default": "stop",
+              "enum": [
+                "stop",
+                "newer",
+                "older"
+              ],
+              "type": "string"
+            },
             "episodes": {
               "default": 0,
               "type": "integer"
@@ -597,6 +624,35 @@
         "type": "object"
       }
     },
+    "set_after_episode": {
+      "args": {
+        "additionalProperties": false,
+        "properties": {
+          "after_episode": {
+            "enum": [
+              "stop",
+              "newer",
+              "older"
+            ],
+            "type": "string"
+          },
+          "podcast": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "podcast",
+          "after_episode"
+        ],
+        "type": "object"
+      },
+      "kind": "action",
+      "method": "POST",
+      "path": "/api/v1/podcasts/set_after_episode",
+      "returns": {
+        "type": "null"
+      }
+    },
     "set_heard": {
       "args": {
         "additionalProperties": false,
@@ -736,6 +792,15 @@
       "path": "/api/v1/podcasts/{podcast}",
       "returns": {
         "properties": {
+          "after_episode": {
+            "default": "stop",
+            "enum": [
+              "stop",
+              "newer",
+              "older"
+            ],
+            "type": "string"
+          },
           "episodes": {
             "default": 0,
             "type": "integer"

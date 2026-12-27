@@ -10,7 +10,7 @@ import os
 import threading
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Protocol
+from typing import Any, Callable, Dict, List, Optional, Protocol
 
 import lauschkiste.content.library
 import lauschkiste.common.statefile as statefile
@@ -47,8 +47,11 @@ class PositionStore(Protocol):
 class ResumeTracker:
     """Positions of the items of one module, keyed by item id."""
 
-    def __init__(self, ctx, path: Path, rewind_sec: float = 10.0, save_interval_sec: float = 10.0):
+    def __init__(self, ctx, path: Path, rewind_sec: float = 10.0, save_interval_sec: float = 10.0,
+                 on_ended: Optional[Callable[[str], None]] = None):
+        """``on_ended(key)`` runs in the worker when an item played to its end by itself."""
         self._ctx = ctx
+        self._on_ended = on_ended
         self._path = path
         self._rewind = rewind_sec
         self._save_interval = save_interval_sec
@@ -193,7 +196,7 @@ class ResumeTracker:
             elif state in ('play', 'pause'):
                 save = self._playing(file, state, status)
             elif state == 'stop':
-                save = self._stopped(file)
+                save = self._stopped(file, bool(status.get('ended')))
             else:
                 save = False
         if save:
@@ -232,7 +235,7 @@ class ResumeTracker:
         start_file, position = self._start_point or ('', 0.0)
         return file == start_file and abs(elapsed - position) < 0.01
 
-    def _stopped(self, file: str) -> bool:
+    def _stopped(self, file: str, ended: bool) -> bool:
         """Playback stopped; call with the lock held. The item counts as finished after its last file; it stays
         attached, so playing it again from the beginning is followed."""
         last = self._last
@@ -240,6 +243,8 @@ class ResumeTracker:
                 and last['elapsed'] >= last['duration'] - FINISHED_MARGIN_SEC):
             self._set_entry({'finished': True})
             self._last = None
+            if ended and self._on_ended is not None:
+                self._worker.submit(self._on_ended, self._key)
         elif last and self._files.index(file) > last['index']:
             self._set_entry({'file': self._names.get(file, file), 'elapsed': 0.0, 'finished': False})
             self._last = None

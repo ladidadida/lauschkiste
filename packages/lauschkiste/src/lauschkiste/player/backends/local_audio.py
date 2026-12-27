@@ -83,6 +83,7 @@ class PlayerLocalAudio:
         self._repeat_mode = 'off'      # 'off' | 'repeat' | 'single'
         self._ordered = False          # play the queue in order, ignoring shuffle and repeat
         self._stop_after_current = False
+        self._ended = False            # the queue played to its end
         self._speed = 1.0              # for ordered content (audiobooks, podcasts) only
         self._volume = int(cfg.getn('player', 'volume', default=100))
         self._last_played_folder = self._status_store.get('last_played_folder', '')
@@ -105,6 +106,7 @@ class PlayerLocalAudio:
                     return
                 index = self._index
                 position = self._position
+                self._ended = False
             if not (0 <= index < len(self._queue)):
                 with self._cv:
                     self._state = 'stop'
@@ -267,7 +269,7 @@ class PlayerLocalAudio:
         """Go on after the entry at ``index`` played to its end; after the last one the queue stops at its
         beginning. Call with ``_cv`` held."""
         repeat_mode = 'off' if self._ordered else self._repeat_mode
-        stop = self._stop_after_current
+        stop = requested = self._stop_after_current
         self._stop_after_current = False
         self._position = 0.0
         if repeat_mode == 'single':
@@ -281,6 +283,7 @@ class PlayerLocalAudio:
             stop = stop or repeat_mode != 'repeat'
         if stop:
             self._state = 'stop'
+            self._ended = not requested
 
     def _jump_to(self, index: int, position: float = 0.0):
         with self._cv:
@@ -327,6 +330,7 @@ class PlayerLocalAudio:
             random_on = self._random and not self._ordered
             repeat_mode = 'off' if self._ordered else self._repeat_mode
             current_file = self._queue[index] if 0 <= index < queue_len else None
+            ended = state == 'stop' and self._ended
         status = {
             'state': state,
             'song': str(index),
@@ -340,6 +344,7 @@ class PlayerLocalAudio:
             'repeat': '1' if repeat_mode in ('repeat', 'single') else '0',
             'single': '1' if repeat_mode == 'single' else '0',
             'stop_after_current': '1' if self._stop_after_current else '0',
+            'ended': '1' if ended else '0',
             'speed': f'{self._effective_speed():.2f}',
             'provider': 'local_audio',
         }
@@ -365,6 +370,7 @@ class PlayerLocalAudio:
     def stop(self):
         with self._cv:
             self._stop_after_current = False
+            self._ended = False
             self._state = 'stop'
             self._position = 0.0
             self._abort.set()

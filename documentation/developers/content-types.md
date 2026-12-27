@@ -39,6 +39,8 @@ Unchanged behaviour: folder or album, shuffle and repeat as set by the user.
 - A podcast is a feed URL with a name; episodes are fetched from the feed.
 - Position per episode, like audiobooks; an episode counts as heard near its end.
 - A card plays the newest unheard episode, or a fixed episode.
+- Per podcast, playback goes on to the next newer or older unheard episode when one ends (`after_episode`, off by
+  default); it depends on `ended` in `player.status`, so a stop or the sleep timer does not go on.
 - Episodes are streamed; they can be downloaded for offline use through the [cache](caching.md).
 
 ### Radio

@@ -508,6 +508,12 @@
         "radio": ""
       }
     },
+    "after-episode": {
+      "title": "After this episode",
+      "stop": "Stop",
+      "newer": "Next newer episode",
+      "older": "Next older episode"
+    },
     "speed": {
       "title": "Playback speed"
     },

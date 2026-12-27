@@ -277,6 +277,10 @@ const commands = {
     rest: { method: 'PUT', path: '/api/v1/podcasts/{podcast}' },
     argKeys: ['podcast', 'name'],
   },
+  podcastSetAfterEpisode: {
+    rest: { method: 'POST', path: '/api/v1/podcasts/set_after_episode' },
+    argKeys: ['podcast', 'after_episode'],
+  },
   deletePodcast: {
     rest: { method: 'DELETE', path: '/api/v1/podcasts/{podcast}' },
     argKeys: ['podcast'],
