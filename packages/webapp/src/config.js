@@ -5,6 +5,9 @@ const PLAYER_STATUS_TOPIC = 'player.status';
 const CARD_DETECTED_TOPIC = 'rfid.card_detected';
 const LIBRARY_SCANNED_TOPIC = 'library.scanned';
 const PODCASTS_TOPIC = 'podcasts.changed';
+
+// What can play when a podcast episode has ended (`after_episode`).
+const AFTER_EPISODE = ['stop', 'newer', 'older'];
 const RADIO_TOPIC = 'radio.changed';
 const SYSTEM_INFO_TOPIC = 'system.info';
 const SYSTEM_HEALTH_TOPIC = 'system.health';
@@ -110,6 +113,7 @@ const ACTIONS_MAP = {
 const TIMER_STEPS = [0, 2, 5, 10, 15, 20, 30, 45, 60, 120, 180, 240];
 
 export {
+  AFTER_EPISODE,
   BATTERY_TOPIC,
   CARD_DETECTED_TOPIC,
   ACTIONS_MAP,

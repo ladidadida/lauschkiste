@@ -228,3 +228,36 @@ def test_renaming_keeps_what_plays_after_an_episode(podcasts):
     for podcast, after_episode, status in [('kakadu', 'x', 422), ('nope', 'newer', 404)]:
         assert client.post('/api/v1/podcasts/set_after_episode',
                            json={'podcast': podcast, 'after_episode': after_episode}).status_code == status
+
+
+@pytest.mark.parametrize('after_episode, first, following', [
+    ('newer', 'https://example.org/0.mp3', 'https://example.org/1.mp3'),
+    ('older', 'https://example.org/2.mp3', 'https://example.org/1.mp3'),
+    ('stop', 'https://example.org/2.mp3', None)])
+def test_a_card_brings_what_plays_after_an_episode(podcasts, after_episode, first, following):
+    client, ctrl, fetch, _ = podcasts
+    subscribe_three(client, fetch, 'older' if after_episode == 'stop' else 'stop')
+    client.post('/api/v1/podcasts/play', json={'podcast': 'kakadu', 'after_episode': after_episode})
+    ctrl.play_files.assert_called_once_with([first], 0, 0.0, True)
+    assert client.get('/api/v1/podcasts').json()[0]['after_episode'] == after_episode
+    end_of(client, ctrl, first)
+    if following:
+        ctrl.play_files.assert_called_once_with([following], 0, 0.0, True)
+    else:
+        ctrl.play_files.assert_not_called()
+
+
+def test_a_card_with_an_episode_plays_it_and_goes_on_from_there(podcasts):
+    client, ctrl, fetch, _ = podcasts
+    ids = subscribe_three(client, fetch, 'stop')
+    client.post('/api/v1/podcasts/play', json={'podcast': 'kakadu', 'episode': ids['Older'], 'after_episode': 'newer'})
+    ctrl.play_files.assert_called_once_with(['https://example.org/1.mp3'], 0, 0.0, True)
+    end_of(client, ctrl, 'https://example.org/1.mp3')
+    ctrl.play_files.assert_called_once_with(['https://example.org/2.mp3'], 0, 0.0, True)
+
+
+def test_without_an_episode_the_newest_starts_whatever_the_podcast_remembers(podcasts):
+    client, ctrl, fetch, _ = podcasts
+    subscribe_three(client, fetch, 'newer')
+    client.post('/api/v1/podcasts/play', json={'podcast': 'kakadu'})
+    ctrl.play_files.assert_called_once_with(['https://example.org/2.mp3'], 0, 0.0, True)

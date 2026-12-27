@@ -11,10 +11,13 @@ import MusicSearch from './music-search';
 import Queue from './queue';
 import SleepTimer from './sleep-timer';
 import Speed from './speed';
+import useAfterEpisode from './use-after-episode';
 
 const PlayerActions = () => {
   const { state: { [PLAYER_STATUS_TOPIC]: playerstatus } } = useContext(PlayerContext);
   const kind = contentKind(playerstatus?.context);
+  const podcast = kind === 'podcast' ? playerstatus.context.args?.podcast : undefined;
+  const [afterEpisode, setAfterEpisode] = useAfterEpisode(podcast);
 
   return (
     <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-evenly', marginY: 1 }}>
@@ -23,9 +26,8 @@ const PlayerActions = () => {
         <Queue kind={kind} length={playerstatus?.playlist_length || 0} position={playerstatus?.position} />
       }
       {(kind === 'audiobook' || kind === 'podcast') && <Speed speed={playerstatus?.speed} />}
-      {kind === 'podcast' && playerstatus.context.args?.podcast &&
-        <AfterEpisode podcast={playerstatus.context.args.podcast} />}
-      <CardFromPlayer context={playerstatus?.context} />
+      {podcast && <AfterEpisode onChange={setAfterEpisode} value={afterEpisode} />}
+      <CardFromPlayer afterEpisode={podcast && afterEpisode} context={playerstatus?.context} />
       <SleepTimer kind={kind} stopAfterCurrent={Boolean(playerstatus?.stop_after_current)} />
     </Stack>
   );

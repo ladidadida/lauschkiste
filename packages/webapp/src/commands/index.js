@@ -292,7 +292,7 @@ const commands = {
   podcast_play: {
     rest: { method: 'POST', path: '/api/v1/podcasts/play' },
     cardAction: 'podcasts.play',
-    argKeys: ['podcast', 'episode'],
+    argKeys: ['podcast', 'episode', 'after_episode'],
   },
   podcastHide: {
     rest: { method: 'POST', path: '/api/v1/podcasts/hide_from_continue' },

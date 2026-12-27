@@ -115,6 +115,9 @@
           "podcast": "Podcast",
           "episode": "Folge",
           "newest-unheard": "Neueste ungehörte Folge",
+          "oldest-unheard": "Älteste ungehörte Folge",
+          "after-episode": "Nach der Folge",
+          "after-episode-player": "Wie im Player zuletzt gewählt",
           "none": "Keine Podcasts abonniert"
         },
         "playlists": {
@@ -493,6 +496,10 @@
     "card": {
       "title": "Auf Karte legen",
       "place": "Lege jetzt die Karte auf, die „{{title}}“ abspielen soll.",
+      "episode": "Folge",
+      "this-episode": "Diese Folge",
+      "place-any": "Lege jetzt die Karte auf.",
+      "done-any": "Karte {{card}} ist gespeichert.",
       "overwrite": "Karte {{card}} ist schon belegt. Überschreiben?",
       "overwrite-confirm": "Überschreiben",
       "done": "Karte {{card}} spielt jetzt „{{title}}“.",

@@ -88,7 +88,7 @@ class Podcasts(CoreModule):
     """Podcasts: subscribe to feeds, play episodes and continue them."""
 
     name = 'podcasts'
-    interface_version = '4.2'
+    interface_version = '4.3'
     concurrency = 'threadsafe'
     requires = ('player', 'cache')
     settings = PodcastSettings
@@ -433,18 +433,22 @@ class Podcasts(CoreModule):
         self._publish()
 
     @action()
-    def play(self, podcast: str, episode: Optional[str] = None) -> None:
+    def play(self, podcast: str, episode: Optional[str] = None, after_episode: Optional[AfterEpisode] = None) -> None:
         """Play an episode where it stopped; without ``episode`` the newest unheard one (or the
-        newest, when all are heard)."""
+        newest, when all are heard). ``after_episode`` also sets what plays afterwards; with 'newer' the
+        oldest unheard episode comes first, so that the podcast plays in order."""
         episodes = self._episodes(podcast, self._feed(podcast))
         if not episodes:
             raise OperationError(404, 'no_episodes', f"Podcast '{podcast}' has no episodes")
         if episode is None:
-            chosen = next((e for e in episodes if not e.heard), episodes[0])
+            order = episodes[::-1] if after_episode == 'newer' else episodes
+            chosen = next((e for e in order if not e.heard), order[0])
         else:
             chosen = next((e for e in episodes if e.id == episode), None)
             if chosen is None:
                 raise OperationError(404, 'unknown_episode', f"Podcast '{podcast}' has no episode '{episode}'")
+        if after_episode is not None and after_episode != self._after_episode(self._get(podcast)):
+            self.set_after_episode(podcast, after_episode)
         name = self._get(podcast).get('name') or podcast
         local = self._ctx.modules.cache.files(SOURCE, cache_item(podcast, chosen.id))
         self._resume.play(f'{podcast}/{chosen.id}', [local.files[0].path if local else chosen.url],

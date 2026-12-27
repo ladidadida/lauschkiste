@@ -50,3 +50,39 @@ test('cancelling ends learning', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'general.buttons.cancel' }));
   expect(request).toHaveBeenCalledWith('rfidStopLearning');
 });
+
+const podcast = {
+  kind: 'podcast', title: 'Maus: Folge 1', action: 'podcasts.play', args: { podcast: 'maus', episode: 'e1' },
+};
+
+const podcastView = (detected) => (
+  <PubSubContext.Provider value={{ state: detected ? { 'rfid.card_detected': detected } : {} }}>
+    <CardFromPlayer afterEpisode="older" context={podcast} />
+  </PubSubContext.Provider>
+);
+
+const select = async (label, option) => {
+  await userEvent.click(screen.getByRole('combobox', { name: label }));
+  await userEvent.click(await screen.findByRole('option', { name: option }));
+};
+
+test('a podcast card stores the episode and what plays after it', async () => {
+  const { rerender } = render(podcastView(null));
+  await userEvent.click(screen.getByRole('button', { name: 'player.card.title' }));
+  await act(async () => rerender(podcastView({ card_id: '42', registered: false, learned: true })));
+  await waitFor(() => expect(request).toHaveBeenCalledWith('registerCard', {
+    card_id: '42', action: 'podcasts.play', overwrite: true,
+    args: { podcast: 'maus', episode: 'e1', after_episode: 'older' },
+  }));
+});
+
+test('a podcast card can play the unheard episodes in order', async () => {
+  const { rerender } = render(podcastView(null));
+  await userEvent.click(screen.getByRole('button', { name: 'player.card.title' }));
+  await select('cards.controls.actions.podcasts.after-episode', 'player.after-episode.newer');
+  await select('player.card.episode', 'cards.controls.actions.podcasts.oldest-unheard');
+  await act(async () => rerender(podcastView({ card_id: '42', registered: false, learned: true })));
+  await waitFor(() => expect(request).toHaveBeenCalledWith('registerCard', expect.objectContaining({
+    args: { podcast: 'maus', after_episode: 'newer' },
+  })));
+});

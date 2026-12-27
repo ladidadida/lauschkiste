@@ -115,6 +115,9 @@
           "podcast": "Podcast",
           "episode": "Episode",
           "newest-unheard": "Newest unheard episode",
+          "oldest-unheard": "Oldest unheard episode",
+          "after-episode": "After the episode",
+          "after-episode-player": "As last chosen in the player",
           "none": "No podcasts subscribed"
         },
         "playlists": {
@@ -493,6 +496,10 @@
     "card": {
       "title": "Put on a card",
       "place": "Place the card that should play \"{{title}}\" now.",
+      "episode": "Episode",
+      "this-episode": "This episode",
+      "place-any": "Place the card now.",
+      "done-any": "Card {{card}} is saved.",
       "overwrite": "Card {{card}} is already in use. Overwrite it?",
       "overwrite-confirm": "Overwrite",
       "done": "Card {{card}} now plays \"{{title}}\".",

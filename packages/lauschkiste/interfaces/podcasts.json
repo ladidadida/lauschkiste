@@ -84,7 +84,7 @@
       "handles": "(self, url: str) -> bool"
     }
   },
-  "interface_version": "4.2",
+  "interface_version": "4.3",
   "kind": "core",
   "name": "podcasts",
   "operations": {
@@ -477,6 +477,22 @@
       "args": {
         "additionalProperties": false,
         "properties": {
+          "after_episode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "stop",
+                  "newer",
+                  "older"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "episode": {
             "anyOf": [
               {

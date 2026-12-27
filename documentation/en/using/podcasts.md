@@ -22,14 +22,19 @@ Every episode continues where it stopped and counts as heard once it has played 
 ## On a card
 
 Play an episode and tap the card button in the player, or choose *Play podcast* when registering a card in the card
-list. Without an episode, the card
-plays the newest episode not heard yet (or the newest, if all are heard). With a chosen episode it always plays that
-one.
+list. The card stores two things:
+
+- **Episode:** a certain one, then the card always plays it, or the next unheard one.
+- **After the episode:** stop, or go on with the next newer or older episode.
+
+Without a certain episode the card begins with the newest unheard one. With *After the episode* set to the next newer
+one it begins with the oldest unheard one, so a serial story plays in order. When all are heard, it starts over.
 
 ## Going on after an episode
 
 Normally the box stops at the end of an episode. To let it go on, play an episode, tap **After this episode** in the
-player and choose what comes next. The box remembers this for each podcast:
+player and choose what comes next. The box remembers the last choice for each podcast. A card brings its own choice,
+which then counts:
 
 - **Next newer episode** suits serial stories: start with the oldest episode.
 - **Next older episode** suits starting with the newest one, as a card without an episode does.

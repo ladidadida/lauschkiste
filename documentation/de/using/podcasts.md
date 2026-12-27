@@ -22,13 +22,20 @@ Jede Folge macht dort weiter, wo sie aufgehört hat, und gilt als gehört, sobal
 ## Auf einer Karte
 
 Spiel eine Folge ab und tippe im Player auf das Karten-Symbol, oder wähle beim Registrieren in der Kartenliste *Podcast
-abspielen*. Ohne Folge spielt die Karte die neueste noch nicht gehörte Folge (oder die neueste, wenn alle gehört sind).
-Mit einer gewählten Folge spielt sie immer diese.
+abspielen*. Die Karte speichert zwei Dinge:
+
+- **Folge:** eine bestimmte, dann spielt die Karte immer diese, oder die nächste ungehörte.
+- **Nach der Folge:** anhalten oder mit der nächsten neueren oder älteren Folge weitermachen.
+
+Ohne bestimmte Folge beginnt die Karte mit der neuesten ungehörten. Steht *Nach der Folge* auf der nächsten neueren,
+beginnt sie mit der ältesten ungehörten, so läuft eine Fortsetzungsgeschichte der Reihe nach. Sind alle gehört, geht es
+von vorn los.
 
 ## Nach einer Folge weiterspielen
 
 Normalerweise hält die Box am Ende einer Folge an. Soll es weitergehen, spiel eine Folge ab, tippe im Player auf **Nach
-dieser Folge** und wähle, was dann kommt. Die Box merkt sich das für jeden Podcast:
+dieser Folge** und wähle, was dann kommt. Die Box merkt sich die letzte Wahl für jeden Podcast. Eine Karte bringt ihre
+eigene Wahl mit, die dann gilt:
 
 - **Nächste neuere Folge** passt zu Fortsetzungsgeschichten: Fang mit der ältesten Folge an.
 - **Nächste ältere Folge** passt, wenn du mit der neuesten beginnst, wie es eine Karte ohne gewählte Folge tut.
