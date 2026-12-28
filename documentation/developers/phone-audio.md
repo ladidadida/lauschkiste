@@ -1,114 +1,146 @@
 # Playing from a phone (Bluetooth)
 
-Status: plan, nothing implemented yet.
+Status: draft. The trial on a Pi Zero W worked; nothing is implemented yet.
 
-Some content cannot be played by the box itself, because it only plays in the app of its provider. The case
-that started this: **audiobooks of the Onleihe** (the library lending service). The goal: the box can be used
-as the loudspeaker of a phone, and while the phone plays, the box behaves like a player (it shows what plays and
-its buttons work).
+Some content only plays in the app of its provider. The case that started this: **audiobooks of the Onleihe**
+(the library lending service). The goal: the box is the loudspeaker of a phone, and **the web app decides which
+phone may play**. While a phone plays, the box behaves like a player: it shows what plays and its buttons work.
 
 ## Why not the Onleihe itself
 
-- The Onleihe has **no public interface** for audio. Titles are lent through its own app, whose integrated
-  player is the only one that plays them (streaming, or downloaded inside the app).
-- Titles are protected by **DRM** (the lending period is enforced by it). Taking the audio out of the app means
-  circumventing that protection, which German copyright law forbids (§ 95a UrhG) even for lent media.
-  Lauschkiste does not do that, and no plugin of it should.
+- The Onleihe has **no public interface** for audio; only the player in its own app plays the titles.
+- Titles are protected by **DRM**. Taking the audio out of the app means circumventing it, which German copyright
+  law forbids (§ 95a UrhG) even for lent media. Lauschkiste does not do that, and no plugin of it should.
 - What is allowed and works with every app: the phone plays, **the box is only the speaker**.
 
-## Ways to get the sound from the phone to the box
+Bluetooth (A2DP) is the only way that takes any app on Android and iOS. AirPlay, Google Cast, Spotify Connect and
+DLNA each need an app that offers them; they could later become further sources with the same hand-over.
 
-| Way | Works with | Needs on the box | Verdict |
-| --- | --- | --- | --- |
-| **Bluetooth (A2DP)** | every app, Android and iOS | BlueZ and a sound server | **chosen**: the only one that takes any app |
-| AirPlay | iPhone/iPad, apps that offer it | shairport-sync | possible later as a further source |
-| Google Cast, Spotify Connect, DLNA | apps that offer it (the Onleihe app is not known to) | a receiver each | later, per service |
+## Results of the trial
 
-## What the test box already has
+Pi Zero W, Raspbian 13, BlueZ 5.82, PipeWire 1.4.2, WirePlumber 0.5.8, MAX98357A, Pixel 7 Pro:
 
-Checked on the Pi Zero W (`loma-box-light`): a Bluetooth adapter (`hci0`, currently powered off), BlueZ 5.82,
-**PipeWire 1.4.2 with WirePlumber and `libspa-0.2-bluetooth`**, all installed and running (PipeWire answers as a
-PulseAudio server for our volume module); 427 MB RAM, ARMv6 single core. With PipeWire the phone's audio arrives as
-a normal stream on the box's sound output, so no extra decoder has to be written. Open: how much CPU the SBC/AAC
-decoding takes on the Zero (phase 0 measures it).
-
-## Design
-
-### Layers
-
-1. **System** (`lauschctl setup bluetooth`): BlueZ and the Bluetooth part of PipeWire installed, adapter powered
-   on, name of the box ("Lauschkiste"), device class "loudspeaker", a pairing agent without PIN (the phone only
-   asks "pair?"), the box not discoverable by default.
-2. **Plugin `phone_audio`** (talks to BlueZ over D-Bus, with the pure-Python `dbus-fast` that also installs on the
-   Pi Zero):
-   - **Pairing window:** the action `phone_audio.pair(minutes=2)` makes the box discoverable and pairable for a
-     short time, then closes it again. Pairing is the only moment a stranger in range could connect, so it is
-     never open permanently. Triggers: a button in the web app, a card ("pairing card"), a GPIO button.
-   - **Devices:** paired phones (name, connected, last seen), `forget`, a limit on how many are kept (default 3).
-     A paired phone reconnects by itself when it comes into range.
-   - **Streaming state:** BlueZ announces when a phone starts and stops sending audio (`MediaTransport1`: `active`
-     or `idle`), and, if the app supports it, what plays (`MediaPlayer1`: title, artist, album, position).
-3. **Player backend `phone`** (registered at `player.backends`): while a phone streams it is the active
-   backend. The status shows title and artist from the phone (apps that send nothing show "Phone: NAME"), and
-   the box's play/pause/next/previous go to the phone as media keys (AVRCP). The volume is the box's (the same
-   mixer as for everything else).
-
-### Hand-over
-
-| Event | What happens |
+| Checked | Result |
 | --- | --- |
-| Phone starts streaming while the box plays | the box pauses its own playback; the phone is in charge |
-| Phone stops (pause, other app, out of range) | the box stays silent; it does **not** resume by itself |
-| A card is placed while the phone streams | the phone is paused over AVRCP, the card's content plays |
-| Quiet hours or the daily limit ([time limits](../en/using/time-limits.md)) | the phone is paused and its sound muted, the same rules as for everything else |
-| Two phones | the one that streams first keeps the box until it stops |
+| Pairing without PIN | works |
+| Sound of a music app, ARD Sounds and Audible, switching between them | works |
+| Processor load while playing | about 60 % in total, without realtime priority; memory is no problem (about 275 MB free) |
+| Codec | with all codecs offered, the connection changed between Opus and aptX HD about every two seconds and the sound broke off; **with SBC only it is stable** |
+| Dropouts | 12 missed buffers in 20 s; **none with realtime priority** for the sound threads. A larger buffer (2048) made the Bluetooth input worse |
+| Title, artist, duration, position | arrive; album too with the music app |
+| Pause and play from the box | work (tested with ARD Sounds) |
+| Volume | the keys of the phone change the loudness |
+
+Not tested: the Onleihe app, an hour without a break, reconnecting, two phones, an iPhone, and the settings below
+after a restart.
+
+## Which phone plays
+
+One phone at a time is connected. The choice is made on the box, in the web app, and has three forms:
+
+| Choice | Behaviour |
+| --- | --- |
+| **A certain phone** | only this one can connect; the others are refused, also when they try by themselves |
+| **Automatic** (default) | the first paired phone that connects gets the box and keeps it until it disconnects |
+| **Off** | no phone can connect; pairing is closed |
+
+The choice survives a restart. Switching from phone A to phone B:
+
+1. The box connects B while A keeps playing.
+2. If B cannot be reached (out of range, Bluetooth off), A stays and the web app says so.
+3. Otherwise A is paused and disconnected, and B is the chosen phone. B does not start by itself: whoever holds
+   the phone presses play there, or play in the web app.
+
+How the box enforces it: the plugin runs the BlueZ agent all the time, and paired phones are **not** marked as
+trusted. BlueZ then asks the agent for every incoming connection, and the agent only accepts the phone the choice
+allows. As a second line of defence the plugin disconnects a phone that is connected although the choice does not
+allow it.
+
+If connecting B while A plays is too much for the Zero, A is disconnected first and connected again when B fails.
 
 ### In the web app
 
-A "Bluetooth" block in the settings: state, paired phones, **Pair a phone** (with a countdown while the window is
-open), forget. The player page shows what the phone plays and a note "from PHONE". No new top-level page.
+On the player page, next to the output, whenever a phone is paired:
 
-### Settings
+```text
++--------------------------------------+
+|  Playing from                        |
+|  (•) Mum's Pixel     playing         |
+|  ( ) Dad's phone     not connected   |
+|  ( ) Automatic                       |
+|  ( ) Off                             |
+|                                      |
+|  [ Pair a phone ]                    |
++--------------------------------------+
+```
 
-`device_name` (default "Lauschkiste"), `pairing_minutes` (2), `max_devices` (3), `pause_own_playback` (on),
-`volume` (the volume the box starts the phone's stream at).
+- The same block is in the settings; there phones can also be renamed ("Mum's Pixel") and removed.
+- While the box connects, the entry shows it; a failure is shown at the entry and the old choice comes back.
+- **Pair a phone** opens the box for two minutes, with a countdown and a button to close it early.
+- While a phone plays, the player shows title, artist and position of the phone and "from Mum's Pixel". Seeking,
+  shuffle and the queue are hidden, because the phone does not offer them reliably.
 
-## Phases and estimate
+### Actions and state
 
-The effort is given in working days of focused work; the hardware part is where the time goes.
+| Action or query | Meaning |
+| --- | --- |
+| `phone_audio.status` | choice, active phone, phones (id, name, connected, playing, last seen), end of the pairing window |
+| `phone_audio.select(phone)` | id of a phone, `auto` or `off`; also usable on a card ("Dad's phone") |
+| `phone_audio.pair(minutes=2)`, `phone_audio.stop_pairing` | open and close the pairing window |
+| `phone_audio.rename(phone, name)`, `phone_audio.forget(phone)` | manage the phones |
 
-| Phase | Content | Days |
-| --- | --- | --- |
-| 0 | **Spike on the Zero, without code**: power the adapter, pair a phone with `bluetoothctl`, play the Onleihe app to the MAX98357A, measure CPU, RAM and dropouts, see what AVRCP data the Onleihe app (and a music app) sends | 0.5 to 1 |
-| 1 | `lauschctl setup bluetooth`; plugin with pairing window, device list and forget; actions and tests with a fake BlueZ | 1 to 1.5 |
-| 2 | Streaming state, hand-over, player backend `phone` (status, media keys, volume), interplay with time limits; tests with fake D-Bus objects, then real phones | 2 to 3 |
-| 3 | Web app (block in the settings, notice in the player), pairing card, translations, documentation | 1 |
-| 4 | Hardening: reconnect, several phones, an hour of continuous playing on the Zero, Android and iOS differences | 1 to 2 |
+Every change is published, so all open web apps show the same choice.
 
-**About 6 to 9 days for everything; a usable first version (phases 0, 1 and the hand-over of phase 2 without
-metadata) in 2 to 3 days.** Phase 0 decides whether the Zero W is strong enough; if not, the recommendation
-would be a Zero 2 W or a Pi 3 for a box that is also used as a Bluetooth speaker.
+## Design
 
-### Risks
+### 1. System: `lauschctl setup bluetooth`
 
-- **Phones differ.** Android makers and iOS versions handle AVRCP, reconnecting and absolute volume differently;
-  this is the part that takes the longest and needs several real devices.
-- **CPU of the Zero W** with a sound server, Bluetooth decoding and the web app at once (phase 0 measures it).
-- **Apps decide what they send.** The Onleihe app may send no title or position over AVRCP; the box then shows only
-  that a phone plays.
-- **Pairing without PIN** is convenient and acceptable only because the window is short and opened on purpose.
-- The Bluetooth radio and WiFi of the Zero share one antenna; a long stream may stutter while the web app
-  is used a lot.
+- Enable `bluetooth.service` and lift the rfkill block. The option "Also switch Bluetooth off" of the boot step
+  does the opposite: choosing one resets the other.
+- WirePlumber (user configuration): `monitor.bluez.seat-monitoring = disabled` (a box has no login on a screen),
+  `bluez5.roles = [ a2dp_sink ]` (no calls), `bluez5.codecs = [ sbc ]`.
+- Realtime priority for the user's services: a drop-in for `user@.service` with `LimitRTPRIO`, as the limit is 0 on
+  Raspberry Pi OS without rtkit. Takes effect after a restart.
+- Open: `a2dp_sink` alone also removes Bluetooth headphones as an output. Boxes that use them need `a2dp_source` too.
 
-## Questions for the decision
+### 2. Plugin `phone_audio`
 
-1. Android or iPhone (or both) for the Onleihe? Both work with A2DP, the quirks differ.
-2. Should the box's buttons control the phone (needs AVRCP), or is "the phone is just a speaker feed" enough?
-3. How should pairing be started: web app only, or also a card or a button on the box?
-4. Later: do AirPlay or Spotify Connect belong to the same idea ("external sources" with the same hand-over)?
-   The design above would be the first of them.
+Talks to BlueZ over D-Bus with the pure-Python `dbus-fast`. It holds the agent, the pairing window, the names, the
+choice and the connection; it watches `MediaTransport1` (a phone sends sound or not) and `MediaPlayer1` (what plays).
+Pairing has no PIN, so the window is the only moment a stranger in range could pair: it closes after the time or
+the first new phone, and a new phone appears in the web app at once.
 
-## Recommendation
+### 3. Player backend `phone`
 
-Not part of `0.1.0-alpha.5`. Release that first, and take this as the next feature. **Phase 0 can be done today, with
-no code**: the PipeWire stack of the test Zero should accept a phone as it is. If that works, the idea is proven.
+Registered at `player.backends`, active while a phone sends sound. Play, pause, next and previous go to the phone
+over AVRCP. It has no content of its own, so cards never select it as the backend for music.
+
+| Event | What happens |
+| --- | --- |
+| The phone starts while the box plays | the box stops its own playback (audiobooks and podcasts keep their position); the phone plays |
+| The phone stops or goes out of range | the box stays silent; it does **not** go on by itself |
+| A card is placed while the phone plays | the phone is paused, the card plays |
+| [Time limits](../en/using/time-limits.md) or the sleep timer end playback | the phone is paused and stays muted if it starts again |
+| The choice changes while the phone plays | see above; the box's own playback is not touched |
+
+**Volume:** the phone turns its own stream up and down, the volume and maximum of the box apply after that. So the
+phone can be quieter than the box allows, but not louder.
+
+BlueZ also creates an input device for the media keys of the phone. The input module must ignore it, otherwise
+the phone would control the box twice.
+
+## Steps
+
+1. Setup step, and on the Zero after a restart: SBC, no dropouts, phone reconnects.
+2. Plugin with pairing, phones and **choice**, its web app block, tests with a fake BlueZ.
+3. Player backend, hand-over, time limits, display in the player.
+4. Pairing and phone cards, translations, user documentation, one hour of continuous playing.
+
+After step 2 the box is usable as a speaker with a choice of phone; step 3 makes it part of the player.
+
+## Decisions
+
+1. **Automatic** is the default, so a box with one phone needs no choice.
+2. A chosen phone stays chosen until someone changes it, also when it is away for days.
+3. Everyone who can open the web app can change the choice, like all other functions of the player.
+4. The box stops its own playback when an allowed phone starts.
