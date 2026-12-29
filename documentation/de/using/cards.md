@@ -20,7 +20,8 @@ Während du registrierst, startet eine Karte, die schon belegt ist, nicht.
 | Musik abspielen | ein Album, ein Ordner oder ein Lied |
 | Hörbuch abspielen | dort weitermachen, wo das Kind aufgehört hat, oder von vorn |
 | Radio abspielen | ein Sender |
-| Podcast abspielen | die neueste noch nicht gehörte Folge oder eine bestimmte |
+| Podcast abspielen | die nächste noch nicht gehörte Folge oder eine bestimmte, und was danach kommt: [Podcasts](podcasts.md#auf-einer-karte) |
+| Handy über Bluetooth | welches Handy spielen darf, oder ein neues koppeln: [Ton](sound.md#ein-handy-spielt-über-die-box) |
 | Ton und Lautstärke | lauter, leiser, Pause, weiter, zurück, zufällig, wiederholen |
 | Timer und System | Einschlaf-Timer, die IP-Adresse vorlesen, ausschalten |
 | Zeitlimits | Extra-Zeit für heute, siehe [Zeitlimits](time-limits.md) |

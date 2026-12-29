@@ -7,8 +7,9 @@ geklappt hat. Diese Seite beschreibt einen Raspberry Pi; auf einem PC oder Lapto
 ## 1. Die SD-Karte beschreiben
 
 1. Lade den [Raspberry Pi Imager](https://www.raspberrypi.com/software/) herunter und starte ihn.
-2. Wähle dein Pi-Modell und das System **Raspberry Pi OS Lite** (64 Bit). „Lite“ heißt: ohne Desktop, und genau das
-   will die Box.
+2. Wähle dein Pi-Modell und das System **Raspberry Pi OS Lite**. „Lite“ heißt: ohne Desktop, und genau das will die Box.
+   Nimm die Version mit 64 Bit; ein Pi Zero W, Pi 1 oder Pi 2 braucht die mit 32 Bit. Lauschkiste läuft auf dem aktuellen
+   Raspberry Pi OS 13 (Trixie) und auf 12 (Bookworm); für eine neue Box nimm das aktuelle.
 3. Wähle die SD-Karte und klicke auf weiter. Wenn er nach Anpassungen fragt, wähle **Einstellungen bearbeiten** und gib
    ein:
    - einen **Namen** für die Box (zum Beispiel `lauschkiste`),
@@ -72,6 +73,7 @@ zurück, die das Installierte brauchen (der Audioausgang, der RFID-Leser); die b
 | Serve the web app on port 80, so its address needs no ":5556"? | Die Webseite auf Port 80 anbieten, damit die Adresse kein „:5556“ braucht? | *Ja*. Die Adresse ist dann einfach `http://<name>.local`. |
 | Configure an RFID reader now? | Jetzt einen RFID-Leser einrichten? | *Ja*, und wähle deinen Leser. Ein USB-Leser ist am einfachsten, siehe [RFID-Leser](../hardware/readers.md). |
 | Share the library (music and audiobooks) on the network via Samba (Windows/macOS file sharing)? | Die Bibliothek (Musik und Hörbücher) über Samba im Netzwerk freigeben (Windows-/macOS-Dateifreigabe)? | *Nein* fürs Erste. Musik kannst du auch auf der Webseite hochladen, siehe [Musik](../using/music.md). |
+| Use the box as a Bluetooth loudspeaker for phones? | Die Box als Bluetooth-Lautsprecher für Handys benutzen? | *Ja*, wenn ein Handy über die Box spielen soll, sonst *Nein*: [Ein Handy spielt über die Box](../using/sound.md#ein-handy-spielt-über-die-box). |
 | Show the web app full-screen on an attached display after boot? | Die Webseite nach dem Hochfahren im Vollbild auf einem angeschlossenen Bildschirm zeigen? | *Nein*, außer du hast einen Bildschirm angeschlossen: [Ein Bildschirm an der Box](../hardware/screen.md). |
 | Open a WiFi hotspot when no known WiFi is in range? | Einen WLAN-Hotspot öffnen, wenn kein bekanntes WLAN in Reichweite ist? | *Nein* fürs Erste: [Unterwegs](../using/wifi-hotspot.md). |
 | Make the boot quiet (no boot messages or logo, a few first-boot services off)? | Den Start leise machen (keine Startmeldungen oder Logo, einige Dienste des ersten Starts aus)? | *Nein*. Es blendet nur Startmeldungen aus. |

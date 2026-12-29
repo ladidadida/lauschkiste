@@ -13,6 +13,7 @@ Pick one or more; all of them work side by side.
 | **podcasts** | Search and subscribe in the web page: [Podcasts](../using/podcasts.md). |
 | music from my **Navidrome** or **Jellyfin** server | [Music](../using/music.md#music-from-a-server-at-home). |
 | books from my **Audiobookshelf** server | [Audiobooks](../using/audiobooks.md#audiobookshelf). |
+| what only plays in an **app on my phone** | The box as its loudspeaker: [A phone plays through the box](../using/sound.md#a-phone-plays-through-the-box). |
 
 ### Put music on the box
 

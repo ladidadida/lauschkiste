@@ -16,11 +16,11 @@ belongs to the card starts. Grown-ups set it up in a web page; the children only
 
 ## Using the box
 
-- [Music and the library](using/music.md): folders, cover pictures, playlists, copying files.
+- [Music and the library](using/music.md): folders, cover pictures, playlists, copying files, music from a server at home.
 - [Cards](using/cards.md): which cards can do what, and how the reader behaves.
 - [Audiobooks](using/audiobooks.md), [podcasts](using/podcasts.md) and [radio](using/radio.md).
 - [Time limits](using/time-limits.md): quiet hours and a daily listening time.
-- [Sound and Bluetooth](using/sound.md).
+- [Sound and Bluetooth](using/sound.md): outputs, headphones, and a phone that plays through the box.
 - [Using the box away from home](using/wifi-hotspot.md): the box opens its own WiFi.
 
 ## Hardware

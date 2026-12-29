@@ -7,7 +7,7 @@ Die Bibliothek ist nach Inhalten geordnet:
 | Reiter | Inhalt |
 | --- | --- |
 | Weiterhören | angefangene Hörbücher und Podcasts mit neuen Folgen |
-| Musik | alle Alben; unter „Ordner“ die Dateien in `library/music` |
+| Musik | alle Alben, auch die eines angebundenen Musikservers; deine Playlists; unter „Ordner“ die Dateien in `library/music` |
 | Hörbücher | alle Hörbücher mit Fortschritt; unter „Ordner“ die Dateien in `library/audiobooks` |
 | Radio | Internet-Radiosender |
 | Podcasts | abonnierte Podcasts mit ihren Folgen |
@@ -46,4 +46,4 @@ Unter Radio → „Sender hinzufügen“ einen Namen und die Stream-Adresse eint
 
 ## Podcasts
 
-Unter Podcasts → „Podcast abonnieren“ die Adresse des RSS-Feeds eintragen (nicht die der Webseite). Folgen werden gestreamt, die Box braucht dafür Internet. „Neueste ungehörte Folge abspielen“ eignet sich gut für eine Karte.
+Unter Podcasts → „Podcast abonnieren“ nach einem Namen suchen oder die Adresse des RSS-Feeds eintragen (nicht die der Webseite). Folgen werden gestreamt, die Box braucht dafür Internet; über das Menü einer Folge lädst du sie auf die Box. Was nach einer Folge läuft, wählst du im Player oder auf der Karte.

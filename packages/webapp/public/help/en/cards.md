@@ -17,7 +17,8 @@ While registering, a card that is already in use doesn't start playing.
 | Play music | album, folder or single song |
 | Play audiobook | continue where it stopped, or from the beginning |
 | Play radio | a station |
-| Play podcast | newest unheard or a given episode |
+| Play podcast | next unheard or a given episode, and what plays after it |
+| Phone as source | which phone may play, or pair a new one |
 | Audio & volume | louder/quieter, pause, next, previous, … |
 | Timers, system | stop timer, read out the IP address, shut down |
 

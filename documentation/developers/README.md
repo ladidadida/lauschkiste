@@ -15,7 +15,7 @@ These pages are in English. The guide for builders and users is in [English](../
 * [Audiobookshelf](./audiobookshelf.md)
 * [Caching content on the box](./caching.md)
 * [Playing from a phone (Bluetooth)](./phone-audio.md)
-* [Kiosk app for the box's screen (plan)](./kiosk.md)
+* [Kiosk app for the box's screen](./kiosk.md)
 * [Writing an RFID reader driver](./rfid-drivers.md)
 * [The installer](./installer.md)
 * [Docstring API Docs (from py files)](./docstring/README.md)

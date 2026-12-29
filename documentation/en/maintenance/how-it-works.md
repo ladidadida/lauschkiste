@@ -20,8 +20,8 @@ volume, timers, time limits and the web page. It is always there. It works on an
 Raspberry Pi.
 
 **Plugins** add what depends on hardware or on other services: the device (Raspberry Pi or PC), buttons, battery, RFID
-reader drivers, Samba, the Audiobookshelf connection, podcast and radio directories. A plugin only runs when it is
-switched on (Settings → Plugins). If one fails to start, Lauschkiste keeps running; the web page and
+reader drivers, Samba, servers at home (Audiobookshelf, OpenSubsonic, Jellyfin), phones over Bluetooth, podcast and
+radio directories. A plugin only runs when it is switched on (Settings → Plugins). If one fails to start, Lauschkiste keeps running; the web page and
 `lauschctl plugin list` say why.
 
 ## Actions

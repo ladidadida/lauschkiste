@@ -77,6 +77,8 @@ anderen Namen trägst du in den Einstellungen des Plugins ein (`device_name`).
 - **Automatisch**: Das erste Handy, das sich verbindet, hat die Box, bis es sich trennt.
 - **Aus**: kein Handy.
 
+<img src="../../assets/screenshots/de/phone.png" alt="Handy als Quelle: die Auswahl des Handys" width="260">
+
 Läuft auf der Box nichts, kann das Handy gleich spielen. Läuft etwas, wird es nicht unterbrochen: Ein Ton sagt, dass sich ein
 Handy verbunden hat, und der Player bietet **Aufs Handy umstellen** an. Bis dahin hält die Box das Handy an. Den Ton änderst
 du in den Einstellungen des Plugins (`connect_sound`, leer für keinen).

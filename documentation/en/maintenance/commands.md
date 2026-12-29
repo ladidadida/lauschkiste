@@ -31,6 +31,7 @@ attached to it (the peripherals) and their options. Each step looks first and on
 | `audio` | chooses the audio outputs ([Sound](../using/sound.md)) |
 | `samba` | the library as a network folder ([Music](../using/music.md)) |
 | `rfid` | the RFID reader ([RFID readers](../hardware/readers.md)) |
+| `bluetooth` | the box as a Bluetooth loudspeaker for phones ([Sound](../using/sound.md#a-phone-plays-through-the-box)) |
 | `kiosk` | the web page on an attached screen ([A screen](../hardware/screen.md)) |
 | `autohotspot` | the box's own WiFi ([Away from home](../using/wifi-hotspot.md)) |
 | `boot` | quiet boot, Bluetooth optionally off (Raspberry Pi device) |

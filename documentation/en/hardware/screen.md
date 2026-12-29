@@ -25,6 +25,8 @@ A box set up with an older version needs `lauschctl setup kiosk` once, so that t
 
 ## The kiosk: a reduced view for children
 
+<img src="../../assets/screenshots/en/kiosk.png" alt="The kiosk: player and big tiles" width="480">
+
 The normal web page shows everything, including the settings. The kiosk is a reduced view for the screen on the box:
 the player and the library as big tiles (continue, music, audiobooks, radio, podcasts), with no settings and no card
 management. Switch it on in the web app under *Settings → Screen* (*Show the kiosk app on the screen*); the screen

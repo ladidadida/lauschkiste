@@ -20,7 +20,8 @@ While you register, a card that is already in use does not start playing.
 | Play music | an album, a folder or one song |
 | Play audiobook | continue where the child stopped, or start over |
 | Play radio | a station |
-| Play podcast | the newest episode not heard yet, or a chosen one |
+| Play podcast | the next episode not heard yet, or a chosen one, and what comes after it: [Podcasts](podcasts.md#on-a-card) |
+| Phone as source | which phone may play, or pair a new one: [Sound](sound.md#a-phone-plays-through-the-box) |
 | Audio and volume | louder, quieter, pause, next, previous, shuffle, repeat |
 | Timers and system | sleep timer, read out the IP address, shut down |
 | Time limits | extra time for today, see [Time limits](time-limits.md) |

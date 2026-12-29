@@ -18,10 +18,10 @@ Ein kurzer Rundgang, damit Einstellungen und Meldungen Sinn ergeben.
 Der **Kern** ist alles, was auf jedem Rechner Sinn ergibt: der Player, die Bibliothek, Karten und die Lesegeräte, Lautstärke,
 Timer, Zeitlimits und die Webseite. Er ist immer da. Er läuft auf jedem Linux-Computer, nicht nur auf einem Raspberry Pi.
 
-**Plugins** ergänzen, was von Hardware oder anderen Diensten abhängt: Raspberry-Pi-Unterstützung, Tasten, Akku,
-RFID-Lesertreiber, Samba, die Audiobookshelf-Anbindung, Podcast- und Radio-Verzeichnisse. Ein Plugin läuft nur, wenn es
-eingeschaltet ist (Einstellungen → Plugins). Startet eines nicht, läuft Lauschkiste weiter; die Webseite und
-`lauschctl plugin list` sagen, warum.
+**Plugins** ergänzen, was von Hardware oder anderen Diensten abhängt: das Gerät (Raspberry Pi oder PC), Tasten,
+Akku, RFID-Lesertreiber, Samba, Server zu Hause (Audiobookshelf, OpenSubsonic, Jellyfin), Handys über Bluetooth, Podcast-
+und Radio-Verzeichnisse. Ein Plugin läuft nur, wenn es eingeschaltet ist (Einstellungen → Plugins). Startet eines nicht,
+läuft Lauschkiste weiter; die Webseite und `lauschctl plugin list` sagen, warum.
 
 ## Aktionen
 

@@ -3,14 +3,16 @@
 <img src="https://raw.githubusercontent.com/ladidadida/lauschkiste/main/documentation/assets/logo/white/lauschkiste-logo-text-berry-white.svg" alt="Lauschkiste" width="380">
 
 **An open-source RFID audio player for kids.** Put a card on the box and music or an audiobook
-starts. Made for the Raspberry Pi (from the Zero up), runs on any Linux computer, managed from any browser. Alpha software.
+starts. Made for the Raspberry Pi (from the Zero up), runs on any Linux computer, managed from any browser.
 
 *Lauschkiste* is German: *lauschen* means to listen closely, *die Kiste* is the box.
 
 ## Features
 
 - RFID/NFC cards start albums, audiobooks, podcasts, radio stations or actions (volume, timers, shutdown, ...)
-- Audiobooks also from an Audiobookshelf server (with downloads for offline use); podcast and radio search
+- Audiobooks also from an Audiobookshelf server (with downloads for offline use), music also from OpenSubsonic
+  (Navidrome, ...) and Jellyfin servers; podcast and radio search
+- A Bluetooth loudspeaker for phones
 - Quiet hours and a daily listening time
 - Web app for the library, cards, settings and playback
 - Built-in player, no extra audio daemon needed
@@ -26,11 +28,10 @@ On a Raspberry Pi with Raspberry Pi OS (Lite) or another Debian, the installer s
 curl -fsSL https://raw.githubusercontent.com/ladidadida/lauschkiste/main/install.sh | bash
 ```
 
-Only the Python package (Python 3.11 or newer, Linux, PortAudio for the sound output). While there
-are only pre-releases, pip needs `--pre`:
+Only the Python package (Python 3.11 or newer, Linux, PortAudio for the sound output):
 
 ```bash
-uv tool install lauschkiste                      # or: pipx install --pip-args=--pre lauschkiste
+uv tool install lauschkiste                      # or: pipx install lauschkiste
 lauschkiste                                      # start the server, the web app is on http://localhost:5556
 ```
 
@@ -48,7 +49,7 @@ lauschctl update           # newer version
 | --- | --- |
 | `lauschkiste` | this package: the commands |
 | `lauschkiste-core` | the player, library, cards, volume, timers, web API and web app |
-| `lauschkiste-plugins` | PC devices, RFID reader drivers, Samba share, Audiobookshelf, podcast and radio directories |
+| `lauschkiste-plugins` | PC devices, RFID reader drivers, Samba share, Audiobookshelf, OpenSubsonic, Jellyfin, phones over Bluetooth, ARD Sounds, podcast and radio directories |
 | `lauschkiste-plugins-raspberry-pi` | the Raspberry Pi as the device (pins, boot configuration, power) and its peripherals (GPIO buttons, LEDs, battery monitor, power button, pHAT BEAT) |
 
 Plugins are installed next to this package and switched on in the web app or with
@@ -58,6 +59,8 @@ Plugins are installed next to this package and switched on in the web app or wit
 
 - [Guide](https://ladidadida.github.io/lauschkiste/en/) (also in [German](https://ladidadida.github.io/lauschkiste/de/)): installation, use, hardware
 - [For developers](https://ladidadida.github.io/lauschkiste/en/developers/): architecture, plugins, development setup
+
+Until version 1.0 settings, card formats and interfaces may still change between versions.
 
 ## Origin and license
 

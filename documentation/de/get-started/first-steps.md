@@ -13,6 +13,7 @@ Such dir eins oder mehrere aus; alles funktioniert nebeneinander.
 | **Podcasts** | Auf der Webseite suchen und abonnieren: [Podcasts](../using/podcasts.md). |
 | Musik von meinem **Navidrome**- oder **Jellyfin**-Server | [Musik](../using/music.md#musik-von-einem-server-zu-hause). |
 | Bücher von meinem **Audiobookshelf**-Server | [Hörbücher](../using/audiobooks.md#audiobookshelf). |
+| was nur in einer **App auf dem Handy** läuft | Die Box als Lautsprecher: [Ein Handy spielt über die Box](../using/sound.md#ein-handy-spielt-über-die-box). |
 
 ### Musik auf die Box bringen
 

@@ -14,16 +14,26 @@ starts. Made for the Raspberry Pi, runs on any Linux computer, managed from any 
 Say it like "LOWSH-kiss-tuh".
 
 > [!NOTE]
-> Lauschkiste is **alpha software**: it runs on real boxes, but settings, card formats and interfaces
-> may still change between versions.
+> Lauschkiste is young: it runs on real boxes every day, but until version 1.0 settings, card formats and
+> interfaces may still change between versions.
+
+<p align="center">
+  <img src="documentation/assets/screenshots/en/player.png" alt="The player in the web app" height="330">
+  <img src="documentation/assets/screenshots/en/phone.png" alt="Choosing which phone plays through the box" height="330">
+  <img src="documentation/assets/screenshots/en/kiosk.png" alt="The view for children on a screen on the box" height="330">
+</p>
 
 ## Features
 
 - RFID/NFC cards start albums, audiobooks, podcasts, radio stations or actions (volume, timers, shutdown, ...)
-- Music, audiobooks (also from an [Audiobookshelf](https://www.audiobookshelf.org) server, with downloads for
-  offline use), podcasts (search, subscribe, import from other apps) and internet radio (search, M3U/PLS)
-- Quiet hours and a daily listening time
-- Web app for the library, cards, settings and playback, in German and English
+- Music with playlists, audiobooks that continue where they stopped, podcasts (search, subscribe, import from other
+  apps, ARD Sounds) and internet radio (search, M3U/PLS)
+- Your own servers: audiobooks from [Audiobookshelf](https://www.audiobookshelf.org) (with downloads for offline use),
+  music from [Navidrome](https://www.navidrome.org) and other OpenSubsonic servers or [Jellyfin](https://jellyfin.org)
+- A Bluetooth loudspeaker for phones, for what only plays in an app; the web app or a card chooses which phone
+- Quiet hours, a daily listening time and a sleep timer
+- Web app for the library, cards, settings and playback, in German and English; a reduced view for children on a
+  screen on the box
 - Built-in player, no extra audio daemon needed
 - Plugins for RFID readers, Raspberry Pi hardware (buttons, encoders, LED, battery), podcast and radio directories
   and more; plugins bring their own translations
@@ -32,7 +42,7 @@ Say it like "LOWSH-kiss-tuh".
 
 ## Installation
 
-On a Raspberry Pi with Raspberry Pi OS (Lite):
+On a Raspberry Pi with Raspberry Pi OS Lite (version 12 or 13):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ladidadida/lauschkiste/main/install.sh | bash

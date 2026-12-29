@@ -76,6 +76,8 @@ the settings of the plugin (`device_name`).
 - **Automatic**: the first phone that connects has the box until it disconnects.
 - **Off**: no phone.
 
+<img src="../../assets/screenshots/en/phone.png" alt="Phone as source: the choice of the phone" width="260">
+
 When nothing plays on the box, the phone can play at once. Something that plays is not interrupted: a sound tells that a
 phone has connected, and the player offers **Switch to the phone**. Until then the box keeps the phone paused. Change the
 sound in the settings of the plugin (`connect_sound`, empty for none).

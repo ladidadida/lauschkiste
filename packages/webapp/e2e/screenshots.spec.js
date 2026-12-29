@@ -52,6 +52,13 @@ const pages = [
   { name: 'settings', path: '/#/settings' },
 ];
 
+const phoneNames = { en: ["Mum's phone", "Dad's phone"], de: ['Mamas Handy', 'Papas Handy'] };
+const phoneAudio = (language) => ({
+  available: true, choice: 'auto', unreachable: null, pairing_seconds: null,
+  phones: phoneNames[language].map((name, index) => (
+    { id: `AA:0${index}`, name, connected: index === 0, connecting: false, playing: false })),
+});
+
 for (const language of LANGUAGES) {
   test(`documentation screenshots (${language})`, async ({ page }) => {
     await mockBackend(page, { language, showCovers: true });
@@ -61,5 +68,22 @@ for (const language of LANGUAGES) {
       await page.waitForTimeout(800);
       await page.screenshot({ path: `${OUTPUT}/${language}/${name}.png` });
     }
+  });
+  test(`documentation screenshot of the phone choice (${language})`, async ({ page }) => {
+    await mockBackend(page, { language, showCovers: true, phoneAudio: phoneAudio(language) });
+    await page.goto('/');
+    await page.getByRole('button', { name: language === 'de' ? 'Handy als Quelle' : 'Phone as source' }).click();
+    await page.getByRole('radio').first().waitFor();
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: `${OUTPUT}/${language}/phone.png` });
+  });
+
+  test(`documentation screenshot of the kiosk (${language})`, async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 480 });
+    await mockBackend(page, { language, showCovers: true });
+    await page.goto('/kiosk.html');
+    await page.getByTestId('kiosk-player').waitFor();
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: `${OUTPUT}/${language}/kiosk.png` });
   });
 }

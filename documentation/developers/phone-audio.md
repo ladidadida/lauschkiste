@@ -29,6 +29,8 @@ Pi Zero W, Raspbian 13, BlueZ 5.82, PipeWire 1.4.2, WirePlumber 0.5.8, MAX98357A
 | Pause and play from the box | work (tested with ARD Sounds) |
 | Volume | the keys of the phone change the loudness |
 
+Pairing, waiting while the box plays and taking over also work on a Pi Zero W with Raspbian 12 (WirePlumber 0.4).
+
 Not tested: the Onleihe app, an hour without a break, two phones, an iPhone.
 
 ## Which phone plays

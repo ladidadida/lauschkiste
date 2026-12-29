@@ -7,7 +7,7 @@ The library is organised by content:
 | Tab | Content |
 | --- | --- |
 | Continue | audiobooks in progress and podcasts with new episodes |
-| Music | all albums; under "Folders" the files in `library/music` |
+| Music | all albums, also those of a connected music server; your playlists; under "Folders" the files in `library/music` |
 | Audiobooks | all audiobooks with progress; under "Folders" the files in `library/audiobooks` |
 | Radio | internet radio stations |
 | Podcasts | subscribed podcasts and their episodes |
@@ -46,4 +46,4 @@ Under Radio → "Add station" enter a name and the stream address. `.m3u` and `.
 
 ## Podcasts
 
-Under Podcasts → "Subscribe to podcast" enter the address of the RSS feed (not of the website). Episodes are streamed, so the box needs internet. "Play newest unheard episode" works well on a card.
+Under Podcasts → "Subscribe to podcast" search for a name, or enter the address of the RSS feed (not of the website). Episodes are streamed, so the box needs internet; the menu of an episode downloads it to the box. What plays after an episode is chosen in the player or on the card.

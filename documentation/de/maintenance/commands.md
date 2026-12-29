@@ -31,6 +31,7 @@ angeschlossen ist (die Peripherie), und deren Optionen. Jeder Schritt schaut zue
 | `audio` | wählt die Audioausgänge ([Ton](../using/sound.md)) |
 | `samba` | die Bibliothek als Netzwerkordner ([Musik](../using/music.md)) |
 | `rfid` | der RFID-Leser ([RFID-Leser](../hardware/readers.md)) |
+| `bluetooth` | die Box als Bluetooth-Lautsprecher für Handys ([Ton](../using/sound.md#ein-handy-spielt-über-die-box)) |
 | `kiosk` | die Webseite auf einem angeschlossenen Bildschirm ([Bildschirm](../hardware/screen.md)) |
 | `autohotspot` | das eigene WLAN der Box ([Unterwegs](../using/wifi-hotspot.md)) |
 | `boot` | ruhiger Start, Bluetooth optional aus (Gerät Raspberry Pi) |

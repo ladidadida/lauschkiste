@@ -17,11 +17,11 @@ Karten.
 
 ## Die Box benutzen
 
-- [Musik und Bibliothek](using/music.md): Ordner, Titelbilder, Playlists, Dateien kopieren.
+- [Musik und Bibliothek](using/music.md): Ordner, Titelbilder, Playlists, Dateien kopieren, Musik von einem Server zu Hause.
 - [Karten](using/cards.md): was Karten können und wie sich der Leser verhält.
 - [Hörbücher](using/audiobooks.md), [Podcasts](using/podcasts.md) und [Radio](using/radio.md).
 - [Zeitlimits](using/time-limits.md): Ruhezeiten und eine tägliche Hörzeit.
-- [Ton und Bluetooth](using/sound.md).
+- [Ton und Bluetooth](using/sound.md): Ausgänge, Kopfhörer und ein Handy, das über die Box spielt.
 - [Unterwegs mit der Box](using/wifi-hotspot.md): die Box öffnet ihr eigenes WLAN.
 
 ## Hardware

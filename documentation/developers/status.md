@@ -1,7 +1,7 @@
 # Feature status
 
-Where Lauschkiste stands (alpha). Plans have their own documents; the history of the architecture is in
-the [roadmap](roadmap-core-architecture.md).
+Where Lauschkiste stands. Until version 1.0 settings, card formats and interfaces may still change. Plans have their
+own documents; the history of the architecture is in the [roadmap](roadmap-core-architecture.md).
 
 ## Works
 
@@ -9,7 +9,8 @@ the [roadmap](roadmap-core-architecture.md).
 | --- | --- |
 | Playback | built-in player (`local_audio`, PyAV and PortAudio); shuffle, repeat, sleep timer, playback speed for audiobooks and podcasts, queue |
 | Content | music, audiobooks (position per book), podcasts (feeds, position per episode), radio stations; see [Content types](content-types.md) |
-| Sources | audiobooks from an [Audiobookshelf](audiobookshelf.md) server (streaming, shared position, offline use), music from OpenSubsonic (Navidrome, ...) and Jellyfin servers (streaming), podcast and radio directories (Apple Podcasts, fyyd, Podcast Index, radio-browser.info), OPML and M3U/PLS import and export |
+| Sources | audiobooks from an [Audiobookshelf](audiobookshelf.md) server (streaming, shared position, offline use), music from OpenSubsonic (Navidrome, ...) and Jellyfin servers (streaming), podcast and radio directories (Apple Podcasts, fyyd, Podcast Index, radio-browser.info), shows of ARD Sounds, OPML and M3U/PLS import and export |
+| Phones | a phone plays over Bluetooth through the box; the web app or a card chooses which one, what the box plays is not interrupted ([Playing from a phone](phone-audio.md)) |
 | Downloads | a [cache in the core](caching.md) for audiobooks and podcast episodes: low priority, space limit, removal of old items |
 | Time limits | quiet hours and a daily listening time with extra time for parents (core module, off by default; [Time limits](../en/using/time-limits.md)) |
 | Library | one folder with `music/` and `audiobooks/`, index with tags and cover art, folder watching, upload and file management in the web app, optional Samba share |
@@ -22,7 +23,7 @@ the [roadmap](roadmap-core-architecture.md).
 | Web app | player, library, cards, settings of all modules and plugins, plugin management, hardware and pin overview, help, German and English |
 | Screen on the box | Chromium in kiosk mode; on-screen keyboard; the kiosk (a reduced view for children, kiosk apps as plugins, themes) and switching the screen off; see [Kiosk](kiosk.md) |
 | API | REST and WebSocket, typed operations and events generated from the modules ([Core and plugins](core-and-plugins.md)) |
-| Platforms | Raspberry Pi (Zero W, 3 tested) and any Linux computer; pin hardware only with a device plugin that has pins ([Installation](installer.md#other-linux-computers)) |
+| Platforms | Raspberry Pi (Zero W, 3 tested) with Raspberry Pi OS 12 or 13 and any Linux computer; pin hardware only with a device plugin that has pins ([Installation](installer.md#other-linux-computers)) |
 | Installation | install script, `lauschctl setup` steps (re-runnable), updates, plugins from the command line, port 80, WiFi hotspot, kiosk mode; packages for PyPI ([Releasing](releasing.md)) |
 
 ## Planned
@@ -36,8 +37,8 @@ the [roadmap](roadmap-core-architecture.md).
   the content plays only as long as the card is on the box. Today a place-capable reader can run one action for all
   cards when a card is taken off (`place_not_swipe`, e.g. pause); per card, and continuing where it stopped when the
   card comes back, it does not exist yet.
-- Playing from a phone over Bluetooth ([design](phone-audio.md)) is there; open: trying two phones, an iPhone and an hour
-  of playing on a Pi Zero, and AirPlay or Spotify Connect as further sources.
+- Playing from a phone ([design](phone-audio.md)): trying two phones, an iPhone and an hour of playing on a Pi Zero;
+  AirPlay or Spotify Connect as further sources.
 - A handover to other rooms through Music Assistant (needs the same Audiobookshelf user; see the
   [Audiobookshelf](audiobookshelf.md)), m4b audiobooks with chapters in one file.
 - Installing straight from a git branch or tag without a release (the web app would have to be built on the

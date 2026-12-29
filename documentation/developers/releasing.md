@@ -95,8 +95,6 @@ The installer takes everything from PyPI (and piwheels) first; TestPyPI only sup
 4. Check: `uv tool install lauschkiste` on a machine, `lauschctl plugin list`.
 5. The installer installs from PyPI by default (`install.sh`, and `lauschctl update` follows the way a box was installed).
 
-While there are only pre-releases, `pip install lauschkiste` needs `--pre` (uv and the installer do not).
-
 ## What is checked before publishing
 
 - `uvx twine check dist/*`: the descriptions render on PyPI.

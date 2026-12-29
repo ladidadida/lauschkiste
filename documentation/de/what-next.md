@@ -6,6 +6,7 @@ Die Box spielt. Hier steht, was du ergänzen kannst, sortiert nach dem, was du m
 
 - **Hörbücher**, die dort weitermachen, wo das Kind aufgehört hat: [Hörbücher](using/audiobooks.md). Eigener Server mit
   Büchern? [Audiobookshelf](using/audiobooks.md#audiobookshelf) bindet ihn an.
+- **Musik von einem Server zu Hause** (Navidrome, Jellyfin): [Musik](using/music.md#musik-von-einem-server-zu-hause).
 - **Podcasts** mit Suche und Abonnieren: [Podcasts](using/podcasts.md).
 - **Radiosender** aus dem Internet: [Radio](using/radio.md).
 - **Apps vom Handy**, etwa Onleihe oder Audible, über die Box:

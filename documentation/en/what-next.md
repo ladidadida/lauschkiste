@@ -6,6 +6,7 @@ The box plays. Here is what you can add, sorted by what you want.
 
 - **Audiobooks** that continue where the child stopped: [Audiobooks](using/audiobooks.md). Own server with books?
   [Audiobookshelf](using/audiobooks.md#audiobookshelf) connects it.
+- **Music from a server at home** (Navidrome, Jellyfin): [Music](using/music.md#music-from-a-server-at-home).
 - **Podcasts** with search and subscribing: [Podcasts](using/podcasts.md).
 - **Radio stations** from the internet: [Radio](using/radio.md).
 - **Apps on a phone**, such as Audible or a lending library, through the box:

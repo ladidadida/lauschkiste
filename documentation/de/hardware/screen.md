@@ -26,6 +26,8 @@ weiß, dass er der an der Box ist.
 
 ## Der Kiosk: eine reduzierte Ansicht für Kinder
 
+<img src="../../assets/screenshots/de/kiosk.png" alt="Der Kiosk: Player und große Kacheln" width="480">
+
 Die normale Webseite zeigt alles, auch die Einstellungen. Der Kiosk ist eine reduzierte Ansicht für den Bildschirm an
 der Box: der Player und die Bibliothek als große Kacheln (Weiter, Musik, Hörbücher, Radio, Podcasts), ohne Einstellungen
 und ohne Kartenverwaltung. Schalte ihn in der Web-App unter *Einstellungen → Bildschirm* ein (*Kiosk-App auf dem

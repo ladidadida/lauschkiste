@@ -6,8 +6,9 @@ This takes about half an hour, most of it waiting. Every step says what you shou
 ## 1. Write the SD card
 
 1. Download the [Raspberry Pi Imager](https://www.raspberrypi.com/software/) and start it.
-2. Choose your Pi model and the system **Raspberry Pi OS Lite** (64 bit). "Lite" means no desktop, which is what the
-   box wants.
+2. Choose your Pi model and the system **Raspberry Pi OS Lite**. "Lite" means no desktop, which is what the box wants.
+   Take the 64 bit one; a Pi Zero W, Pi 1 or Pi 2 needs the 32 bit one. Lauschkiste runs on the current Raspberry Pi
+   OS 13 (Trixie) and on 12 (Bookworm); for a new box take the current one.
 3. Choose the SD card and click next. When it asks for customisation, choose **Edit settings** and enter:
    - a **name** for the box (for example `lauschkiste`),
    - a **user name and password** (write them down),
@@ -69,6 +70,7 @@ installed (the audio output, the RFID reader); you answer them when you come bac
 | Serve the web app on port 80 | *Yes*. The address is then just `http://<name>.local`. |
 | Configure an RFID reader now | *Yes*, and choose your reader. A USB reader is the simplest. See [RFID readers](../hardware/readers.md). |
 | Share the library on the network with Samba | *No* for now. You can upload music in the web page; see [Music](../using/music.md). |
+| Use the box as a Bluetooth loudspeaker for phones | *Yes* if a phone should play through the box, otherwise *No*: [A phone plays through the box](../using/sound.md#a-phone-plays-through-the-box). |
 | Show the web app on an attached display | *No*, unless you attached a screen: [A screen on the box](../hardware/screen.md). |
 | WiFi hotspot when no known WiFi is in range | *No* for now: [Away from home](../using/wifi-hotspot.md). |
 | Quiet boot | *No*. It only hides boot messages. |

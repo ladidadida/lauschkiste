@@ -17,7 +17,8 @@ Solange angelernt wird, spielt eine schon belegte Karte nicht los.
 | Musik abspielen | Album, Ordner oder einzelner Titel |
 | Hörbuch abspielen | fortsetzen, wo es aufgehört hat, oder von vorn |
 | Radio abspielen | ein Sender |
-| Podcast abspielen | neueste ungehörte oder eine bestimmte Folge |
+| Podcast abspielen | nächste ungehörte oder eine bestimmte Folge, und was danach läuft |
+| Handy über Bluetooth | welches Handy spielen darf, oder ein neues koppeln |
 | Audio & Lautstärke | Lauter/leiser, Pause, Vor, Zurück, … |
 | Timer, System | Ausschalt-Timer, IP-Adresse ansagen, Herunterfahren |
 
