@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import PlayerContext from '../../context/player/context';
 import { PLAYER_STATUS_TOPIC } from '../../config';
-import { contentKind } from './playback-context';
+import { playingKind } from './playback-context';
 import {
   progressToTime,
   timeToProgress,
@@ -54,14 +54,15 @@ const SeekBar = () => {
     }
   }, [isSeeking, playerstatus?.elapsed, timeTotal]);
 
-  if (contentKind(playerstatus?.context) === 'radio') return null;
+  const kind = playingKind(playerstatus);
+  if (kind === 'radio') return null;
 
   return <>
     <Grid container>
       <Grid size="grow">
         <Slider
           aria-labelledby={t('player.seekbar.song-position')}
-          disabled={!timeTotal}
+          disabled={!timeTotal || kind === 'phone'}
           onChange={handleSeekToPosition}
           onChangeCommitted={playFromNewTime}
           size="small"

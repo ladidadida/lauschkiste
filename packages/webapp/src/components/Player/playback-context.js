@@ -32,4 +32,7 @@ const libraryLink = (context) => {
 
 const contentKind = (context) => context?.kind || 'music';
 
-export { contentKind, libraryLink };
+// What plays now: a kind of content, or 'phone' for a phone that plays over Bluetooth.
+const playingKind = (status) => (status?.provider === 'phone' ? 'phone' : contentKind(status?.context));
+
+export { contentKind, playingKind, libraryLink };

@@ -22,6 +22,7 @@ def player(tmp_path):
     player._coordinator = Mock()
     player._coordinator.playerstatus.return_value = {'state': 'stop'}
     player._coordinator.playlistinfo.return_value = []
+    player._coordinator.get_default_backend.return_value = 'local_audio'
     player._session_path = tmp_path / 'player_session.json'
     player._session_worker = InlineExecutor()
     return player
@@ -46,6 +47,12 @@ def test_what_plays_is_saved_when_it_changes(player):
     assert saved(player)['elapsed'] == 12.0
     player._note_session(status.model_copy(update={'state': 'pause', 'elapsed': 21.0}))
     assert saved(player)['elapsed'] == 21.0
+
+
+def test_what_a_phone_plays_is_not_saved(player):
+    player._session_restored = True
+    player._note_session(PlayerStatus(provider='phone', state='play', title='Tatort'))
+    assert not player._session_path.exists()
 
 
 def test_nothing_is_saved_before_the_session_is_restored(player):

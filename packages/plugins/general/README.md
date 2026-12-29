@@ -10,6 +10,7 @@ bundle holds, one plugin each:
 - `samba`: share the library on the network
 - `audiobookshelf`: audiobooks from an Audiobookshelf server
 - `opensubsonic`, `jellyfin`: music from a server at home (Navidrome and others with the Subsonic interface, Jellyfin)
+- `phone_audio`: phones play over Bluetooth through the box; the web app or a card chooses which one
 - `podcast_directories`, `radio_directories`: find podcasts and radio stations
 - `ard_sounds`: shows of ARD Sounds (formerly ARD Audiothek) as podcasts, also without an RSS feed
 

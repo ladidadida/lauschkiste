@@ -412,6 +412,32 @@ const commands = {
     rest: { method: 'PUT', path: '/api/v1/plugins/{name}' },
     argKeys: ['name', 'enabled'],
   },
+  phoneAudioStatus: {
+    rest: { method: 'GET', path: '/api/v1/phone_audio/status' },
+  },
+  phoneAudioSelect: {
+    rest: { method: 'POST', path: '/api/v1/phone_audio/select' },
+    cardAction: 'phone_audio.select',
+    argKeys: ['phone'],
+  },
+  phoneAudioPlay: {
+    rest: { method: 'POST', path: '/api/v1/phone_audio/play' },
+  },
+  phoneAudioPair: {
+    rest: { method: 'POST', path: '/api/v1/phone_audio/pair' },
+    cardAction: 'phone_audio.pair',
+  },
+  phoneAudioStopPairing: {
+    rest: { method: 'POST', path: '/api/v1/phone_audio/stop_pairing' },
+  },
+  phoneAudioRename: {
+    rest: { method: 'POST', path: '/api/v1/phone_audio/rename' },
+    argKeys: ['phone', 'name'],
+  },
+  phoneAudioForget: {
+    rest: { method: 'POST', path: '/api/v1/phone_audio/forget' },
+    argKeys: ['phone'],
+  },
   sambaStatus: {
     rest: { method: 'GET', path: '/api/v1/samba/status' },
   },

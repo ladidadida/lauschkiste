@@ -34,7 +34,9 @@
           "audiobook_restart": "Von vorn abspielen",
           "radio_play": "Sender abspielen",
           "podcast_play": "Folge abspielen",
-          "playlist_play": "Playlist abspielen"
+          "playlist_play": "Playlist abspielen",
+          "phoneAudioSelect": "Handy auswählen",
+          "phoneAudioPair": "Koppeln erlauben"
         }
       },
       "controls-selector": {
@@ -52,7 +54,8 @@
           "audiobooks": "Hörbuch abspielen",
           "radio": "Radio abspielen",
           "podcasts": "Podcast abspielen",
-          "playlists": "Playlist abspielen"
+          "playlists": "Playlist abspielen",
+          "phone_audio": "Handy als Quelle"
         }
       },
       "actions": {
@@ -452,7 +455,8 @@
       "unknown-artist": "Unbekannter Künstler",
       "no-song-in-queue": "Es wird kein Titel abgespielt",
       "chapter": "Kapitel {{chapter}} von {{chapters}}",
-      "show-in-library": "In der Bibliothek zeigen"
+      "show-in-library": "In der Bibliothek zeigen",
+      "from-phone": "Vom Handy: {{name}}"
     },
     "seekbar": {
       "song-position": "Aktuelle Position"
@@ -1144,5 +1148,27 @@
     "details": "Details",
     "dismiss": "Ausblenden",
     "hint": "führe aus"
+  },
+  "phone-audio": {
+    "title": "Handy als Quelle",
+    "help": "Ein Handy spielt über Bluetooth, die Box ist der Lautsprecher. Hier wählst du, welches Handy spielen darf.",
+    "setup": "Bluetooth richtest du auf der Box ein:",
+    "auto": "Automatisch (das erste, das sich verbindet)",
+    "off": "Aus (kein Handy)",
+    "pair": "Handy koppeln",
+    "pairing": "Wähle jetzt am Handy in den Bluetooth-Einstellungen die Box aus.",
+    "unreachable": "{{name}} ist nicht erreichbar. Ist es in der Nähe und Bluetooth an?",
+    "name": "Name",
+    "edit": "{{name}} bearbeiten",
+    "forget": "Entfernen",
+    "forget-help": "Ein entferntes Handy muss neu gekoppelt werden. Lösche die Box dann auch in den Bluetooth-Einstellungen des Handys.",
+    "state": {
+      "playing": "spielt",
+      "connected": "verbunden",
+      "connecting": "wird verbunden",
+      "away": "nicht verbunden"
+    },
+    "waiting": "{{name}} ist verbunden.",
+    "switch": "Aufs Handy umstellen"
   }
 }

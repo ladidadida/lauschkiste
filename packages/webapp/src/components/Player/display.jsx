@@ -8,7 +8,7 @@ import Typography from '@mui/material/Typography';
 
 import PlayerContext from '../../context/player/context';
 import { PLAYER_STATUS_TOPIC } from '../../config';
-import { contentKind, libraryLink } from './playback-context';
+import { libraryLink, playingKind } from './playback-context';
 
 const dontBreak = {
   whiteSpace: 'nowrap',
@@ -20,7 +20,11 @@ const dontBreak = {
 // Title and subtitle for what is playing, by content type.
 const lines = (status, t) => {
   const { context } = status;
-  const kind = contentKind(context);
+  const kind = playingKind(status);
+  if (kind === 'phone') {
+    return [status.title || status.name, [status.artist, status.album].filter(Boolean).join(' • '),
+      t('player.display.from-phone', { name: status.name })];
+  }
   if (kind === 'radio') {
     const station = status.name || context?.title || t('player.display.unknown-title');
     return [station, status.title !== station ? status.title : null,
@@ -46,7 +50,8 @@ const lines = (status, t) => {
 const Display = ({ linkToLibrary = true }) => {
   const { t } = useTranslation();
   const { state: { [PLAYER_STATUS_TOPIC]: playerstatus } } = useContext(PlayerContext);
-  const hasSong = playerstatus?.position != null;
+  const isPhone = playingKind(playerstatus) === 'phone' && playerstatus.name;
+  const hasSong = playerstatus?.position != null || isPhone;
 
   if (!hasSong) {
     return (
@@ -62,7 +67,7 @@ const Display = ({ linkToLibrary = true }) => {
 
   return (
     <Grid container>
-      {linkToLibrary
+      {linkToLibrary && !isPhone
         ? (
           <MuiLink
             color="inherit"

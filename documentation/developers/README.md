@@ -14,7 +14,7 @@ These pages are in English. The guide for builders and users is in [English](../
 * [Player Backends](./player-backends.md)
 * [Audiobookshelf](./audiobookshelf.md)
 * [Caching content on the box](./caching.md)
-* [Playing from a phone (Bluetooth, plan)](./phone-audio.md)
+* [Playing from a phone (Bluetooth)](./phone-audio.md)
 * [Kiosk app for the box's screen (plan)](./kiosk.md)
 * [Writing an RFID reader driver](./rfid-drivers.md)
 * [The installer](./installer.md)

@@ -88,6 +88,7 @@ export async function mockBackend(
     showCovers = false,
     streamingLibrary = false,
     language = 'en',
+    phoneAudio = null,
   } = {},
 ) {
   const eventSockets = new Set();
@@ -219,6 +220,7 @@ export async function mockBackend(
       { ...socketEvents['timers.changed'], name: 'fade_volume', action: 'volume.fade_out' },
       { ...socketEvents['timers.changed'], name: 'shutdown', action: 'hardware.shutdown', available: false },
     ],
+    ...(phoneAudio ? { '/api/v1/phone_audio/status': () => phoneAudio } : {}),
     '/api/v1/volume': () => socketEvents['volume.level'],
     '/api/v1/volume/outputs': () => ({ active: 'primary', outputs: [
       { name: 'primary', alias: 'Built-in speakers', active: true },

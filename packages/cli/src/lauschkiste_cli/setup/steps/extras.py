@@ -1,4 +1,4 @@
-"""Optional features: Samba, kiosk mode, WiFi hotspot, audio outputs."""
+"""Optional features: Samba, phones over Bluetooth, kiosk mode, WiFi hotspot, audio outputs."""
 
 import re
 
@@ -74,6 +74,92 @@ class SambaStep(Step):
             samba.set_password(ctx.system, password or self._ask_password(ctx))
         samba.share(ctx.system, self._library_folder(ctx))
         plugin.add_to_config(ctx.config_path, ['samba'])
+
+
+class BluetoothStep(Step):
+    name = 'bluetooth'
+    title = 'Phones play over Bluetooth'
+    needs = ('system_setup',)
+    questions = (
+        Question('phone_audio', 'Use the box as a Bluetooth loudspeaker for phones?', default=False,
+                 help='For apps that only play on the phone. Which phone may play is chosen in the web app.'),
+    )
+    PLUGIN = 'phone_audio'
+    SERVICE = 'bluetooth.service'
+    WIREPLUMBER = '~/.config/wireplumber/wireplumber.conf.d/50-lauschkiste-bluetooth.conf'
+    #: A box has no login on a screen, plays no calls, and several codecs make some phones switch back and forth
+    WIREPLUMBER_CONF = (
+        'wireplumber.profiles = {\n  main = {\n    monitor.bluez.seat-monitoring = disabled\n'
+        '    lauschkiste = required\n  }\n}\n'
+        'wireplumber.components = [\n'
+        '  { name = lauschkiste-phone.lua, type = script/lua, provides = lauschkiste.phone }\n'
+        # only wanted: an error in the script does not stop the sound server
+        '  { type = virtual, provides = lauschkiste, wants = [ lauschkiste.phone ] }\n]\n'
+        'monitor.bluez.properties = {\n  bluez5.roles = [ a2dp_sink a2dp_source ]\n  bluez5.codecs = [ sbc ]\n}\n')
+    WIREPLUMBER_SCRIPT = '~/.local/share/wireplumber/scripts/lauschkiste-phone.lua'
+    #: A phone must not be heard before the plugin lets it through
+    WIREPLUMBER_SCRIPT_LUA = (
+        '-- Phones start muted; the Lauschkiste plugin phone_audio lets the one through that may play\n'
+        'SimpleEventHook {\n'
+        '  name = "lauschkiste/mute-phone",\n'
+        '  after = "node/restore-stream",\n'
+        '  interests = {\n'
+        '    EventInterest {\n'
+        '      Constraint { "event.type", "=", "node-added" },\n'
+        '      Constraint { "media.class", "matches", "Stream/Output/Audio*" },\n'
+        '      Constraint { "node.name", "matches", "bluez_input.*" },\n'
+        '    },\n'
+        '  },\n'
+        '  execute = function (event)\n'
+        '    event:get_subject ():set_param ("Props", Pod.Object {\n'
+        '      "Spa:Pod:Object:Param:Props", "Props", mute = true\n'
+        '    })\n'
+        '  end\n'
+        '}:register ()\n')
+    #: Realtime priority for the sound server; without the nice limit PipeWire asks rtkit instead, which is not there
+    REALTIME = '/etc/systemd/system/user@.service.d/50-lauschkiste-realtime.conf'
+    REALTIME_CONF = '[Service]\nLimitRTPRIO=95\nLimitNICE=-19\n'
+
+    def relevant(self, ctx):
+        return ctx.system.is_debian() and ctx.system.exists('/sys/class/bluetooth')
+
+    def wanted(self, ctx):
+        return bool(ctx.answer('phone_audio'))
+
+    def packages(self, ctx):
+        return ['bluez', 'libspa-0.2-bluetooth', 'rfkill']
+
+    def _blocked(self, ctx) -> bool:
+        switches = ctx.system.path('/sys/class/rfkill').glob('rfkill*')
+        return any((switch / 'type').read_text().strip() == 'bluetooth' and (switch / 'soft').read_text().strip() == '1'
+                   for switch in switches)
+
+    def check(self, ctx):
+        system = ctx.system
+        problems = [f'{path} is missing or outdated' for path, content in
+                    ((self.WIREPLUMBER, self.WIREPLUMBER_CONF),
+                     (self.WIREPLUMBER_SCRIPT, self.WIREPLUMBER_SCRIPT_LUA), (self.REALTIME, self.REALTIME_CONF))
+                    if system.read(path) != content]
+        if not system.unit_enabled(self.SERVICE):
+            problems.append(f'{self.SERVICE} is not enabled')
+        if self._blocked(ctx):
+            problems.append('Bluetooth is blocked')
+        if self.PLUGIN not in ctx.enabled_plugins():
+            problems.append(f'the plugin {self.PLUGIN} is not enabled')
+        return problems
+
+    def apply(self, ctx):
+        system = ctx.system
+        if system.read(self.REALTIME) != self.REALTIME_CONF:
+            system.write(self.REALTIME, self.REALTIME_CONF, root=True)
+            system.run('systemctl', 'daemon-reload', root=True)
+        system.write(self.WIREPLUMBER_SCRIPT, self.WIREPLUMBER_SCRIPT_LUA)
+        system.write(self.WIREPLUMBER, self.WIREPLUMBER_CONF)
+        if self._blocked(ctx):
+            system.run('rfkill', 'unblock', 'bluetooth', root=True)
+        system.run('systemctl', 'enable', '--now', self.SERVICE, root=True)
+        plugin.add_to_config(ctx.config_path, [self.PLUGIN])
+        ctx.notes.append('Restart the box, then pair a phone in the web app (Settings, Playback).')
 
 
 class KioskStep(Step):

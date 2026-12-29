@@ -189,7 +189,7 @@ class ResumeTracker:
         file = relative(status.get('file'))
         state = status.get('state')
         with self._lock:
-            if self._key is None:
+            if self._key is None or not file:
                 return
             if file not in self._files:
                 save = self._left_item()

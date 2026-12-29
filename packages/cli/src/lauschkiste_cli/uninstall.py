@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 from typing import Callable, List, Optional, Tuple
 
@@ -107,9 +108,13 @@ def _file_actions(system: System) -> List[Action]:
     actions: List[Action] = []
     for path, text in ((lauschkiste_steps.WebPortStep.OLD_SYSCTL, 'remove the old port setting'),
                        (system_steps.WelcomeStep.TARGET, 'remove the login message'),
+                       (extras.BluetoothStep.REALTIME, 'remove the priority of the sound server'),
                        (extras.KioskStep.LOADING, 'remove the loading page of the kiosk')):
         if system.exists(path):
             actions.append(Action(text, lambda p=path: system.remove(p, root=True)))
+    for path in (extras.BluetoothStep.WIREPLUMBER, extras.BluetoothStep.WIREPLUMBER_SCRIPT):
+        if system.exists(path):
+            actions.append(Action('remove the Bluetooth settings of the sound server', partial(system.remove, path)))
     kiosk = extras.KioskStep
     for path in ('/etc/chromium.d/01-disable-update-check',
                  '/etc/chromium-browser/customizations/01-disable-update-check'):
@@ -174,7 +179,7 @@ def _stays(system: System, remove_data: bool) -> List[str]:
         'system packages installed for Lauschkiste (ffmpeg, pipewire, samba, openbox, chromium, ...): '
         'sudo apt remove <package> and sudo apt autoremove',
         'boot settings: the sound card, I2C/SPI and power-off lines in config.txt (a backup is config.txt.backup), '
-        'quiet boot in cmdline.txt, switched-off Bluetooth (an older setup also switched off IPv6 and the apt timers)',
+        'quiet boot in cmdline.txt, Bluetooth switched on or off (an older setup also switched off IPv6 and the apt timers)',
         'network settings: the WiFi hotspot, a static IP address (set by an older setup), the console autologin '
         'of the kiosk mode',
         'the Samba user and its password: sudo smbpasswd -x <user>',

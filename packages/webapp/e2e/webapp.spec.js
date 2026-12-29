@@ -434,3 +434,38 @@ test('help pages open from the navigation and from settings hints', async ({ pag
   await expect(page.locator('#reader')).toBeInViewport();
   expect(consoleErrors).toEqual([]);
 });
+
+test('a phone that plays is shown, and the player chooses the phone', async ({ page }) => {
+  const phones = [
+    { id: 'AA:01', name: "Mum's phone", connected: true, connecting: false, playing: true },
+    { id: 'AA:02', name: "Dad's phone", connected: false, connecting: false, playing: false },
+  ];
+  const { apiCalls, publishEvent, subscribedTopics } = await mockBackend(page, {
+    phoneAudio: { available: true, choice: 'auto', phones, unreachable: null, pairing_seconds: null },
+  });
+  await page.goto('/');
+  await expect.poll(() => subscribedTopics.has('player.status')).toBe(true);
+  publishEvent('player.status', {
+    provider: 'local_audio', state: 'play', title: 'Pippi', file: 'pippi.mp3', position: 0, playlist_length: 1,
+    elapsed: 1, duration: 60, context: null,
+  });
+  await expect(page.getByText("Mum's phone is connected.")).toBeVisible();
+  await expectStableLayout(page);
+  await page.getByRole('button', { name: 'Switch to the phone' }).click();
+  await expect.poll(() => apiCalls.some(({ path }) => path === '/api/v1/phone_audio/play')).toBe(true);
+
+  publishEvent('player.status', {
+    provider: 'phone', state: 'play', name: "Mum's phone", title: 'Tatort', artist: 'ARD', album: null,
+    file: null, position: null, playlist_length: 0, elapsed: 12, duration: 60, context: null,
+  });
+
+  await expect(page.getByText('Tatort')).toBeVisible();
+  await expect(page.getByText("From phone: Mum's phone")).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Pause' })).toBeEnabled();
+  await expectStableLayout(page);
+
+  await page.getByRole('button', { name: 'Phone as source' }).click();
+  await page.getByRole('radio', { name: /Dad's phone/ }).click();
+  await expect.poll(() => apiCalls.find(({ path }) => path === '/api/v1/phone_audio/select')?.body)
+    .toEqual({ phone: 'AA:02' });
+});

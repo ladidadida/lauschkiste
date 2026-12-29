@@ -1,0 +1,665 @@
+{
+  "events": {
+    "changed": {
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "choice": {
+          "type": "string"
+        },
+        "pairing_seconds": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "phones": {
+          "items": {
+            "properties": {
+              "connected": {
+                "type": "boolean"
+              },
+              "connecting": {
+                "default": false,
+                "type": "boolean"
+              },
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "playing": {
+                "default": false,
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "connected"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "unreachable": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "available",
+        "choice",
+        "phones"
+      ],
+      "type": "object"
+    }
+  },
+  "extension_points": {},
+  "interface_version": "1.0",
+  "kind": "plugin",
+  "name": "phone_audio",
+  "operations": {
+    "forget": {
+      "args": {
+        "additionalProperties": false,
+        "properties": {
+          "phone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "type": "object"
+      },
+      "kind": "action",
+      "method": "POST",
+      "path": "/api/v1/phone_audio/forget",
+      "returns": {
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "choice": {
+            "type": "string"
+          },
+          "pairing_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "phones": {
+            "items": {
+              "properties": {
+                "connected": {
+                  "type": "boolean"
+                },
+                "connecting": {
+                  "default": false,
+                  "type": "boolean"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "playing": {
+                  "default": false,
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "connected"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "unreachable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "available",
+          "choice",
+          "phones"
+        ],
+        "type": "object"
+      }
+    },
+    "get_status": {
+      "args": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "kind": "query",
+      "method": "GET",
+      "path": "/api/v1/phone_audio/status",
+      "returns": {
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "choice": {
+            "type": "string"
+          },
+          "pairing_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "phones": {
+            "items": {
+              "properties": {
+                "connected": {
+                  "type": "boolean"
+                },
+                "connecting": {
+                  "default": false,
+                  "type": "boolean"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "playing": {
+                  "default": false,
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "connected"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "unreachable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "available",
+          "choice",
+          "phones"
+        ],
+        "type": "object"
+      }
+    },
+    "pair": {
+      "args": {
+        "additionalProperties": false,
+        "properties": {
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "type": "object"
+      },
+      "kind": "action",
+      "method": "POST",
+      "path": "/api/v1/phone_audio/pair",
+      "returns": {
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "choice": {
+            "type": "string"
+          },
+          "pairing_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "phones": {
+            "items": {
+              "properties": {
+                "connected": {
+                  "type": "boolean"
+                },
+                "connecting": {
+                  "default": false,
+                  "type": "boolean"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "playing": {
+                  "default": false,
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "connected"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "unreachable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "available",
+          "choice",
+          "phones"
+        ],
+        "type": "object"
+      }
+    },
+    "play": {
+      "args": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "kind": "action",
+      "method": "POST",
+      "path": "/api/v1/phone_audio/play",
+      "returns": {
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "choice": {
+            "type": "string"
+          },
+          "pairing_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "phones": {
+            "items": {
+              "properties": {
+                "connected": {
+                  "type": "boolean"
+                },
+                "connecting": {
+                  "default": false,
+                  "type": "boolean"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "playing": {
+                  "default": false,
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "connected"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "unreachable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "available",
+          "choice",
+          "phones"
+        ],
+        "type": "object"
+      }
+    },
+    "rename": {
+      "args": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "phone",
+          "name"
+        ],
+        "type": "object"
+      },
+      "kind": "action",
+      "method": "POST",
+      "path": "/api/v1/phone_audio/rename",
+      "returns": {
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "choice": {
+            "type": "string"
+          },
+          "pairing_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "phones": {
+            "items": {
+              "properties": {
+                "connected": {
+                  "type": "boolean"
+                },
+                "connecting": {
+                  "default": false,
+                  "type": "boolean"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "playing": {
+                  "default": false,
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "connected"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "unreachable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "available",
+          "choice",
+          "phones"
+        ],
+        "type": "object"
+      }
+    },
+    "select": {
+      "args": {
+        "additionalProperties": false,
+        "properties": {
+          "phone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "type": "object"
+      },
+      "kind": "action",
+      "method": "POST",
+      "path": "/api/v1/phone_audio/select",
+      "returns": {
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "choice": {
+            "type": "string"
+          },
+          "pairing_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "phones": {
+            "items": {
+              "properties": {
+                "connected": {
+                  "type": "boolean"
+                },
+                "connecting": {
+                  "default": false,
+                  "type": "boolean"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "playing": {
+                  "default": false,
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "connected"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "unreachable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "available",
+          "choice",
+          "phones"
+        ],
+        "type": "object"
+      }
+    },
+    "stop_pairing": {
+      "args": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "kind": "action",
+      "method": "POST",
+      "path": "/api/v1/phone_audio/stop_pairing",
+      "returns": {
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "choice": {
+            "type": "string"
+          },
+          "pairing_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "phones": {
+            "items": {
+              "properties": {
+                "connected": {
+                  "type": "boolean"
+                },
+                "connecting": {
+                  "default": false,
+                  "type": "boolean"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "playing": {
+                  "default": false,
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "connected"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "unreachable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "available",
+          "choice",
+          "phones"
+        ],
+        "type": "object"
+      }
+    }
+  },
+  "requires": {
+    "jingle": null,
+    "player": null
+  }
+}

@@ -8,6 +8,7 @@ const PODCASTS_TOPIC = 'podcasts.changed';
 
 // What can play when a podcast episode has ended (`after_episode`).
 const AFTER_EPISODE = ['stop', 'newer', 'older'];
+const PHONE_AUDIO_TOPIC = 'phone_audio.changed';
 const RADIO_TOPIC = 'radio.changed';
 const SYSTEM_INFO_TOPIC = 'system.info';
 const SYSTEM_HEALTH_TOPIC = 'system.health';
@@ -24,6 +25,7 @@ const SUBSCRIPTIONS = [
   KIOSK_SETTINGS_TOPIC,
   KIOSK_TOPIC,
   LIBRARY_SCANNED_TOPIC,
+  PHONE_AUDIO_TOPIC,
   PODCASTS_TOPIC,
   RADIO_TOPIC,
   SYSTEM_HEALTH_TOPIC,
@@ -76,6 +78,13 @@ const ACTIONS_MAP = {
     },
   },
 
+  phone_audio: {
+    commands: {
+      phoneAudioSelect: {},
+      phoneAudioPair: {},
+    },
+  },
+
   // Audio & Volume
   audio: {
     commands: {
@@ -121,6 +130,7 @@ export {
   KIOSK_TOPIC,
   LIBRARY_SCANNED_TOPIC,
   LOCAL_LIBRARY_SOURCE,
+  PHONE_AUDIO_TOPIC,
   PLAYER_STATUS_TOPIC,
   PODCASTS_TOPIC,
   PUBSUB_ENDPOINT,

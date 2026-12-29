@@ -133,7 +133,9 @@ class BootStep(Step):
         return bool(ctx.answer('optimize_boot'))
 
     def _services(self, ctx):
-        return self.SERVICES + (self.BLUETOOTH if ctx.answer('disable_bluetooth') else [])
+        phones = ctx.answer('phone_audio') or 'phone_audio' in ctx.enabled_plugins()
+        bluetooth_off = ctx.answer('disable_bluetooth') and not phones
+        return self.SERVICES + (self.BLUETOOTH if bluetooth_off else [])
 
     def check(self, ctx):
         system = ctx.system

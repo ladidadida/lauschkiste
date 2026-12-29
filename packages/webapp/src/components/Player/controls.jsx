@@ -16,7 +16,7 @@ import Replay30RoundedIcon from '@mui/icons-material/Replay30Rounded';
 import PlayerContext from '../../context/player/context';
 import request from '../../utils/request';
 import { PLAYER_STATUS_TOPIC } from '../../config';
-import { contentKind } from './playback-context';
+import { playingKind } from './playback-context';
 
 const SKIP_SECONDS = 30;
 
@@ -48,7 +48,7 @@ const Controls = () => {
     setState(currentState => ({
       ...currentState,
       isPlaying: playerstatus?.state === 'play',
-      songIsScheduled: playerstatus?.position != null,
+      songIsScheduled: playerstatus?.position != null || playingKind(playerstatus) === 'phone',
       isShuffle: Boolean(playerstatus?.random),
       isRepeat: Boolean(playerstatus?.repeat),
       isSingle: Boolean(playerstatus?.single),
@@ -56,10 +56,10 @@ const Controls = () => {
   }, [playerstatus, setState]);
 
   const iconStyles = { padding: '7px' };
-  const kind = contentKind(playerstatus?.context);
+  const kind = playingKind(playerstatus);
   const isMusic = kind === 'music';
   const isSpoken = kind === 'audiobook' || kind === 'podcast';
-  const hasTracks = kind !== 'radio' && (isMusic || (playerstatus?.playlist_length || 0) > 1);
+  const hasTracks = kind !== 'radio' && (isMusic || kind === 'phone' || (playerstatus?.playlist_length || 0) > 1);
 
   const skip = (seconds) => {
     const elapsed = playerstatus?.elapsed || 0;

@@ -122,7 +122,7 @@ const SleepTimer = ({ kind, stopAfterCurrent }) => {
         <DialogTitle>{t('player.sleep.title')}</DialogTitle>
         <DialogContent>
           <Stack spacing={1}>
-            {kind !== 'radio' &&
+            {kind !== 'radio' && kind !== 'phone' &&
               <Button onClick={startEndOfEntry} variant={stopAfterCurrent ? 'contained' : 'outlined'}>
                 {t(`player.sleep.end-of.${kind}`)}
               </Button>

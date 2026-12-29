@@ -7,6 +7,7 @@ import {
 } from '@mui/material';
 
 import { ACTIONS_MAP } from '../../../config';
+import { useAvailableActions } from '../../../utils/available-actions';
 import { getActionAndCommand } from '../utils';
 
 const SelectCommandAliases = ({
@@ -16,7 +17,9 @@ const SelectCommandAliases = ({
   const { t } = useTranslation();
 
   const { action = {} } = getActionAndCommand(actionData);
-  const actionsList = Object.keys(ACTIONS_MAP);
+  const available = useAvailableActions();
+  const actionsList = Object.keys(ACTIONS_MAP)
+    .filter((name) => name !== 'phone_audio' || name === action || available.has('phone_audio.select'));
   const value = isEmpty(action) ? 0 : action;
 
   return (

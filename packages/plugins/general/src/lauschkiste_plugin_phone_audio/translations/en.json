@@ -1,0 +1,21 @@
+{
+  "plugins": {
+    "phone_audio": {
+      "name": "Phones (Bluetooth)",
+      "description": "Makes the box a Bluetooth loudspeaker for phones. The web app or a card chooses which phone may play. Set it up on the box with: lauschctl setup bluetooth",
+      "fields": {
+        "device_name": {
+          "label": "Name of the box",
+          "help": "The box has this name in the Bluetooth settings of the phone."
+        },
+        "pairing_minutes": {
+          "label": "Pairing stays open (minutes)"
+        },
+        "connect_sound": {
+          "label": "Sound when a phone connects",
+          "help": "Played while the box plays: 'default', a file in the home, or empty for none."
+        }
+      }
+    }
+  }
+}

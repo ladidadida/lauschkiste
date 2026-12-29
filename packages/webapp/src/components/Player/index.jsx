@@ -5,6 +5,7 @@ import Grid from '@mui/material/Grid';
 import Cover from './cover';
 import Controls from './controls';
 import PlayerActions from './actions';
+import PhoneNotice from './phone-notice';
 import UnknownCard from './unknown-card';
 import Display from './display';
 import SetupNotice from '../general/setup-notice';
@@ -47,6 +48,7 @@ const Player = () => {
         <Grid size={{ xs: 12, sm: 7 }}>
           <SetupNotice />
           <TimeLimitNotice />
+          <PhoneNotice />
           <Display />
           <SeekBar />
           <Controls />

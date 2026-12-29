@@ -155,6 +155,30 @@ def test_pi_setup(tmp_path, home, extras):
     assert system.exists('/etc/update-motd.d/99-lauschkiste-welcome')
 
 
+def test_phones_over_bluetooth(tmp_path, home, extras):
+    from lauschkiste_cli.setup.steps import extras as extras_steps
+    system = FakeSystem(tmp_path / 'root', pi=True)
+    system.enabled.discard('bluetooth.service')
+    (system.root / 'sys/class/bluetooth').mkdir(parents=True)
+    switch = system.root / 'sys/class/rfkill/rfkill0'
+    switch.mkdir(parents=True)
+    (switch / 'type').write_text('bluetooth\n')
+    (switch / 'soft').write_text('0\n')
+    failed, ctx = setup_run(system, home, answers={'phone_audio': True, 'optimize_boot': True, 'disable_bluetooth': True})
+    assert failed == 0
+    assert 'phone_audio' in ctx.enabled_plugins()
+    assert 'bluetooth.service' in system.enabled
+    assert 'bluez5.codecs = [ sbc ]' in system.read(extras_steps.BluetoothStep.WIREPLUMBER)
+    assert 'mute = true' in system.read(extras_steps.BluetoothStep.WIREPLUMBER_SCRIPT)
+    assert system.read(extras_steps.BluetoothStep.REALTIME) == '[Service]\nLimitRTPRIO=95\nLimitNICE=-19\n'
+    assert any('pair a phone' in note for note in ctx.notes)
+
+    (switch / 'soft').write_text('1\n')
+    assert extras_steps.BluetoothStep().check(ctx) == ['Bluetooth is blocked']
+    extras_steps.BluetoothStep().apply(ctx)
+    assert ('rfkill', 'unblock', 'bluetooth') in system.commands
+
+
 def test_answers_are_stored_without_secrets(tmp_path, home, extras):
     system = FakeSystem(tmp_path / 'root', pi=True)
     setup_run(system, home, answers={'samba': True})

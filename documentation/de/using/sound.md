@@ -56,6 +56,38 @@ Ausgang listen (`bluez_output...`); teste es mit `pw-play`. Wenn nicht, schalte 
 
 Bluetooth ist standardmäßig an; antworte in `lauschctl setup` nicht mit *ja* auf „Also switch Bluetooth off“.
 
+## Ein Handy spielt über die Box
+
+Manches läuft nur in der App des Anbieters, etwa Hörbücher der Onleihe oder von Audible. Dafür kann die Box der
+Bluetooth-Lautsprecher eines Handys sein. Einmal auf der Box einrichten und sie danach neu starten:
+
+```bash
+lauschctl setup bluetooth
+```
+
+Dann in der Web-App unter Einstellungen → Wiedergabe & Audio (oder im Player über das Handy-Symbol) auf **Handy koppeln**
+tippen und am Handy in den Bluetooth-Einstellungen „Lauschkiste“ wählen. Eine PIN gibt es nicht, deshalb lässt sich die Box
+nur zwei Minuten lang koppeln, und das erste neue Handy beendet das Koppeln.
+
+**Welches Handy spielen darf**, stellst du an derselben Stelle ein. Es ist immer nur eines verbunden:
+
+- **Ein bestimmtes Handy**: Nur dieses kommt auf die Box, bis du etwas anderes wählst. Ist es gerade nicht erreichbar,
+  bleibt die bisherige Wahl.
+- **Automatisch**: Das erste Handy, das sich verbindet, hat die Box, bis es sich trennt.
+- **Aus**: kein Handy.
+
+Läuft auf der Box nichts, kann das Handy gleich spielen. Läuft etwas, wird es nicht unterbrochen: Ein Ton sagt, dass sich ein
+Handy verbunden hat, und der Player bietet **Aufs Handy umstellen** an. Bis dahin hält die Box das Handy an. Den Ton änderst
+du in den Einstellungen des Plugins (`connect_sound`, leer für keinen).
+
+Der Player zeigt dann den Titel vom Handy, und Pause, Vor und Zurück wirken auf das Handy. Eine aufgelegte Karte hält das Handy an und spielt. Ist das Handy fünf Minuten still oder getrennt, zeigt der Player wieder,
+was die Box zuletzt gespielt hat. Zeitlimits, der Einschlaf-Timer und die höchste Lautstärke gelten auch für das Handy.
+
+Auf Karten gibt es dafür die Aktionen `phone_audio.select` (ein Handy, `auto` oder `off`) und `phone_audio.pair`.
+
+Mit dieser Einrichtung benutzt Bluetooth nur den Codec SBC, auch für Kopfhörer: Mit mehreren wechseln manche Handys ständig
+hin und her, und der Ton reißt ab.
+
 ## Tasten an Bluetooth-Kopfhörern
 
 Die Tasten für Wiedergabe, Weiter, Zurück und Lautstärke der Kopfhörer erscheinen als Eingabegeräte. Damit die Box darauf

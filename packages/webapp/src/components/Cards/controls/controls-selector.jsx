@@ -12,6 +12,7 @@ import SelectAudio from './actions/audio';
 import { buildActionData } from '../utils';
 import SelectHost from './actions/host';
 import SelectAudiobooks from './actions/audiobooks';
+import SelectPhoneAudio from './actions/phone-audio';
 import SelectPodcasts from './actions/podcasts';
 import SelectRadio from './actions/radio';
 import SelectPlaylists from './actions/playlists';
@@ -101,6 +102,13 @@ const ControlsSelector = ({
 
         {actionData.action === 'timers' &&
           <SelectTimers
+            actionData={actionData}
+            handleActionDataChange={handleActionDataChange}
+          />
+        }
+
+        {actionData.action === 'phone_audio' &&
+          <SelectPhoneAudio
             actionData={actionData}
             handleActionDataChange={handleActionDataChange}
           />

@@ -44,6 +44,14 @@ lauschctl setup audio
 
 `raspi` writes what the settings of the Raspberry Pi device plugin and the peripherals ask for to the boot configuration (`config.txt`): sound card (e.g. MAX98357A, HiFiBerry), built-in headphone jack, I²C, SPI and the power-off pin of a power button. Restart the box afterwards. Settings → Hardware shows what is still missing. `audio` chooses the outputs Lauschkiste offers.
 
+## Phones over Bluetooth {#phones}
+
+```bash
+lauschctl setup bluetooth
+```
+
+Makes the box a Bluetooth loudspeaker for phones. Restart the box afterwards. Pairing and choosing which phone may play is then done in the web app (Settings → Playback & audio, or the phone symbol in the player).
+
 ## Update {#update}
 
 ```bash

@@ -59,7 +59,7 @@ def test_select_backend(client, player_ctrl):
     response = client.put('/api/v1/player/backends/active', json={'name': 'main'})
     assert response.status_code == 200
     assert response.json() == {'name': 'main'}
-    player_ctrl.select_backend.assert_called_once_with('main')
+    player_ctrl.select_backend.assert_called_once_with('main', stop=True)
 
 
 def test_backend_specific_method_not_implemented_maps_to_501(client, player_ctrl):

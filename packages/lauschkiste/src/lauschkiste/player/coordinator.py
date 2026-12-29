@@ -67,13 +67,14 @@ class PlayerCoordinator:
             raise RuntimeError("No player backend is registered")
         return self._default_backend_name
 
-    def _select_backend(self, name: str) -> Any:
+    def _select_backend(self, name: str, stop: bool = True) -> Any:
         backend = self._get_backend(name)
         if self._active_backend_name == name:
             return backend
         if self._active_backend_name is not None:
             active_backend = self._get_active_backend()
-            self._call_backend(active_backend, 'stop')
+            if stop:
+                self._call_backend(active_backend, 'stop')
             self._set_backend_active(active_backend, False)
         self._active_backend_name = name
         self._set_backend_active(backend, True)
@@ -128,10 +129,10 @@ class PlayerCoordinator:
         with self._lock:
             return self._default_backend_name
 
-    def select_backend(self, name: str):
-        """Stop the current backend and select another registered backend."""
+    def select_backend(self, name: str, stop: bool = True):
+        """Select another registered backend; the current one is stopped, or left as it is."""
         with self._lock:
-            self._select_backend(name)
+            self._select_backend(name, stop)
             return name
 
     def play(self):

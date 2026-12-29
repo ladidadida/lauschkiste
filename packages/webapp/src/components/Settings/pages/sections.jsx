@@ -24,6 +24,7 @@ import AppSwitch from '../general/app-switch';
 import LanguageSelect from '../general/language-select';
 import SettingsStatus from '../status';
 import SystemControls from '../systemcontrols';
+import PhoneAudioSettings from './phone-audio';
 import SambaSettings from './samba';
 import SettingsPage from './page';
 
@@ -45,6 +46,7 @@ const PlaybackSettings = () => {
       </Card>
       <CliHint commands={['lauschctl setup raspi', 'lauschctl setup audio']} section="audio"
         text={t('settings.cli.audio')} />
+      <PhoneAudioSettings />
       <ModuleSettings module="volume" />
       <ModuleSettings exclude={['second_swipe_action']} module="player" />
       <ModuleSettings module="audiobooks" />

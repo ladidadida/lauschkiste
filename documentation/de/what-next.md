@@ -8,6 +8,8 @@ Die Box spielt. Hier steht, was du ergänzen kannst, sortiert nach dem, was du m
   Büchern? [Audiobookshelf](using/audiobooks.md#audiobookshelf) bindet ihn an.
 - **Podcasts** mit Suche und Abonnieren: [Podcasts](using/podcasts.md).
 - **Radiosender** aus dem Internet: [Radio](using/radio.md).
+- **Apps vom Handy**, etwa Onleihe oder Audible, über die Box:
+  [Ein Handy spielt über die Box](using/sound.md#ein-handy-spielt-über-die-box).
 - **Titelbilder und Playlists** für die Bibliothek: [Musik und Bibliothek](using/music.md).
 
 ## Ich möchte steuern, was gespielt wird

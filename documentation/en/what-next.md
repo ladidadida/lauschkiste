@@ -8,6 +8,8 @@ The box plays. Here is what you can add, sorted by what you want.
   [Audiobookshelf](using/audiobooks.md#audiobookshelf) connects it.
 - **Podcasts** with search and subscribing: [Podcasts](using/podcasts.md).
 - **Radio stations** from the internet: [Radio](using/radio.md).
+- **Apps on a phone**, such as Audible or a lending library, through the box:
+  [A phone plays through the box](using/sound.md#a-phone-plays-through-the-box).
 - **Cover pictures and playlists** for the library: [Music and the library](using/music.md).
 
 ## I want to control what is played

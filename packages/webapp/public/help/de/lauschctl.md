@@ -44,6 +44,14 @@ lauschctl setup audio
 
 `raspi` schreibt in die Boot-Konfiguration (`config.txt`), was in den Einstellungen des Raspberry-Pi-Geräte-Plugins und der Peripherie gewählt ist: Soundkarte (z. B. MAX98357A, HiFiBerry), eingebauter Kopfhörerausgang, I²C, SPI und der Abschalt-Pin eines Ein-/Aus-Tasters. Danach die Box neu starten. Was noch fehlt, zeigt Einstellungen → Hardware. `audio` legt fest, welche Ausgänge Lauschkiste anbietet.
 
+## Handys über Bluetooth {#phones}
+
+```bash
+lauschctl setup bluetooth
+```
+
+Macht die Box zum Bluetooth-Lautsprecher für Handys. Danach die Box neu starten. Koppeln und auswählen, welches Handy spielen darf, geht dann in der Web-App (Einstellungen → Wiedergabe & Audio, oder das Handy-Symbol im Player).
+
 ## Update {#update}
 
 ```bash

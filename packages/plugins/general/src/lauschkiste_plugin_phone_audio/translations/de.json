@@ -1,0 +1,21 @@
+{
+  "plugins": {
+    "phone_audio": {
+      "name": "Handys (Bluetooth)",
+      "description": "Macht die Box zum Bluetooth-Lautsprecher für Handys. Welches Handy spielen darf, wird in der Web-App oder mit einer Karte gewählt. Einrichtung auf der Box: lauschctl setup bluetooth",
+      "fields": {
+        "device_name": {
+          "label": "Name der Box",
+          "help": "So heißt die Box in den Bluetooth-Einstellungen des Handys."
+        },
+        "pairing_minutes": {
+          "label": "Koppeln ist möglich für (Minuten)"
+        },
+        "connect_sound": {
+          "label": "Ton, wenn sich ein Handy verbindet",
+          "help": "Kommt, während die Box spielt: 'default', eine Datei im Lauschkiste-Ordner oder leer für keinen."
+        }
+      }
+    }
+  }
+}

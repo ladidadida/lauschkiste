@@ -63,7 +63,7 @@ class Player(CoreModule):
     """Playback of folders, songs and albums; backends plug in at ``player.backends``."""
 
     name = 'player'
-    interface_version = '8.1'
+    interface_version = '8.2'
     concurrency = 'threadsafe'
     requires = ('library',)
 
@@ -204,7 +204,7 @@ class Player(CoreModule):
             self._coordinator.set_second_swipe_action(action)
 
     def stop(self) -> List[threading.Thread]:
-        if self._session_restored:
+        if self._session_restored and self._coordinator.get_active_backend() == self._coordinator.get_default_backend():
             try:
                 self._session_worker.submit(self._save_session, self.playerstatus()).result(timeout=5)
             except Exception as error:
@@ -364,7 +364,9 @@ class Player(CoreModule):
     # -- session: what plays is loaded again after a restart ------------------------------------
 
     def _note_session(self, status: PlayerStatus) -> None:
-        """Save what plays when it changed, and every SESSION_SAVE_SEC while it plays."""
+        """Save what plays when it changed, and every SESSION_SAVE_SEC while it plays; only the box's own content."""
+        if status.provider != self._coordinator.get_default_backend():
+            return
         with self._session_lock:
             if not self._session_restored:
                 return
@@ -449,6 +451,10 @@ class Player(CoreModule):
         return BackendName(name=self._coordinator.get_default_backend())
 
     @action(method='PUT', path='/backends/active')
-    def select_backend(self, name: str) -> BackendName:
-        """Stop the current backend and switch to another one."""
-        return BackendName(name=self._coordinator.select_backend(name))
+    def select_backend(self, name: str, pause: bool = False) -> BackendName:
+        """Switch to another backend; the current one stops, or with ``pause`` can go on later where it was."""
+        current = self._coordinator.get_active_backend()
+        if pause and current and current != name:
+            self._coordinator.pause()
+            self._publish_status(current, self._coordinator.playerstatus())
+        return BackendName(name=self._coordinator.select_backend(name, stop=not pause))

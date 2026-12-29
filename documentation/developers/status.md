@@ -36,8 +36,8 @@ the [roadmap](roadmap-core-architecture.md).
   the content plays only as long as the card is on the box. Today a place-capable reader can run one action for all
   cards when a card is taken off (`place_not_swipe`, e.g. pause); per card, and continuing where it stopped when the
   card comes back, it does not exist yet.
-- Playing from a phone over Bluetooth, for apps that cannot be integrated, such as the Onleihe
-  ([plan](phone-audio.md)).
+- Playing from a phone over Bluetooth ([design](phone-audio.md)) is there; open: trying two phones, an iPhone and an hour
+  of playing on a Pi Zero, and AirPlay or Spotify Connect as further sources.
 - A handover to other rooms through Music Assistant (needs the same Audiobookshelf user; see the
   [Audiobookshelf](audiobookshelf.md)), m4b audiobooks with chapters in one file.
 - Installing straight from a git branch or tag without a release (the web app would have to be built on the

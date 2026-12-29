@@ -34,7 +34,9 @@
           "audiobook_restart": "Play from the beginning",
           "radio_play": "Play station",
           "podcast_play": "Play episode",
-          "playlist_play": "Play playlist"
+          "playlist_play": "Play playlist",
+          "phoneAudioSelect": "Choose the phone",
+          "phoneAudioPair": "Allow pairing"
         }
       },
       "controls-selector": {
@@ -52,7 +54,8 @@
           "audiobooks": "Play audiobook",
           "radio": "Play radio",
           "podcasts": "Play podcast",
-          "playlists": "Play playlist"
+          "playlists": "Play playlist",
+          "phone_audio": "Phone as source"
         }
       },
       "actions": {
@@ -452,7 +455,8 @@
       "unknown-artist": "Unknown artists",
       "no-song-in-queue": "No song in queue",
       "chapter": "Chapter {{chapter}} of {{chapters}}",
-      "show-in-library": "Show in the library"
+      "show-in-library": "Show in the library",
+      "from-phone": "From phone: {{name}}"
     },
     "seekbar": {
       "song-position": "Current position"
@@ -956,5 +960,27 @@
     "details": "Details",
     "dismiss": "Hide",
     "hint": "run"
+  },
+  "phone-audio": {
+    "title": "Phone as source",
+    "help": "A phone plays over Bluetooth, the box is the loudspeaker. Choose here which phone may play.",
+    "setup": "Bluetooth is set up on the box:",
+    "auto": "Automatic (the first one that connects)",
+    "off": "Off (no phone)",
+    "pair": "Pair a phone",
+    "pairing": "Now choose the box in the Bluetooth settings of the phone.",
+    "unreachable": "{{name}} can't be reached. Is it nearby with Bluetooth on?",
+    "name": "Name",
+    "edit": "Edit {{name}}",
+    "forget": "Remove",
+    "forget-help": "A removed phone has to be paired again. Then also delete the box in the Bluetooth settings of the phone.",
+    "state": {
+      "playing": "playing",
+      "connected": "connected",
+      "connecting": "connecting",
+      "away": "not connected"
+    },
+    "waiting": "{{name}} is connected.",
+    "switch": "Switch to the phone"
   }
 }

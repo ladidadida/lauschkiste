@@ -55,6 +55,38 @@ device as an output (`bluez_output...`); test it with `pw-play`. If not, switch 
 
 Bluetooth is on by default; do not answer *yes* to "also switch Bluetooth off" in `lauschctl setup`.
 
+## A phone plays through the box
+
+Some things only play in the app of their provider, such as audiobooks of a lending library or of Audible. For these the
+box can be the Bluetooth loudspeaker of a phone. Set it up once on the box, then restart it:
+
+```bash
+lauschctl setup bluetooth
+```
+
+Then choose **Pair a phone** in the web app under Settings → Playback and audio (or in the player, behind the phone symbol)
+and select "Lauschkiste" in the Bluetooth settings of the phone. There is no PIN, so the box can only be paired for two
+minutes, and the first new phone ends the pairing.
+
+**Which phone may play** is set in the same place. Only one is connected at a time:
+
+- **A certain phone**: only this one gets on the box until you choose something else. If it can't be reached, the
+  previous choice stays.
+- **Automatic**: the first phone that connects has the box until it disconnects.
+- **Off**: no phone.
+
+When nothing plays on the box, the phone can play at once. Something that plays is not interrupted: a sound tells that a
+phone has connected, and the player offers **Switch to the phone**. Until then the box keeps the phone paused. Change the
+sound in the settings of the plugin (`connect_sound`, empty for none).
+
+The player then shows the title from the phone, and pause, next and previous control the phone. A card stops the phone and plays. When the phone has been silent for five minutes or is gone, the player shows
+again what the box played before. Time limits, the sleep timer and the maximum volume apply to the phone too.
+
+On cards there are the actions `phone_audio.select` (a phone, `auto` or `off`) and `phone_audio.pair`.
+
+With this setup Bluetooth uses only the codec SBC, also for headphones: with several, some phones keep switching between
+them and the sound breaks off.
+
 ## Buttons on Bluetooth headphones
 
 The play, next, previous and volume buttons of headphones appear as input devices. To let the box react to them, set
