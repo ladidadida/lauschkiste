@@ -193,6 +193,10 @@ def create_app(broker, executor, modules=None, webapp_build_dir=None, logs_dir=N
     return app
 
 
+#: Longer than browsers keep an idle connection (up to 300 s): a request on one that the server is just closing is lost
+KEEP_ALIVE_SEC = 330
+
+
 class _Server(uvicorn.Server):
     """uvicorn wakes up ten times a second to check for shutdown; once a second saves CPU on small boards."""
 
@@ -247,7 +251,8 @@ class FastApiServer(threading.Thread):
         app = create_app(self.broker, self._executor, modules=self.modules)
         logger.debug(f"API routes built in {(time.perf_counter() - started) * 1000:.0f} ms")
 
-        config = uvicorn.Config(app, host=self.bind_address, port=self.port, loop='none', log_config=None)
+        config = uvicorn.Config(app, host=self.bind_address, port=self.port, loop='none', log_config=None,
+                                timeout_keep_alive=KEEP_ALIVE_SEC)
         self._server = _Server(config)
 
         # broker.publish is called synchronously from whatever thread published (see

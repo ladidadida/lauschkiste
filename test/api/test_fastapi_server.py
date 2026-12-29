@@ -1,3 +1,4 @@
+import http.client
 import json
 import socket
 import threading
@@ -320,3 +321,21 @@ def test_fastapi_server_thread_lifecycle_and_stable_subscription():
         server.terminate()
 
     assert not server.is_alive()
+
+
+def test_an_idle_connection_stays_open_longer_than_a_browser_uses_it_and_does_not_delay_the_stop():
+    with socket.socket() as probe:
+        probe.bind(('127.0.0.1', 0))
+        port = probe.getsockname()[1]
+    server = FastApiServer(bind_address='127.0.0.1', port=port, bus=EventBus())
+    connection = http.client.HTTPConnection('127.0.0.1', port, timeout=2)
+    try:
+        server.start_and_wait()
+        assert server._server.config.timeout_keep_alive > 300
+        connection.request('GET', '/api/v1/health')
+        assert connection.getresponse().read()
+    finally:
+        started = time.monotonic()
+        server.terminate()
+        connection.close()
+    assert not server.is_alive() and time.monotonic() - started < 3
