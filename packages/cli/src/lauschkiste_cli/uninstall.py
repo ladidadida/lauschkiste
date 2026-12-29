@@ -109,10 +109,12 @@ def _file_actions(system: System) -> List[Action]:
     for path, text in ((lauschkiste_steps.WebPortStep.OLD_SYSCTL, 'remove the old port setting'),
                        (system_steps.WelcomeStep.TARGET, 'remove the login message'),
                        (extras.BluetoothStep.REALTIME, 'remove the priority of the sound server'),
+                       (extras.BluetoothStep.LOGIN_LIMITS, 'remove the priority of the sound server at login'),
                        (extras.KioskStep.LOADING, 'remove the loading page of the kiosk')):
         if system.exists(path):
             actions.append(Action(text, lambda p=path: system.remove(p, root=True)))
-    for path in (extras.BluetoothStep.WIREPLUMBER, extras.BluetoothStep.WIREPLUMBER_SCRIPT):
+    for path in (extras.BluetoothStep.WIREPLUMBER, extras.BluetoothStep.WIREPLUMBER_04,
+                 extras.BluetoothStep.WIREPLUMBER_SCRIPT, extras.BluetoothStep.WIREPLUMBER_04_SCRIPT):
         if system.exists(path):
             actions.append(Action('remove the Bluetooth settings of the sound server', partial(system.remove, path)))
     kiosk = extras.KioskStep

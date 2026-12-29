@@ -5,6 +5,7 @@ documentation/developers/phone-audio.md.
 """
 
 import logging
+import socket
 import threading
 import time
 from pathlib import Path
@@ -39,8 +40,8 @@ SOUND_RETRY_SEC, SOUND_WAIT_SEC = 0.1, 5.0
 
 
 class PhoneAudioSettings(BaseModel):
-    device_name: str = Field('Lauschkiste', min_length=1, max_length=60, title='Name of the box',
-                             description='Shown in the Bluetooth settings of the phone')
+    device_name: str = Field('', max_length=60, title='Name of the box',
+                             description='Shown in the Bluetooth settings of the phone (empty: its name in the network)')
     pairing_minutes: int = Field(2, ge=1, le=10, title='Pairing stays open (minutes)')
     connect_sound: str = Field('default', title='Sound when a phone connects',
                                description="Played while the box plays: 'default', a file in the home, or empty for none")
@@ -267,7 +268,7 @@ class PhoneAudio(Plugin):
             self._bluez.set(path, ADAPTER, 'Powered', 'b', True)
         if path != self._adapter:
             self._adapter = path
-            name = str(self._ctx.config.get('device_name', default='') or 'Lauschkiste')
+            name = str(self._ctx.config.get('device_name', default='') or '').strip() or socket.gethostname()
             self._bluez.set(path, ADAPTER, 'Alias', 's', name)
             if self._pair_until is None:
                 self._bluez.set(path, ADAPTER, 'Discoverable', 'b', False)

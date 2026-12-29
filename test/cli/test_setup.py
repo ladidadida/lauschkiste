@@ -171,12 +171,28 @@ def test_phones_over_bluetooth(tmp_path, home, extras):
     assert 'bluez5.codecs = [ sbc ]' in system.read(extras_steps.BluetoothStep.WIREPLUMBER)
     assert 'mute = true' in system.read(extras_steps.BluetoothStep.WIREPLUMBER_SCRIPT)
     assert system.read(extras_steps.BluetoothStep.REALTIME) == '[Service]\nLimitRTPRIO=95\nLimitNICE=-19\n'
+    assert f'{system.user} - rtprio 95\n' in system.read(extras_steps.BluetoothStep.LOGIN_LIMITS)
     assert any('pair a phone' in note for note in ctx.notes)
 
     (switch / 'soft').write_text('1\n')
     assert extras_steps.BluetoothStep().check(ctx) == ['Bluetooth is blocked']
     extras_steps.BluetoothStep().apply(ctx)
     assert ('rfkill', 'unblock', 'bluetooth') in system.commands
+
+
+def test_phones_over_bluetooth_with_the_older_wireplumber(tmp_path, home, extras):
+    from lauschkiste_cli.setup.steps.extras import BluetoothStep
+    system = FakeSystem(tmp_path / 'root', pi=True)
+    (system.root / 'sys/class/bluetooth').mkdir(parents=True)
+    setup_run(system, home, names=['bluetooth'], answers={'phone_audio': True})
+    assert system.exists(BluetoothStep.WIREPLUMBER)
+
+    (system.root / 'usr/share/wireplumber/bluetooth.lua.d').mkdir(parents=True)
+    failed, ctx = setup_run(system, home, names=['bluetooth'], answers={'phone_audio': True})
+    assert failed == 0 and BluetoothStep().check(ctx) == []
+    assert not system.exists(BluetoothStep.WIREPLUMBER) and not system.exists(BluetoothStep.WIREPLUMBER_SCRIPT)
+    assert '"[ sbc ]"' in system.read(BluetoothStep.WIREPLUMBER_04)
+    assert 'ObjectManager' in system.read(BluetoothStep.WIREPLUMBER_04_SCRIPT)
 
 
 def test_answers_are_stored_without_secrets(tmp_path, home, extras):

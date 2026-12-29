@@ -6,7 +6,7 @@
       "fields": {
         "device_name": {
           "label": "Name of the box",
-          "help": "The box has this name in the Bluetooth settings of the phone."
+          "help": "The box has this name in the Bluetooth settings of the phone. Empty: its name in the network."
         },
         "pairing_minutes": {
           "label": "Pairing stays open (minutes)"

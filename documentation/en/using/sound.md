@@ -65,8 +65,9 @@ lauschctl setup bluetooth
 ```
 
 Then choose **Pair a phone** in the web app under Settings → Playback and audio (or in the player, behind the phone symbol)
-and select "Lauschkiste" in the Bluetooth settings of the phone. There is no PIN, so the box can only be paired for two
-minutes, and the first new phone ends the pairing.
+and select the box in the Bluetooth settings of the phone. There is no PIN, so the box can only be paired for two
+minutes, and the first new phone ends the pairing. The box has the same name there as in the network; set another one in
+the settings of the plugin (`device_name`).
 
 **Which phone may play** is set in the same place. Only one is connected at a time:
 

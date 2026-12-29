@@ -6,7 +6,7 @@
       "fields": {
         "device_name": {
           "label": "Name der Box",
-          "help": "So heißt die Box in den Bluetooth-Einstellungen des Handys."
+          "help": "So heißt die Box in den Bluetooth-Einstellungen des Handys. Leer: ihr Name im Netzwerk."
         },
         "pairing_minutes": {
           "label": "Koppeln ist möglich für (Minuten)"

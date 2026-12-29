@@ -101,9 +101,12 @@ Every change is published (`phone_audio.changed`), so all open web apps show the
   `bluez5.codecs = [ sbc ]`.
 - A WirePlumber script (`lauschkiste-phone.lua`) mutes the sound of every phone when it appears, before it reaches the
   loudspeaker. It is only *wanted*, so an error in it does not stop the sound server.
+- WirePlumber 0.4 (Raspberry Pi OS 12) ignores these files; it gets the same settings and script in Lua
+  (`bluetooth.lua.d`).
 - Realtime priority for the user's services: a drop-in for `user@.service` with `LimitRTPRIO` and `LimitNICE`, as
   Raspberry Pi OS Lite allows neither and has no rtkit. Both are needed: when PipeWire may not set its nice level, it asks
-  rtkit for everything. Takes effect after a restart.
+  rtkit for everything. On Raspberry Pi OS 12 the login resets the limits, so they are also in
+  `/etc/security/limits.d`. Takes effect after a restart.
 
 ### 2. Plugin `phone_audio`
 

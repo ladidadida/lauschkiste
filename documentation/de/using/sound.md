@@ -66,8 +66,9 @@ lauschctl setup bluetooth
 ```
 
 Dann in der Web-App unter Einstellungen → Wiedergabe & Audio (oder im Player über das Handy-Symbol) auf **Handy koppeln**
-tippen und am Handy in den Bluetooth-Einstellungen „Lauschkiste“ wählen. Eine PIN gibt es nicht, deshalb lässt sich die Box
-nur zwei Minuten lang koppeln, und das erste neue Handy beendet das Koppeln.
+tippen und am Handy in den Bluetooth-Einstellungen die Box wählen. Eine PIN gibt es nicht, deshalb lässt sich die Box
+nur zwei Minuten lang koppeln, und das erste neue Handy beendet das Koppeln. Die Box heißt dort wie im Netzwerk; einen
+anderen Namen trägst du in den Einstellungen des Plugins ein (`device_name`).
 
 **Welches Handy spielen darf**, stellst du an derselben Stelle ein. Es ist immer nur eines verbunden:
 

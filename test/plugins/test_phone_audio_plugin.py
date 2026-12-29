@@ -471,3 +471,15 @@ def test_bluetooth_is_opened_beside_the_start_and_the_last_phone_comes_back(box)
     assert again.plugin._paired == {MUM}
     again.work()
     assert again.bluez.connected() == [MUM]
+
+
+def test_the_box_is_called_like_in_the_network_or_as_set(box, monkeypatch):
+    monkeypatch.setattr('socket.gethostname', lambda: 'box-anna')
+    adapter = box.bluez.objects[HCI][ADAPTER]
+    box.plugin.settings_changed({'device_name': ''})
+    box.tick()
+    assert adapter['Alias'] == 'box-anna'
+    box.ctx.config.get = lambda *keys, default=None: 'Annas Box' if keys == ('device_name',) else default
+    box.plugin.settings_changed({'device_name': 'Annas Box'})
+    box.tick()
+    assert adapter['Alias'] == 'Annas Box'
