@@ -35,7 +35,7 @@ class JingleSettings(BaseModel):
 
 
 class Jingle(CoreModule):
-    """Plays the startup sound when ready and the shutdown sound when stopping."""
+    """Plays the startup sound when the box is switched on and the shutdown sound when it is switched off."""
 
     name = 'jingle'
     interface_version = '1.0'
@@ -65,14 +65,18 @@ class Jingle(CoreModule):
             logger.error(f"Could not play '{sound}': {error.__class__.__name__}: {error}")
 
     def ready(self) -> None:
+        from lauschkiste.box.restart import started_again
         sound = self._ctx.config.get('startup_sound', default='default')
-        if sound:
+        if started_again():
+            logger.info('No startup sound: this is a restart')
+        elif sound:
             self._executor.submit(self._play, sound)
 
     def stop(self):
         sound = self._ctx.config.get('shutdown_sound', default='default')
+        from lauschkiste.box.restart import starts_again
         from lauschkiste.daemon import shutdown_signal
-        if sound and shutdown_signal() != signal.SIGINT:
+        if shutdown_signal() != signal.SIGINT and not starts_again() and sound:
             done = threading.Thread(target=self._play, args=(sound, 'shutdown_sound'), name='jingle.shutdown', daemon=True)
             done.start()
             done.join(SHUTDOWN_SOUND_TIMEOUT)

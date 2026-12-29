@@ -110,3 +110,9 @@ Um von einer Karte oder einer Taste zwischen Lautsprecher und Kopfhörern umzusc
 - `volume.soft_max_volume` (Standard 70) ist die höchste einstellbare Lautstärke, ein Schutz für die Ohren. Du änderst sie
   auf der Webseite unter Einstellungen → Wiedergabe und Audio.
 - `volume.startup_volume` (Standard 40) ist die Lautstärke nach dem Start.
+
+## Startton und Endton
+
+Beim Einschalten und beim Ausschalten spielt die Box einen Ton. Startet sie nur neu, nach einem Update, mit *Jetzt neu
+starten* oder durch einen Neustart der ganzen Box, bleibt sie still: Ein Update in der Nacht weckt also niemanden. Andere
+Töne oder keinen wählst du unter Einstellungen → Wiedergabe und Audio (leer für keinen).

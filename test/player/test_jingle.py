@@ -5,6 +5,7 @@ import pytest
 import lauschkiste.daemon
 import lauschkiste.common.paths
 import lauschkiste.player.jingle
+from lauschkiste.box import restart
 from lauschkiste.contract import OperationError
 from lauschkiste.player.jingle import Jingle
 
@@ -50,3 +51,15 @@ def test_play_action(start_modules, played, tmp_path, wait_for):
     assert wait_for(lambda: played == [(str(sound), 100)])
     with pytest.raises(OperationError):
         manager.catalog.call('jingle.play', {'sound': str(tmp_path / 'missing.wav')})
+
+
+def test_a_restart_is_silent(start_modules, played, monkeypatch, tmp_path, wait_for):
+    monkeypatch.setattr(restart, 'started_again', lambda: True)
+    monkeypatch.setattr(restart, 'starts_again', lambda: True)
+    manager, _ = start_modules([Jingle], {})
+    sound = tmp_path / 'ding.wav'
+    sound.write_bytes(b'')
+    manager.catalog.call('jingle.play', {'sound': str(sound)})
+    assert wait_for(lambda: played == [(str(sound), 100)])
+    manager.stop()
+    assert played == [(str(sound), 100)]

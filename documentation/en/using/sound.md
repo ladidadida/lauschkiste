@@ -107,3 +107,9 @@ To change between the speaker and the headphones from a card or a button, use th
 - `volume.soft_max_volume` (default 70) is the highest volume that can be set, a protection for ears. Change it in the
   web page under Settings → Playback and audio.
 - `volume.startup_volume` (default 40) is the volume after a start.
+
+## Startup and shutdown sound
+
+The box plays a sound when it is switched on and when it is switched off. When it only restarts, after an update, with
+*Restart now* or with a reboot, it stays silent, so an update at night wakes nobody. Choose other sounds or none under
+Settings → Playback and audio (empty for none).
