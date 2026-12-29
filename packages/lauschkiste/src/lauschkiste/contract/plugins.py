@@ -197,9 +197,14 @@ def missing_extras(name: str) -> List[str]:
     return missing
 
 
+def find_uv() -> Optional[str]:
+    """uv, also from ~/.local/bin: a service or a command run directly over SSH does not have that on its PATH."""
+    return shutil.which('uv') or shutil.which('uv', path=str(Path.home() / '.local' / 'bin'))
+
+
 def install_command(requirements: List[str]) -> List[str]:
-    """Install into the environment Lauschkiste runs in: uv (also from ~/.local/bin) or pip."""
-    uv = shutil.which('uv') or next((str(p) for p in [Path.home() / '.local' / 'bin' / 'uv'] if p.exists()), None)
+    """Install into the environment Lauschkiste runs in: uv if available, else pip."""
+    uv = find_uv()
     if uv:
         return [uv, 'pip', 'install', '--python', sys.executable, *requirements]
     return [sys.executable, '-m', 'pip', 'install', *requirements]

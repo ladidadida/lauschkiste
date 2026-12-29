@@ -16,6 +16,7 @@ from typing import Callable, List, Optional, Tuple
 import typer
 
 import lauschkiste.common.paths
+from lauschkiste.contract.plugins import find_uv
 from lauschkiste_cli.environment import checkout
 from lauschkiste_cli.setup import samba
 from lauschkiste_cli.setup.steps import extras, lauschkiste as lauschkiste_steps, system as system_steps
@@ -167,7 +168,7 @@ def _removal_of_the_installation() -> List[Action]:
         actions.append(Action(f'remove the installation {root}', lambda: shutil.rmtree(root)))
     elif kind == 'uv':
         actions.append(Action('remove the installation with uv (uv tool uninstall lauschkiste)',
-                              lambda: subprocess.run(['uv', 'tool', 'uninstall', 'lauschkiste'], check=False)))
+                              lambda: subprocess.run([find_uv() or 'uv', 'tool', 'uninstall', 'lauschkiste'], check=False)))
     elif kind == 'source' and root is not None:
         actions.append(Action(f'(the checkout {root} stays: delete the folder yourself)', lambda: None))
     return actions

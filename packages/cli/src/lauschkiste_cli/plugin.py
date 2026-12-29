@@ -1,6 +1,5 @@
 """`lauschctl plugin ...`: list installed plugins, enable/disable them in the configuration, install new ones."""
 
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -42,18 +41,14 @@ def _load(ep):
 
 def install_requirements(requirements: List[str]) -> None:
     """Install into the environment Lauschkiste runs in (uv if available, else pip)."""
-    uv = shutil.which('uv')
-    if uv:
-        command = [uv, 'pip', 'install', '--python', sys.executable, *requirements]
-    else:
-        command = [sys.executable, '-m', 'pip', 'install', *requirements]
+    command = plugins.install_command(requirements)
     typer.echo(f"$ {' '.join(command)}")
     subprocess.run(command, check=True)
 
 
 def uninstall_packages(names: List[str]) -> None:
     """Remove packages from the environment Lauschkiste runs in."""
-    uv = shutil.which('uv')
+    uv = plugins.find_uv()
     if uv:
         command = [uv, 'pip', 'uninstall', '--python', sys.executable, *names]
     else:

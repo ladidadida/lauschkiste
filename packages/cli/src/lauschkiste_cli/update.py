@@ -18,6 +18,7 @@ from packaging.utils import canonicalize_name
 from packaging.version import Version
 
 import lauschkiste.common.paths
+from lauschkiste.contract.plugins import find_uv
 from lauschkiste_cli import plugin
 from lauschkiste_cli.environment import DEFAULT_REPO, checkout, executable
 from lauschkiste_cli.setup.base import Context
@@ -71,9 +72,9 @@ def update_source(root: Path, check_only: bool = False) -> bool:
         return True
     before = run('git', 'rev-parse', 'HEAD', cwd=root, capture=True)
     run('git', 'pull', '--ff-only', cwd=root)
-    uv = shutil.which('uv')
+    uv = find_uv()
     if uv is None:
-        raise UpdateError("uv is not on PATH; run 'uv sync --no-dev --frozen' in the checkout yourself")
+        raise UpdateError("uv was not found; run 'uv sync --no-dev --frozen' in the checkout yourself")
     run(uv, 'sync', '--no-dev', '--frozen', cwd=root)
     webapp_changed = run('git', 'diff', '--name-only', before, 'HEAD', '--', 'packages/webapp', cwd=root,
                          capture=True)
@@ -272,6 +273,9 @@ def update(release: str = typer.Option('latest', "--version", help="Version or r
             changed = update_from_index(release, config_path, check)
     except (UpdateError, OSError) as error:
         typer.echo(f"Update failed: {error}", err=True)
+        raise typer.Exit(1)
+    except subprocess.CalledProcessError:
+        typer.echo("Update failed: the packages could not be installed, see above.", err=True)
         raise typer.Exit(1)
     if check or not changed:
         return

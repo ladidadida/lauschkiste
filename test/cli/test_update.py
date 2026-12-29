@@ -1,8 +1,10 @@
 import subprocess
 
 import pytest
+import typer
 
 import lauschkiste.common.paths
+import lauschkiste.contract.plugins as plugins
 from lauschkiste_cli import plugin, update
 
 
@@ -35,7 +37,7 @@ def commands(monkeypatch):
         return ''
 
     monkeypatch.setattr(update, 'run', fake_run)
-    monkeypatch.setattr(update.shutil, 'which', lambda name: f'/usr/bin/{name}')
+    monkeypatch.setattr(update.shutil, 'which', lambda name, **kwargs: f'/usr/bin/{name}')
     return recorded
 
 
@@ -218,3 +220,35 @@ def test_an_index_update_swaps_obsolete_packages_and_renames_plugins(tmp_path, m
     assert events == ['remove', 'install']
     text = config.read_text()
     assert 'device_raspberry_pi' in text and 'board_raspberry_pi' not in text and 'max98357a' in text
+
+
+def test_uv_is_found_in_the_home_when_it_is_not_on_the_path(tmp_path, monkeypatch):
+    monkeypatch.setenv('HOME', str(tmp_path))
+    monkeypatch.setenv('PATH', str(tmp_path / 'empty'))
+    assert plugins.find_uv() is None
+    assert plugins.install_command(['x'])[1:] == ['-m', 'pip', 'install', 'x']
+
+    uv = tmp_path / '.local' / 'bin' / 'uv'
+    uv.parent.mkdir(parents=True)
+    uv.write_text('#!/bin/sh\n')
+    uv.chmod(0o755)
+    assert plugins.find_uv() == str(uv)
+    recorded = []
+    monkeypatch.setattr(plugin.subprocess, 'run', lambda command, **kwargs: recorded.append(command[:3]))
+    plugin.install_requirements(['x'])
+    plugin.uninstall_packages(['x'])
+    assert recorded == [[str(uv), 'pip', 'install'], [str(uv), 'pip', 'uninstall']]
+
+
+def test_a_failed_installation_is_reported_without_a_traceback(tmp_path, monkeypatch, capsys):
+    def fail(*args):
+        raise subprocess.CalledProcessError(1, 'pip')
+
+    monkeypatch.setattr(update, 'checkout', lambda: None)
+    monkeypatch.setattr(update, 'installed_from_wheel_files', lambda: True)
+    monkeypatch.setattr(update, 'update_package', fail)
+    monkeypatch.setattr(update, 'restart_service', lambda: pytest.fail('restarted'))
+    with pytest.raises(typer.Exit) as stopped:
+        update.update('latest', 'owner/repo', False, True, tmp_path / 'lauschkiste.yaml')
+    assert stopped.value.exit_code == 1
+    assert 'could not be installed' in capsys.readouterr().err

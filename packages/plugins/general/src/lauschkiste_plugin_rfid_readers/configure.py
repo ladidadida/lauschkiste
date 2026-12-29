@@ -1,12 +1,12 @@
 import logging
 import os
 import importlib
-import shutil
 import subprocess
 import sys
 
 import lauschkiste.common.cfghandler
 from lauschkiste.common.simplecolors import Colors
+from lauschkiste.contract.plugins import install_command
 import lauschkiste_plugin_rfid_readers.inputminus as pyil
 
 
@@ -26,9 +26,7 @@ BUNDLED_READER_EXTRAS = {
 
 def install_python_packages(requirements: list[str]) -> None:
     """Into the environment Lauschkiste runs in (uv if available, else pip)."""
-    uv = shutil.which('uv')
-    command = [uv, 'pip', 'install', '--python', sys.executable] if uv else [sys.executable, '-m', 'pip', 'install']
-    subprocess.run([*command, *requirements], check=False)
+    subprocess.run(install_command(requirements), check=False)
 
 
 def reader_install_dependencies(reader_path: str, dependency_install: str) -> None:
