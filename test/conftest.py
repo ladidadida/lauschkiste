@@ -7,6 +7,7 @@ from lauschkiste.contract import CoreModule, action
 from lauschkiste.contract.manager import ModuleManager
 from lauschkiste.player.module import Player
 from lauschkiste.common.publishing.bus import EventBus
+import lauschkiste.box.restart
 import lauschkiste.common.paths
 
 
@@ -123,3 +124,9 @@ def isolated_home(tmp_path_factory, monkeypatch):
     lauschkiste.common.paths.set_home(None)
     yield home
     lauschkiste.common.paths.set_home(None)
+
+
+@pytest.fixture(autouse=True)
+def outside_the_service(monkeypatch):
+    """CI runners are systemd services themselves; the tests are not the service of a box."""
+    monkeypatch.setattr(lauschkiste.box.restart, 'own_unit', lambda: None)
