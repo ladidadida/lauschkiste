@@ -59,7 +59,10 @@ Bluetooth ist standardmäßig an; antworte in `lauschctl setup` nicht mit *ja* a
 ## Ein Handy spielt über die Box
 
 Manches läuft nur in der App des Anbieters, etwa Hörbücher der Onleihe oder von Audible. Dafür kann die Box der
-Bluetooth-Lautsprecher eines Handys sein. Einmal auf der Box einrichten und sie danach neu starten:
+Bluetooth-Lautsprecher eines Handys sein. Nötig sind ein
+Bluetooth-Adapter (in Pi Zero W, Zero 2 W, 3, 4 und 5 eingebaut) und Raspberry Pi OS 12 oder 13, oder ein PC, der als
+eigene Box eingerichtet ist; siehe [Was läuft wo?](../get-started/what-runs-where.md). Einmal auf der Box einrichten und
+sie danach neu starten:
 
 ```bash
 lauschctl setup bluetooth

@@ -58,7 +58,9 @@ Bluetooth is on by default; do not answer *yes* to "also switch Bluetooth off" i
 ## A phone plays through the box
 
 Some things only play in the app of their provider, such as audiobooks of a lending library or of Audible. For these the
-box can be the Bluetooth loudspeaker of a phone. Set it up once on the box, then restart it:
+box can be the Bluetooth loudspeaker of a phone. It needs a Bluetooth adapter
+(built into the Pi Zero W, Zero 2 W, 3, 4 and 5) and Raspberry Pi OS 12 or 13, or a PC set up as a box of its own; see
+[What runs where](../get-started/what-runs-where.md). Set it up once on the box, then restart it:
 
 ```bash
 lauschctl setup bluetooth

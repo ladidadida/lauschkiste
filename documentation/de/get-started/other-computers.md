@@ -13,6 +13,7 @@ Alles, was keine Pi-Hardware braucht: die Webseite, die Bibliothek, Radio, Podca
 RFID-Leser, die per USB angeschlossen werden. Es fehlen die Teile, die an die Pins und die Startkonfiguration des Pi
 gebunden sind: Leser und Soundkarten, die du an die GPIO-Leiste verdrahtest, das pHAT BEAT, der OnOff SHIM und Ähnliches.
 `lauschctl setup` fragt zuerst *What kind of machine is this?* („Welche Art Maschine ist das?“) und lässt die Fragen weg, die zur Antwort nicht passen.
+Genaueres steht unter [Was läuft wo?](what-runs-where.md).
 
 Der Ton kommt aus dem, was der Computer hat: seinen Lautsprechern, einer Kopfhörerbuchse, einem USB-Lautsprecher oder
 Bluetooth.
@@ -26,7 +27,7 @@ Bluetooth.
 > Installer und das Setup einmal am Anfang danach (es ist das Passwort dieses Benutzers und wird nicht gespeichert). Ohne
 > `sudo`-Rechte brechen sie mit einer Meldung ab, bevor sie etwas ändern.
 
-Du brauchst ein Linux auf Debian- oder Ubuntu-Basis (Debian, Ubuntu, Linux Mint und ähnliche). Dann sind die Schritte die
+Du brauchst ein Linux auf Debian- oder Ubuntu-Basis: Debian ab 12, Ubuntu ab 24.04 oder Linux Mint ab 22. Dann sind die Schritte die
 von [Installieren](install.md), nur ohne SD-Karte:
 
 1. Installiere das Linux wie gewohnt auf dem Computer (eine Server- oder Minimalinstallation genügt, ein Desktop ist auch
@@ -48,7 +49,7 @@ von [Installieren](install.md), nur ohne SD-Karte:
      *Configure an RFID reader now* mit *Ja*).
 4. Öffne `http://<name>.local` oder `http://<IP-Adresse>:5556` vom Handy oder vom selben Computer aus.
 
-Bei einem anderen Linux (Fedora, Arch, ...) warnt der Installer nur: Installiere Python 3 mit Header-Dateien, einen
+Bei einem anderen Linux (Fedora, Arch, ...) warnt der Installer nur: Installiere Python ab 3.11 mit Header-Dateien, einen
 C-Compiler, `curl`, die PortAudio-Bibliothek und `alsa-utils` vorher selbst.
 
 ## Windows und macOS

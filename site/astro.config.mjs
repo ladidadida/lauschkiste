@@ -25,6 +25,7 @@ export default defineConfig({
           page('get-started/what-you-need', 'What you need', 'Was du brauchst'),
           page('get-started/install', 'Install', 'Installieren'),
           page('get-started/other-computers', 'On a PC or laptop', 'Auf PC oder Laptop'),
+          page('get-started/what-runs-where', 'What runs where', 'Was läuft wo?'),
           page('get-started/first-steps', 'The box is running', 'Die Box läuft'),
           page('get-started/first-card', 'Your first card', 'Deine erste Karte'),
           page('what-next', 'What next?', 'Was als Nächstes?'),

@@ -12,8 +12,9 @@ Karten.
 2. [Installieren](get-started/install.md): von der leeren SD-Karte zur laufenden Box. Auf einem PC oder Laptop statt eines
    Pi: [Auf PC, Laptop oder Mini-PC](get-started/other-computers.md).
 3. [Die Box läuft: und jetzt?](get-started/first-steps.md): Musik, Radio und Podcasts, und wie du sie startest.
-4. [Deine erste Karte](get-started/first-card.md): wenn du RFID-Karten möchtest.
-5. [Was als Nächstes?](what-next.md): alles, was du ergänzen kannst, sortiert nach dem, was du möchtest.
+4. [Was läuft wo?](get-started/what-runs-where.md): welche Funktion welche Hardware und welches System braucht.
+5. [Deine erste Karte](get-started/first-card.md): wenn du RFID-Karten möchtest.
+6. [Was als Nächstes?](what-next.md): alles, was du ergänzen kannst, sortiert nach dem, was du möchtest.
 
 ## Die Box benutzen
 

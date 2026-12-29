@@ -31,25 +31,33 @@ Say it like "LOWSH-kiss-tuh".
 - Your own servers: audiobooks from [Audiobookshelf](https://www.audiobookshelf.org) (with downloads for offline use),
   music from [Navidrome](https://www.navidrome.org) and other OpenSubsonic servers or [Jellyfin](https://jellyfin.org)
 - A Bluetooth loudspeaker for phones, for what only plays in an app; the web app or a card chooses which phone
+  (needs a Bluetooth adapter)
 - Quiet hours, a daily listening time and a sleep timer
 - Web app for the library, cards, settings and playback, in German and English; a reduced view for children on a
-  screen on the box
+  screen on the box (Raspberry Pi 3 or better, or a PC)
 - Built-in player, no extra audio daemon needed
-- Plugins for RFID readers, Raspberry Pi hardware (buttons, encoders, LED, battery), podcast and radio directories
+- Plugins for RFID readers, hardware on the pins of a Raspberry Pi (buttons, encoders, LED, battery), podcast and radio directories
   and more; plugins bring their own translations
 - Runs on a Raspberry Pi (from the Zero up) and on any Linux computer; Raspberry Pi hardware support is a plugin
 - One-line installation, setup steps you can re-run safely, updates from the command line
 
+Which function needs which hardware and system: [What runs where](documentation/en/get-started/what-runs-where.md)
+([Deutsch](documentation/de/get-started/what-runs-where.md)).
+
 ## Installation
 
-On a Raspberry Pi with Raspberry Pi OS Lite (version 12 or 13):
+The same line installs Lauschkiste on
+
+- a **Raspberry Pi** with Raspberry Pi OS Lite (version 12 or 13),
+- a **PC, laptop or mini PC** (x86, 64 bit) with Debian 12, Ubuntu 24.04, Linux Mint 22 or newer, as a box of its own or just to try it out.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ladidadida/lauschkiste/main/install.sh | bash
 ```
 
 Then set up the machine with `lauschctl setup` and open `http://<your-pi>` (on other machines `http://<host>:5556`).
-Details: [Install](documentation/en/get-started/install.md) ([Deutsch](documentation/de/get-started/install.md)).
+Details: [Install](documentation/en/get-started/install.md) ([Deutsch](documentation/de/get-started/install.md)),
+[On a PC, laptop or mini PC](documentation/en/get-started/other-computers.md) ([Deutsch](documentation/de/get-started/other-computers.md)).
 
 ```bash
 lauschctl setup --check    # what is set up on this machine

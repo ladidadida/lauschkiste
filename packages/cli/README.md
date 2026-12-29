@@ -12,16 +12,18 @@ starts. Made for the Raspberry Pi (from the Zero up), runs on any Linux computer
 - RFID/NFC cards start albums, audiobooks, podcasts, radio stations or actions (volume, timers, shutdown, ...)
 - Audiobooks also from an Audiobookshelf server (with downloads for offline use), music also from OpenSubsonic
   (Navidrome, ...) and Jellyfin servers; podcast and radio search
-- A Bluetooth loudspeaker for phones
+- A Bluetooth loudspeaker for phones (needs a Bluetooth adapter)
 - Quiet hours and a daily listening time
 - Web app for the library, cards, settings and playback
 - Built-in player, no extra audio daemon needed
 - Plugins for RFID readers, Raspberry Pi hardware (buttons, encoders, LEDs, battery) and more
 - Setup steps you can re-run safely, updates from the command line
 
+Which function needs which hardware and system: [What runs where](https://ladidadida.github.io/lauschkiste/en/get-started/what-runs-where/).
+
 ## Installation
 
-On a Raspberry Pi with Raspberry Pi OS (Lite) or another Debian, the installer sets up everything
+On a Raspberry Pi with Raspberry Pi OS (Lite), or a PC (x86, 64 bit) with Debian 12, Ubuntu 24.04 or newer, the installer sets up everything
 (system packages, the service, the Samba share and more, asking before each step):
 
 ```bash

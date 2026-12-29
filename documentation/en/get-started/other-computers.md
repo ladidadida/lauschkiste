@@ -12,7 +12,8 @@ things you may already have:
 Everything that does not need Pi hardware: the web page, the library, radio, podcasts, audiobooks, time limits, Bluetooth,
 and RFID readers that plug in over USB. What is missing are the parts tied to the Pi's pins and boot configuration:
 readers and sound cards that you wire to the GPIO header, the pHAT BEAT, the OnOff SHIM and the like. `lauschctl setup`
-asks first *What kind of machine is this?* and leaves out the questions that do not fit the answer.
+asks first *What kind of machine is this?* and leaves out the questions that do not fit the answer. The details are in
+[What runs where](what-runs-where.md).
 
 Sound comes out of whatever the computer has: its speakers, a headphone jack, a USB speaker or Bluetooth.
 
@@ -25,7 +26,7 @@ Sound comes out of whatever the computer has: its speakers, a headphone jack, a 
 > ask for it once at the start (it is the password of that user and is not stored). Without `sudo` rights they stop with a message,
 > before they change anything.
 
-You need a Linux with Debian or Ubuntu underneath (Debian, Ubuntu, Linux Mint and similar). Then the steps are the
+You need a Linux with Debian or Ubuntu underneath: Debian 12, Ubuntu 24.04, Linux Mint 22 or newer. Then the steps are the
 ones from [Install](install.md), without the SD card:
 
 1. Install the Linux on the computer as usual (a server or minimal install is enough, a desktop is fine too).
@@ -44,7 +45,7 @@ ones from [Install](install.md), without the SD card:
      with *yes*).
 4. Open `http://<name>.local` or `http://<ip address>:5556` from a phone or from the same computer.
 
-On another Linux (Fedora, Arch, ...) the installer only warns: install Python 3 with headers, a C compiler, `curl`, the
+On another Linux (Fedora, Arch, ...) the installer only warns: install Python 3.11 or newer with headers, a C compiler, `curl`, the
 PortAudio library and `alsa-utils` yourself first.
 
 ## Windows and macOS
