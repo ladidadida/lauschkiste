@@ -1,0 +1,8 @@
+{
+  "plugins": {
+    "wifi": {
+      "name": "WiFi",
+      "description": "Shows the WiFi connection and the box's own hotspot, and adds, connects and forgets WiFi networks (NetworkManager)."
+    }
+  }
+}

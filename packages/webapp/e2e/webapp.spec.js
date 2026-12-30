@@ -376,7 +376,7 @@ test('the screen settings offer the kiosk and its app', async ({ page }) => {
 test('the system page offers restart first and a language that switches the web app', async ({ page }) => {
   const { apiCalls } = await mockBackend(page);
   await page.goto('/#/settings/system');
-  await expect(page.getByText('Restart Lauschkiste')).toBeVisible();
+  await expect(page.getByText('Restart Lauschkiste', { exact: true })).toBeVisible();
   await page.getByLabel('Language of the web app').click();
   await page.getByRole('option', { name: 'Deutsch' }).click();
   await expect.poll(() => (

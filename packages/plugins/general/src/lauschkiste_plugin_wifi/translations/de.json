@@ -1,0 +1,8 @@
+{
+  "plugins": {
+    "wifi": {
+      "name": "WLAN",
+      "description": "Zeigt die WLAN-Verbindung und den eigenen Hotspot der Box und fügt WLAN-Netze hinzu, verbindet sie und vergisst sie (NetworkManager)."
+    }
+  }
+}

@@ -31,8 +31,20 @@ mit dem Passwort und öffne `http://10.0.0.1`. Zu Hause verbindet sich die Box w
 
 ## Ein neues WLAN hinzufügen
 
-Verbinde dich mit dem Hotspot, melde dich per SSH an der Box an (`ssh <benutzer>@10.0.0.1`) und füge das WLAN mit
-`sudo raspi-config` hinzu (*System Options → Wireless LAN*).
+Öffne in der Web-App *Einstellungen → System → WLAN* (schalte vorher unter *Plugins* das Plugin *WLAN* ein). Die Seite
+zeigt die Verbindung und den Hotspot, listet die gespeicherten Netze auf und lässt dich ein Netz suchen, sein Passwort
+eingeben und dich damit verbinden.
+Du kannst auch den Namen und das Passwort eines Netzes eingeben, das gerade außer Reichweite ist, und es für später
+speichern. Die Box verbindet sich automatisch, sobald es verfügbar ist.
+
+Das geht auch, während du auf dem Hotspot bist. Die Box hat nur ein WLAN-Funkmodul und schließt deshalb den Hotspot, um
+sich mit dem neuen Netz zu verbinden; dein Handy verliert kurz die Verbindung. Klappt es, verbinde dein Handy mit deinem
+eigenen WLAN und öffne `http://<Name der Box>.local`. Klappt es nicht (falsches Passwort, außer Reichweite), öffnet die
+Box nach etwa einer Minute den Hotspot wieder; verbinde dich damit, und die WLAN-Seite nennt den Grund. Solange der
+Hotspot offen ist, kann die Box keine Netze suchen: Tippe den Netznamen ein.
+
+Ohne die Web-App meldest du dich per SSH an der Box an (`ssh <Benutzer>@10.0.0.1`) und nutzt `sudo raspi-config`
+(*Systemoptionen → Wireless LAN*) oder `nmtui`.
 
 ## Ausschalten
 

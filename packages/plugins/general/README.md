@@ -8,6 +8,7 @@ bundle holds, one plugin each:
 - RFID reader drivers: `rfid_generic_usb`, `rfid_rc522_spi`, `rfid_mfrc522_i2c`, `rfid_pn532_i2c_py532`,
   `rfid_rdm6300_serial`, `rfid_generic_nfcpy`
 - `samba`: share the library on the network
+- `wifi`: the WiFi connection and the box's own hotspot, saved and visible networks, joining a new network (NetworkManager)
 - `audiobookshelf`: audiobooks from an Audiobookshelf server
 - `opensubsonic`, `jellyfin`: music from a server at home (Navidrome and others with the Subsonic interface, Jellyfin)
 - `phone_audio`: phones play over Bluetooth through the box; the web app or a card chooses which one
