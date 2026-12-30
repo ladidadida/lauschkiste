@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { toHHMMSS } from '../../utils/utils';
+import { toHHMMSS } from '../../utils/format';
 
 const normalizeSeconds = (seconds) => (
   Math.max(0, Number(seconds) || 0)

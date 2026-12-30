@@ -1,7 +1,7 @@
 import { useContext, useEffect, useState } from 'react';
 
 import PubSubContext from '../../context/pubsub/context';
-import request, { requestErrorMessage } from '../../utils/request';
+import request, { requestErrorMessage } from '../../api/request';
 import { PHONE_AUDIO_TOPIC } from '../../config';
 
 // The phones and which one may play: undefined while loading, null when the plugin does not run.

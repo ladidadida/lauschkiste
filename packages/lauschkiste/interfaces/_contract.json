@@ -1,14 +1,14 @@
 {
   "Context": {
-    "__init__": "(self, handle: 'ModuleHandle', *, bus, config: lauschkiste.contract.context.ModuleConfig, modules: lauschkiste.contract.context.ModulesView, actions: 'ActionCatalog', strict: bool)",
+    "__init__": "(self, handle: 'ModuleHandle', *, bus, config: lauschkiste.framework.context.ModuleConfig, modules: lauschkiste.framework.context.ModulesView, actions: 'ActionCatalog', strict: bool)",
     "close": "(self) -> None",
     "executor": "(self, name: str, workers: int = 1) -> concurrent.futures.thread.ThreadPoolExecutor",
     "lock": "property",
     "name": "property",
-    "publish": "(self, spec: lauschkiste.contract.declarations.EventSpec, payload) -> None",
-    "revoke": "(self, spec: lauschkiste.contract.declarations.EventSpec) -> None",
+    "publish": "(self, spec: lauschkiste.framework.declarations.EventSpec, payload) -> None",
+    "revoke": "(self, spec: lauschkiste.framework.declarations.EventSpec) -> None",
     "subscribe": "(self, topic_prefix: str, callback: Callable[[str, Any | None], NoneType]) -> None",
-    "topic": "(self, spec: lauschkiste.contract.declarations.EventSpec) -> str"
+    "topic": "(self, spec: lauschkiste.framework.declarations.EventSpec) -> str"
   },
   "ExtensionPoint": {
     "__init__": "(self, name: str, protocol: type)",
@@ -22,13 +22,13 @@
   "Module": {
     "compatible": "(cls, provided: FrozenSet[str]) -> str | None",
     "concurrency": "attribute",
-    "events": "(cls) -> Dict[str, lauschkiste.contract.declarations.EventSpec]",
-    "extension_point_specs": "(cls) -> Dict[str, lauschkiste.contract.declarations.ExtensionPointSpec]",
+    "events": "(cls) -> Dict[str, lauschkiste.framework.declarations.EventSpec]",
+    "extension_point_specs": "(cls) -> Dict[str, lauschkiste.framework.declarations.ExtensionPointSpec]",
     "extra_routes": "(self, router) -> None",
     "interface_version": "attribute",
     "is_core": "attribute",
     "needs": "attribute",
-    "operations": "(cls) -> Dict[str, lauschkiste.contract.declarations.Operation]",
+    "operations": "(cls) -> Dict[str, lauschkiste.framework.declarations.Operation]",
     "ready": "(self) -> None",
     "required_modules": "(cls) -> Dict[str, str | None]",
     "requires": "attribute",
@@ -56,11 +56,11 @@
     "title": "attribute",
     "validate_declaration": "(cls) -> None"
   },
-  "contract_version": "3.3",
+  "contract_version": "4.0",
   "functions": {
     "action": "(func: Callable | None = None, *, method: str = 'POST', path: str | None = None, exclusive: bool = True, name: str | None = None, status_code: int | None = None)",
-    "event": "(name: str, model: Type[pydantic.main.BaseModel]) -> lauschkiste.contract.declarations.EventSpec",
-    "extension_point": "(name: str, protocol: type) -> lauschkiste.contract.declarations.ExtensionPointSpec",
+    "event": "(name: str, model: Type[pydantic.main.BaseModel]) -> lauschkiste.framework.declarations.EventSpec",
+    "extension_point": "(name: str, protocol: type) -> lauschkiste.framework.declarations.ExtensionPointSpec",
     "query": "(func: Callable | None = None, *, path: str | None = None, exclusive: bool = True, name: str | None = None)"
   }
 }

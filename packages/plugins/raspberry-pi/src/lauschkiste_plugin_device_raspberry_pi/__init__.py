@@ -10,9 +10,9 @@ import subprocess
 from pathlib import Path
 from typing import Any, List, Optional
 
-import lauschkiste.common.cfghandler
-from lauschkiste.contract import OperationError, Plugin, query
-from lauschkiste.box.hardware import Claim
+import lauschkiste.common.config
+from lauschkiste.framework import OperationError, Plugin, query
+from lauschkiste.modules.hardware.module import Claim
 
 from lauschkiste_plugin_device_raspberry_pi import bootconfig, hat, health, pins
 from lauschkiste_plugin_device_raspberry_pi.settings import DeviceSettings
@@ -68,8 +68,8 @@ class DeviceRaspberryPi(Plugin):
 
     name = 'device_raspberry_pi'
     title = 'Raspberry Pi'
-    interface_version = '1.2'
-    requires = {'hardware': '>=2.0,<3'}
+    interface_version = '1.3'
+    requires = {'hardware': '>=3.0,<4'}
     provides = ('device', 'gpio', 'i2c', 'spi', 'i2s', 'uart', 'poweroff', 'boot_config', 'system_setup', 'autologin',
                 'screen')
     settings = DeviceSettings
@@ -117,8 +117,8 @@ class DeviceRaspberryPi(Plugin):
         path = next((Path(p) for p in BOOT_CONFIG if Path(p).exists()), None)
         if path is None:
             return []
-        main = lauschkiste.common.cfghandler.get_handler('lauschkiste')
-        rfid = lauschkiste.common.cfghandler.get_handler('rfid')
+        main = lauschkiste.common.config.get_handler('lauschkiste')
+        rfid = lauschkiste.common.config.get_handler('rfid')
         want = bootconfig.wanted({'plugins': main.getn('plugins', default=None) or {}},
                                  {'rfid': rfid.getn('rfid', default=None) or {}})
         return bootconfig.pending(path.read_text(), want)
@@ -126,7 +126,7 @@ class DeviceRaspberryPi(Plugin):
     def notes(self, read=hat.read_text) -> List[dict]:
         """What is set up and what the user may want to check, for the hardware overview."""
         found = hat.read_hat(read)
-        main = lauschkiste.common.cfghandler.get_handler('lauschkiste')
+        main = lauschkiste.common.config.get_handler('lauschkiste')
         configured = bootconfig.wanted({'plugins': main.getn('plugins', default=None) or {}}, {}).sound_card
         notes: List[dict] = []
         if found is not None and found.sound_card is not None:

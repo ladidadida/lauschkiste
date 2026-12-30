@@ -4,7 +4,7 @@ import logging
 import os
 import subprocess
 
-log = logging.getLogger('lauschkiste.common.gitstate')
+log = logging.getLogger('lauschkiste.gitstate')
 
 
 def get_git_state():

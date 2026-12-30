@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import ItemSelect from '../../item-select';
-import request from '../../../../../utils/request';
+import request from '../../../../../api/request';
 
 const SelectRadio = ({
   actionData,

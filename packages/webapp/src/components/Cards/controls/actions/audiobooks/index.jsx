@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import CommandSelector from '../../command-selector';
 import ItemSelect from '../../item-select';
-import request from '../../../../../utils/request';
+import request from '../../../../../api/request';
 import { getActionAndCommand } from '../../../utils';
 
 // A book of another source is `source/book`, a local one just its folder name.

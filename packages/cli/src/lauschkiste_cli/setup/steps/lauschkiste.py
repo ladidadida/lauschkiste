@@ -2,9 +2,9 @@
 
 from typing import List
 
-import lauschkiste.common.cfghandler
+import lauschkiste.common.config
 import lauschkiste.common.paths
-import lauschkiste.contract.plugins as plugins
+import lauschkiste.framework.plugins as plugins
 from lauschkiste_cli import plugin
 from lauschkiste_cli.environment import checkout, executable
 from lauschkiste_cli.setup.base import Context, Question, Step
@@ -216,7 +216,7 @@ class WebPortStep(Step):
         if web_port(ctx) == PUBLIC_PORT:
             cfg = ctx.load_config()
             cfg.setn('api', 'port', value=DEFAULT_PORT)
-            lauschkiste.common.cfghandler.write_yaml(cfg, str(ctx.config_path))
+            lauschkiste.common.config.write_yaml(cfg, str(ctx.config_path))
             if system.unit_active(SERVICE, user=True):
                 system.run('systemctl', '--user', 'restart', SERVICE)
         if system.exists(self.OLD_SYSCTL):

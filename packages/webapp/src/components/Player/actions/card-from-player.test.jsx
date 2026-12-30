@@ -3,10 +3,10 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, test, vi } from 'vitest';
 
 import PubSubContext from '../../../context/pubsub/context';
-import request from '../../../utils/request';
+import request from '../../../api/request';
 import CardFromPlayer from './card-from-player';
 
-vi.mock('../../../utils/request', () => ({ default: vi.fn(), requestErrorMessage: () => null }));
+vi.mock('../../../api/request', () => ({ default: vi.fn(), requestErrorMessage: () => null }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key) => key }) }));
 
 const context = { kind: 'audiobook', title: 'Pippi', action: 'audiobooks.play', args: { book: 'Pippi' } };

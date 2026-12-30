@@ -4,17 +4,13 @@ import { useTranslation } from 'react-i18next';
 import PlayerContext from '../../context/player/context';
 import { PLAYER_STATUS_TOPIC } from '../../config';
 import { playingKind } from './playback-context';
-import {
-  progressToTime,
-  timeToProgress,
-  toHHMMSS,
-} from '../../utils/utils';
+import { progressToTime, timeToProgress, toHHMMSS } from '../../utils/format';
 
 import Grid from '@mui/material/Grid';
 import Slider from '@mui/material/Slider';
 import Typography from '@mui/material/Typography';
 
-import request from '../../utils/request';
+import request from '../../api/request';
 
 const SeekBar = () => {
   const { t } = useTranslation();

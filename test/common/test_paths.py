@@ -1,7 +1,7 @@
 import pytest
 
 import lauschkiste.common.paths
-from lauschkiste.player.jingle import sound_path
+from lauschkiste.modules.jingle.module import sound_path
 
 
 @pytest.fixture

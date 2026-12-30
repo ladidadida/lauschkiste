@@ -11,8 +11,8 @@ from typing import Any, Callable, List, Literal, Optional, Protocol
 
 from pydantic import BaseModel, Field
 
-from lauschkiste.contract import ActionEntry, Plugin, event, query
-from lauschkiste.box.hardware import Claim
+from lauschkiste.framework import ActionEntry, Plugin, event, query
+from lauschkiste.modules.hardware.module import Claim
 
 from lauschkiste_plugin_peripherals import bq25895
 
@@ -233,9 +233,9 @@ class Battery(Plugin):
     title = 'Battery'
     caution = ('Experimental, hardly tested on real hardware. Wrong charger settings can overcharge a battery, which can '
                'catch fire: use a battery with a protection circuit and watch the first charges.')
-    interface_version = '1.3'
+    interface_version = '1.4'
     needs = ('i2c',)
-    requires = {'hardware': '>=2.0,<3'}
+    requires = {'hardware': '>=3.0,<4'}
     extras = ('battery',)
     settings = BatterySettings
 

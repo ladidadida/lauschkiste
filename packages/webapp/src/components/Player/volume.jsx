@@ -11,7 +11,7 @@ import VolumeUpIcon from '@mui/icons-material/VolumeUp';
 import { useTheme } from '@mui/material/styles';
 
 import PubSubContext from '../../context/pubsub/context';
-import request from '../../utils/request';
+import request from '../../api/request';
 import { VOLUME_LEVEL_TOPIC } from '../../config';
 
 const Volume = () => {

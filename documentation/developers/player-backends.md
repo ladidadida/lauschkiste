@@ -18,7 +18,7 @@ controls (pause, next, seek, volume) go to the active one. Switching stops the p
 
 ## The backend protocol
 
-`lauschkiste.player.backend.PlayerBackend` lists what a backend implements: transport (`play`, `pause`, `stop`,
+`lauschkiste.modules.player.backend.PlayerBackend` lists what a backend implements: transport (`play`, `pause`, `stop`,
 `next`, `prev`, `seek`, `toggle`, `shuffle`, `repeat`, `jump`, `stop_after_current`), content (`play_single`,
 `play_folder`, `play_files`), the second swipe (`is_second_swipe`, `play_second_swipe`), `playerstatus`,
 `playlistinfo`, `get_volume`/`set_volume` and `exit`.
@@ -43,7 +43,7 @@ controls (pause, next, seek, volume) go to the active one. Switching stops the p
 ## Library sources
 
 A catalog (a streaming service) is added to the library at `library.sources`, not through the
-player. A source implements `lauschkiste.content.library.module.LibrarySource`:
+player. A source implements `lauschkiste.modules.library.module.LibrarySource`:
 
 - `describe()` returns `{'id', 'label', 'views': [{'id', 'label', 'kind', 'content_types'}]}`; `kind: items` is a
   catalog list rendered with the shared album and track views.

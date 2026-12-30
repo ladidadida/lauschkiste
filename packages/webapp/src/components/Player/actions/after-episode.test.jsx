@@ -3,11 +3,11 @@ import userEvent from '@testing-library/user-event';
 import { expect, test, vi } from 'vitest';
 
 import PubSubContext from '../../../context/pubsub/context';
-import request from '../../../utils/request';
+import request from '../../../api/request';
 import AfterEpisode from './after-episode';
 import useAfterEpisode from './use-after-episode';
 
-vi.mock('../../../utils/request', () => ({ default: vi.fn() }));
+vi.mock('../../../api/request', () => ({ default: vi.fn() }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key) => key }) }));
 
 const Podcast = ({ id }) => {

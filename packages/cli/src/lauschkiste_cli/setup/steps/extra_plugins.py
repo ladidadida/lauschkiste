@@ -7,7 +7,7 @@ from typing import Dict, List, Optional
 import typer
 from packaging.requirements import InvalidRequirement, Requirement
 
-import lauschkiste.contract.plugins as plugins
+import lauschkiste.framework.plugins as plugins
 import lauschkiste.common.paths
 import lauschkiste.common.statefile
 from lauschkiste_cli import plugin

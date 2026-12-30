@@ -23,8 +23,8 @@ from typing import Any, Callable, Dict, List, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
-from lauschkiste.contract import ActionEntry, Plugin
-from lauschkiste.box.hardware import Claim
+from lauschkiste.framework import ActionEntry, Plugin
+from lauschkiste.modules.hardware.module import Claim
 
 from lauschkiste_plugin_peripherals.gpio import Pins, pin_field
 
@@ -180,9 +180,9 @@ class GpioControls(Plugin):
     name = 'gpio_controls'
     setup_kind = 'peripheral'
     title = 'Buttons, encoders, LED (GPIO)'
-    interface_version = '1.1'
+    interface_version = '1.2'
     needs = ('gpio',)
-    requires = {'hardware': '>=2.0,<3'}
+    requires = {'hardware': '>=3.0,<4'}
     extras = ('gpio',)
     settings = GpioControlsSettings
     pin_factory = None

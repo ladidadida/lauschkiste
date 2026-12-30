@@ -3,7 +3,7 @@ import {
   has,
 } from 'ramda';
 
-import commands from '../../commands';
+import commands from '../../api/endpoints';
 import { ACTIONS_MAP } from '../../config';
 
 const mapValuesToKeys = (command, args) => {

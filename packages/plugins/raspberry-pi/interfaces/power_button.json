@@ -1,7 +1,7 @@
 {
   "events": {},
   "extension_points": {},
-  "interface_version": "1.1",
+  "interface_version": "1.2",
   "kind": "plugin",
   "name": "power_button",
   "needs": [
@@ -10,6 +10,6 @@
   ],
   "operations": {},
   "requires": {
-    "hardware": ">=2.0,<3"
+    "hardware": ">=3.0,<4"
   }
 }

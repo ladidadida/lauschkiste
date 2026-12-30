@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { MenuItem, TextField, Typography } from '@mui/material';
 
 import AppSettingsContext from '../../../context/appsettings/context';
-import request from '../../../utils/request';
+import request from '../../../api/request';
 
 const LANGUAGES = ['auto', 'de', 'en'];
 

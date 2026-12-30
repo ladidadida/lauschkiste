@@ -21,7 +21,7 @@ import {
   Typography,
 } from '@mui/material';
 
-import request from '../../../utils/request';
+import request from '../../../api/request';
 import { pluginName } from '../../../utils/plugin-name';
 import CliHint from '../cli-hint';
 import { useRestart } from '../restart';

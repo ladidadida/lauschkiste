@@ -14,7 +14,7 @@ import Forward30RoundedIcon from '@mui/icons-material/Forward30Rounded';
 import Replay30RoundedIcon from '@mui/icons-material/Replay30Rounded';
 
 import PlayerContext from '../../context/player/context';
-import request from '../../utils/request';
+import request from '../../api/request';
 import { PLAYER_STATUS_TOPIC } from '../../config';
 import { playingKind } from './playback-context';
 

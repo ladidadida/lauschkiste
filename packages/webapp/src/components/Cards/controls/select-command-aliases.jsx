@@ -7,7 +7,7 @@ import {
 } from '@mui/material';
 
 import { ACTIONS_MAP } from '../../../config';
-import { useAvailableActions } from '../../../utils/available-actions';
+import { useAvailableActions } from '../../../api/available-actions';
 import { getActionAndCommand } from '../utils';
 
 const SelectCommandAliases = ({

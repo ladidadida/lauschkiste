@@ -14,6 +14,8 @@ from importlib import resources
 from pathlib import Path
 from typing import Optional, Union
 
+import lauschkiste.common.config
+
 ENV_PREFIX = 'LAUSCHKISTE_'
 HOME_ENV = ENV_PREFIX + 'HOME'
 CONFIG_FILE = 'lauschkiste.yaml'
@@ -87,3 +89,8 @@ def config_file() -> Path:
 def resource(*parts: str) -> Path:
     """A file shipped with the package (default settings, sounds, service templates)."""
     return Path(str(resources.files('lauschkiste').joinpath('resources', *parts)))
+
+
+def library_root() -> str:
+    """The library directory in use, from ``library.path`` of the loaded configuration."""
+    return str(library_dir(lauschkiste.common.config.get_handler('lauschkiste').getn('library', 'path', default=None)))

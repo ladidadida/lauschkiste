@@ -18,19 +18,22 @@ packages/          uv workspace members
   lauschkiste/     Python core application ("Lauschkiste core") — the daemon that runs on the Pi
     pyproject.toml Real [project] table (package=true), runtime dependencies, hatchling backend
     src/lauschkiste/   The installable package, grouped by what the code is for:
-                     contract/  the core/plugin framework (modules, operations, plugins, snapshots)
-                     api/       FastAPI bridge: routes from operations, WebSocket events, web app files
-                     common/    foundations used by everything: cfghandler (settings), paths, statefile,
-                                publishing (event bus), periodic (interval threads), loggingext, simplecolors, gitstate
-                     player/    the player module and its backends, plus volume, audio_output and jingle
-                     content/   what is played: library, audiobooks, podcasts/ and radio/ (module, models, feed or
-                                playlist, OPML), directories, cache, resume (continue lists), playlistgenerator
-                     box/       the box itself: hardware, input_devices, system, restart (restart or switched on), timers, time_limits, display, kiosk (module and the standard kiosk app)
-                     rfid/      cards and the reader module
-                     daemon.py, core_modules.py (the modules the daemon always starts), startup.py
+                     modules/   what Lauschkiste can do, one folder per core module, named like the module in the
+                                settings, the card actions and the API (the class is in module.py): player (with its
+                                backends), volume, jingle, library, audiobooks, podcasts, radio, playlists, cache, cards
+                                (which card does what), rfid (the readers), timers, time_limits, input, display, kiosk,
+                                hardware, system. Code only: the music is in LAUSCHKISTE_HOME
+                     framework/ the core/plugin framework (module base classes, operations, plugins, snapshots)
+                     web_server/ FastAPI: routes from operations, WebSocket events, web app files
+                     common/    helpers used by everything: config (settings files), paths, statefile (atomic state files),
+                                publishing (event bus), periodic (interval threads), logging_setup, simplecolors,
+                                gitstate, continue_listening and continue_hidden (positions and the "continue" list),
+                                search_services (asking several directories at once)
+                     daemon.py, core_modules.py (the modules the daemon always starts), runtime.py (start time, stop
+                     signal), fastapi_import.py (faster start on small boards)
                    What is platform-specific lives in plugins -- see documentation/developers/core-and-plugins.md.
     interfaces/    Interface snapshots of the framework contract and every core module, checked
-                   by test/contract/test_snapshots.py (see "Core and plugins" below)
+                   by test/framework/test_snapshots.py (see "Core and plugins" below)
   cli/             Distribution `lauschkiste` (the package users install; import package lauschkiste_cli,
                    the core is the distribution `lauschkiste-core`, import package lauschkiste): `lauschkiste` (start the daemon), `home`,
                    `plugin list|enable|disable|install`, `config get|set`, `update`, `setup` (machine setup steps in
@@ -46,15 +49,15 @@ shared/            LAUSCHKISTE_HOME when running from this checkout (set it to t
 site/              The documentation site (Starlight), built from documentation/ and published to GitHub Pages
 documentation/     Project docs: en/ and de/ (the guide for users and builders, English and German, same file names) and
                    developers/ (contributors, English only)
-test/              Python unit tests (pytest); folders mirror the code: common, box, content, player, rfid, api,
-                   contract, cli, plugins
+test/              Python unit tests (pytest); folders mirror the code: common, framework, modules/<name>, web_server,
+                   cli, plugins
 ci/                CI helper scripts: build_wheels.sh, test_install.sh (install.sh in a Debian
                    container)
 ```
 
 ## Architecture essentials
 
-- **Core and plugins** (`lauschkiste.contract`, design in `documentation/developers/core-and-plugins.md`):
+- **Core and plugins** (`lauschkiste.framework`, design in `documentation/developers/core-and-plugins.md`):
   every piece of functionality is a *module*: a `CoreModule` (always shipped, always running,
   listed in `lauschkiste/core_modules.py`) or a `Plugin` (separate package, found via the
   `lauschkiste.plugins` entry-point group, loaded only when listed under `plugins:` in lauschkiste.yaml).
@@ -68,7 +71,7 @@ ci/                CI helper scripts: build_wheels.sh, test_install.sh (install.
   `CONTRACT_VERSION`. Snapshots in `packages/lauschkiste/interfaces/` (and `interfaces/<plugin>.json` in bundled
   plugin packages) are compared in CI: a breaking change (removed/renamed operation or field,
   type change, protocol change) needs a major bump, an addition a minor bump. After bumping, run
-  `uv run python -m lauschkiste.contract.snapshots --update` and commit the snapshot.
+  `uv run python -m lauschkiste.framework.snapshots --update` and commit the snapshot.
 - **API**: the webapp talks to routes generated from the modules' operations (`/api/v1/player/*`,
   `/api/v1/settings`, `/api/v1/cards`, ... -- see `/docs` on the running daemon), plus
   `GET /api/v1/modules` (active modules, their operations/events, skipped plugins) and
@@ -83,9 +86,9 @@ ci/                CI helper scripts: build_wheels.sh, test_install.sh (install.
   connects there too as a plain WebSocket client.
 - **Player backend**: registered at the `player.backends` extension point, selected via
   `player.backend` config. Default is `local_audio` (decodes via PyAV, outputs via sounddevice/
-  PortAudio, no external process); other backends come from plugins. Backends implement `lauschkiste.player.backend.PlayerBackend`; the player module turns
-  their raw status into the typed `player.status` event (`lauschkiste.player.status.PlayerStatus`).
-- **Library** (`lauschkiste.content.library`): owns the music library -- file management, a SQLite index of
+  PortAudio, no external process); other backends come from plugins. Backends implement `lauschkiste.modules.player.backend.PlayerBackend`; the player module turns
+  their raw status into the typed `player.status` event (`lauschkiste.modules.player.status.PlayerStatus`).
+- **Library** (`lauschkiste.modules.library`): owns the music library -- file management, a SQLite index of
   tags/durations (`$LAUSCHKISTE_HOME/settings/library.sqlite`), cover art (`$LAUSCHKISTE_HOME/cache/covers`), and the
   `library.sources` extension point for further catalogs (streaming).
 - **Content and downloads**: `audiobooks`, `podcasts` and `radio` are core modules

@@ -6,19 +6,19 @@ import pytest
 
 pytest.importorskip('lauschkiste_plugin_rfid_readers', reason="the rfid-readers plugin package is not installed")
 
-import lauschkiste.common.cfghandler
+import lauschkiste.common.config
 import lauschkiste_plugin_rfid_readers
-from lauschkiste.box.hardware import Hardware
-from lauschkiste.common.cfghandler import ConfigHandler
-from lauschkiste.contract.manager import ModuleManager, discover_plugins
+from lauschkiste.modules.hardware.module import Hardware
+from lauschkiste.common.config import ConfigHandler
+from lauschkiste.framework.manager import ModuleManager, discover_plugins
 from lauschkiste.common.publishing.bus import EventBus
-from lauschkiste.rfid.cards import Cards
-from lauschkiste.rfid.reader import Rfid
+from lauschkiste.modules.cards.module import Cards
+from lauschkiste.modules.rfid.module import Rfid
 
 
 @pytest.fixture
 def start(tmp_path):
-    main = lauschkiste.common.cfghandler.get_handler('lauschkiste')
+    main = lauschkiste.common.config.get_handler('lauschkiste')
     main.config_dict({})
     (tmp_path / 'rfid.yaml').write_text("rfid:\n  readers: {}\n")
     managers = []
@@ -77,7 +77,7 @@ def test_rc522_uses_the_usual_wiring_when_the_settings_name_none(monkeypatch, gi
     from lauschkiste_plugin_rfid_readers.rc522_spi import rc522_spi
     config = {'pin_irq': 24, **given}
     monkeypatch.setattr(rc522_spi.pirc522, 'RFID', Mock())
-    readers = lauschkiste.common.cfghandler.get_handler('rfid')
+    readers = lauschkiste.common.config.get_handler('rfid')
     readers.config_dict({'rfid': {'readers': {'one': {'config': config}}}})
     try:
         assert rc522_spi.claims(config)[0]['resource'] == f'spi{bus}'

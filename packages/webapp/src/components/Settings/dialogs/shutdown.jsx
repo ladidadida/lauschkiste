@@ -9,7 +9,7 @@ import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
 import Snackbar from '@mui/material/Snackbar';
 
-import request from '../../../utils/request';
+import request from '../../../api/request';
 
 export default function ShutDownDialog() {
   const { t } = useTranslation();

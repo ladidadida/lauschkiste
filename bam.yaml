@@ -202,7 +202,7 @@ tasks:
 
   build:
     # Builds the webapp's production bundle into packages/webapp/build/, which
-    # lauschkiste.api.webapp_static serves directly on :5556 (see fastapi_server.py) -- so after
+    # lauschkiste.web_server.webapp_static serves directly on :5556 (see web_server/server.py) -- so after
     # this, `uv run lauschkiste` alone (no separate `npm start`) gives you the full app, API +
     # UI, on one port. No hot-reload though: re-run this after webapp changes; for active
     # frontend development, `cd packages/webapp && npm run dev` is still the right tool.

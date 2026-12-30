@@ -15,7 +15,7 @@ from typing import List, Optional
 from pydantic import BaseModel, Field
 
 import lauschkiste.common.paths
-from lauschkiste.contract import Plugin, query
+from lauschkiste.framework import Plugin, query
 from lauschkiste_plugin_audiobookshelf.provider import AudiobookshelfProvider
 from lauschkiste_plugin_audiobookshelf.source import COVER_ROUTE, SCHEME, AudiobookshelfSource
 
@@ -48,8 +48,8 @@ class Audiobookshelf(Plugin):
 
     name = 'audiobookshelf'
     title = 'Audiobookshelf'
-    interface_version = '1.3'
-    requires = {'audiobooks': '>=5.0,<6', 'player': '>=8.0,<9', 'cache': '>=1.0,<2'}
+    interface_version = '1.4'
+    requires = {'audiobooks': '>=5.0,<6', 'player': '>=8.0,<9', 'cache': '>=2.0,<3'}
     settings = AudiobookshelfSettings
 
     def __init__(self):

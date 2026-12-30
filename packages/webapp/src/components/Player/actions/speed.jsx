@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Button, Menu, MenuItem } from '@mui/material';
 
-import request from '../../../utils/request';
+import request from '../../../api/request';
 
 const SPEEDS = [0.75, 0.9, 1, 1.1, 1.25, 1.5];
 

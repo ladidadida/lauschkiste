@@ -12,7 +12,7 @@ import {
   Typography,
 } from '@mui/material';
 
-import { useActionCatalog } from '../../../utils/available-actions';
+import { useActionCatalog } from '../../../api/available-actions';
 import Field from './field';
 
 const NONE = '__none__';

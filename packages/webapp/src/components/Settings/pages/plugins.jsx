@@ -22,7 +22,7 @@ import {
 
 import SettingsIcon from '@mui/icons-material/Settings';
 
-import request from '../../../utils/request';
+import request from '../../../api/request';
 import { pluginName } from '../../../utils/plugin-name';
 import ModuleSettings from '../form/module-settings';
 import { useRestart } from '../restart';

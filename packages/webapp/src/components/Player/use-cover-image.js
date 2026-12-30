@@ -1,8 +1,8 @@
 import { useContext, useEffect, useState } from 'react';
 
 import AppSettingsContext from '../../context/appsettings/context';
-import request from '../../utils/request';
-import { coverSrc } from '../../utils/utils';
+import request from '../../api/request';
+import { coverSrc } from '../../utils/albums';
 
 const FADE = 'linear-gradient(to bottom, rgba(18, 18, 18, 0.5), rgba(18, 18, 18, 1))';
 

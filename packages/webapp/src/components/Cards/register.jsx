@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import PubSubContext from '../../context/pubsub/context';
 import { CARD_DETECTED_TOPIC } from '../../config';
 import CardsForm from './form';
-import request from '../../utils/request';
+import request from '../../api/request';
 import { useLocation } from 'react-router-dom';
 
 const CardsRegister = () => {

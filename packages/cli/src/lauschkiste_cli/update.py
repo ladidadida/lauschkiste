@@ -18,7 +18,7 @@ from packaging.utils import canonicalize_name
 from packaging.version import Version
 
 import lauschkiste.common.paths
-from lauschkiste.contract.plugins import find_uv
+from lauschkiste.framework.plugins import find_uv
 from lauschkiste_cli import plugin
 from lauschkiste_cli.environment import DEFAULT_REPO, checkout, executable
 from lauschkiste_cli.setup.base import Context

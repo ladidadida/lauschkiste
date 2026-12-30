@@ -21,7 +21,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
 import SearchIcon from '@mui/icons-material/Search';
 
-import request from '../../../utils/request';
+import request from '../../../api/request';
 import { LOCAL_LIBRARY_SOURCE } from '../../../config';
 
 const MIN_LENGTH = 2;

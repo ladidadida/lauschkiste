@@ -9,7 +9,7 @@ import {
 } from '@mui/material';
 
 import AppSettingsContext from '../../../context/appsettings/context';
-import request from '../../../utils/request';
+import request from '../../../api/request';
 
 // A switch for one boolean web app setting; `name` is the setting and the key below `texts` in the translations.
 const AppSwitch = ({ name, texts = 'settings.general' }) => {

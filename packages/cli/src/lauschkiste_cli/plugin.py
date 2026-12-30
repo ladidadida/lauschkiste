@@ -7,8 +7,8 @@ from typing import List, Optional
 
 import typer
 
-import lauschkiste.common.cfghandler
-import lauschkiste.contract.plugins as plugins
+import lauschkiste.common.config
+import lauschkiste.framework.plugins as plugins
 import lauschkiste.common.paths
 
 app = typer.Typer(help="Manage plugins.", no_args_is_help=True)
@@ -19,10 +19,10 @@ ConfOption = typer.Option(None, "-c", "--conf", envvar=lauschkiste.common.paths.
 
 def _config(conf: Optional[Path]):
     path = conf or lauschkiste.common.paths.config_file()
-    lauschkiste.common.cfghandler.ensure_default_config(
+    lauschkiste.common.config.ensure_default_config(
         str(path), str(lauschkiste.common.paths.resource('default-settings', 'lauschkiste.default.yaml')))
-    cfg = lauschkiste.common.cfghandler.ConfigHandler('plugin-cli')
-    lauschkiste.common.cfghandler.load_yaml(cfg, str(path))
+    cfg = lauschkiste.common.config.ConfigHandler('plugin-cli')
+    lauschkiste.common.config.load_yaml(cfg, str(path))
     return cfg, path
 
 
@@ -70,7 +70,7 @@ def rename_in_config(path: Path, renamed: dict) -> List[str]:
         settings = enabled.pop(old)
         enabled.setdefault(renamed[old], settings)
     if found:
-        lauschkiste.common.cfghandler.write_yaml(cfg, str(path))
+        lauschkiste.common.config.write_yaml(cfg, str(path))
     return found
 
 
@@ -85,7 +85,7 @@ def add_to_config(path: Path, names: List[str]) -> List[str]:
     for name in added:
         cfg.setndefault('plugins', name, value={})
     if added:
-        lauschkiste.common.cfghandler.write_yaml(cfg, str(path))
+        lauschkiste.common.config.write_yaml(cfg, str(path))
     return added
 
 
@@ -99,7 +99,7 @@ def remove_from_config(path: Path, names: List[str]) -> List[str]:
     if removed:
         if not enabled:
             cfg['plugins'] = {}
-        lauschkiste.common.cfghandler.write_yaml(cfg, str(path))
+        lauschkiste.common.config.write_yaml(cfg, str(path))
     return removed
 
 
@@ -162,7 +162,7 @@ def disable(name: str, conf: Optional[Path] = ConfOption) -> None:
     del enabled[name]
     if not enabled:
         cfg['plugins'] = {}
-    lauschkiste.common.cfghandler.write_yaml(cfg, str(path))
+    lauschkiste.common.config.write_yaml(cfg, str(path))
     typer.echo(f"Disabled '{name}' in {path}. Restart Lauschkiste to unload it.")
 
 

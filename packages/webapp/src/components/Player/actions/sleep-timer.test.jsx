@@ -3,10 +3,10 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, test, vi } from 'vitest';
 
 import PubSubContext from '../../../context/pubsub/context';
-import request from '../../../utils/request';
+import request from '../../../api/request';
 import SleepTimer from './sleep-timer';
 
-vi.mock('../../../utils/request', () => ({ default: vi.fn() }));
+vi.mock('../../../api/request', () => ({ default: vi.fn() }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key, o = {}) => (o.count ? `${key}:${o.count}` : key) }) }));
 
 const idle = [

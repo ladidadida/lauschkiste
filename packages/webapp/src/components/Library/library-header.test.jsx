@@ -4,10 +4,10 @@ import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import PubSubContext from '../../context/pubsub/context';
-import { refreshLibrary } from '../../utils/library-api';
+import { refreshLibrary } from '../../api/library';
 import LibraryHeader, { activeTabAndView } from './library-header';
 
-vi.mock('../../utils/library-api', () => ({ refreshLibrary: vi.fn() }));
+vi.mock('../../api/library', () => ({ refreshLibrary: vi.fn() }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key) => key }) }));
 
 const renderHeader = (state = {}) => render(

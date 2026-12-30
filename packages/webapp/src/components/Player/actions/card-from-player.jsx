@@ -19,7 +19,7 @@ import {
 import NfcIcon from '@mui/icons-material/Nfc';
 
 import PubSubContext from '../../../context/pubsub/context';
-import request, { requestErrorMessage } from '../../../utils/request';
+import request, { requestErrorMessage } from '../../../api/request';
 import { AFTER_EPISODE, CARD_DETECTED_TOPIC } from '../../../config';
 
 const LEARN_SECONDS = 60;

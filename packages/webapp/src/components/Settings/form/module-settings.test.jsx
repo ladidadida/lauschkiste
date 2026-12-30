@@ -2,11 +2,11 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, test, vi } from 'vitest';
 
-import request from '../../../utils/request';
+import request from '../../../api/request';
 import { RestartProvider } from '../restart';
 import ModuleSettings from './module-settings';
 
-vi.mock('../../../utils/request', () => ({ default: vi.fn(), requestErrorMessage: (e) => e?.message }));
+vi.mock('../../../api/request', () => ({ default: vi.fn(), requestErrorMessage: (e) => e?.message }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key, options = {}) => options.defaultValue ?? key }),
 }));

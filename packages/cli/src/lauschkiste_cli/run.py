@@ -4,17 +4,17 @@ from typing import Optional
 
 import typer
 
-import lauschkiste.common.cfghandler
+import lauschkiste.common.config
 import lauschkiste.common.paths
 import lauschkiste.common.statefile
-from lauschkiste.common import loggingext
+from lauschkiste.common import logging_setup
 
 
 def configured_log_files(conf: Path) -> str:
     """``system.log_files`` of the configuration file, read before the configuration itself is loaded."""
     system = lauschkiste.common.statefile.read_yaml(Path(conf)).get('system')
     value = system.get('log_files') if isinstance(system, dict) else None
-    return value if value in ('off', 'errors', 'all') else loggingext.DEFAULT_LOG_FILES
+    return value if value in ('off', 'errors', 'all') else logging_setup.DEFAULT_LOG_FILES
 
 def run(
     conf: Optional[Path] = typer.Option(
@@ -59,22 +59,21 @@ def run(
     logger_conf = logger_conf or lauschkiste.common.paths.settings_dir() / 'logger.yaml'
 
     if verbose:
-        logger = loggingext.configure_default({1: logging.INFO, 2: logging.DEBUG}[min(verbose, 2)],
+        logger = logging_setup.configure_default({1: logging.INFO, 2: logging.DEBUG}[min(verbose, 2)],
                                                with_publisher=True)
         if verbose < 3:
-            loggingext.configure_default(logging.ERROR, name='lauschkiste.plugin.call', with_publisher=True)
+            logging_setup.configure_default(logging.ERROR, name='lauschkiste.plugin.call', with_publisher=True)
     elif quiet:
-        logger = loggingext.configure_default({1: logging.ERROR, 2: logging.CRITICAL}[min(quiet, 2)],
+        logger = logging_setup.configure_default({1: logging.ERROR, 2: logging.CRITICAL}[min(quiet, 2)],
                                                with_publisher=True)
     else:
-        lauschkiste.common.cfghandler.ensure_default_config(
+        lauschkiste.common.config.ensure_default_config(
             str(logger_conf), str(lauschkiste.common.paths.resource('default-settings', 'logger.default.yaml')))
-        logger = loggingext.configure_from_file(str(logger_conf), configured_log_files(conf))
+        logger = logging_setup.configure_from_file(str(logger_conf), configured_log_files(conf))
 
     logger.info(f"Home '{lauschkiste.common.paths.home()}', configuration file '{conf}'")
-    from lauschkiste.startup import import_fastapi
+    from lauschkiste.fastapi_import import import_fastapi
     import_fastapi()
-    from lauschkiste.daemon import get_daemon  # heavy (web server); only `run` needs it
+    from lauschkiste.daemon import Daemon  # heavy (web server); only `run` needs it
 
-    daemon = get_daemon(str(conf), artifacts)
-    daemon.run()
+    Daemon(str(conf), artifacts).run()

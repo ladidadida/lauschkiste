@@ -1,11 +1,15 @@
 from typing import List
 
 from lauschkiste_cli.setup.base import Step
+from lauschkiste_cli.setup.steps.audio import AudioStep
+from lauschkiste_cli.setup.steps.autohotspot import AutohotspotStep
+from lauschkiste_cli.setup.steps.bluetooth import BluetoothStep
 from lauschkiste_cli.setup.steps.device import DeviceStep
 from lauschkiste_cli.setup.steps.extra_plugins import ExtraPluginsStep
-from lauschkiste_cli.setup.steps.extras import AudioStep, AutohotspotStep, BluetoothStep, KioskStep, SambaStep
+from lauschkiste_cli.setup.steps.kiosk import KioskStep
 from lauschkiste_cli.setup.steps.lauschkiste import PluginsStep, RfidStep, ServiceStep, WebPortStep
 from lauschkiste_cli.setup.steps.peripherals import PeripheralOptionsStep, PeripheralsStep
+from lauschkiste_cli.setup.steps.samba import SambaStep
 from lauschkiste_cli.setup.steps.system import PackagesStep, WelcomeStep
 
 

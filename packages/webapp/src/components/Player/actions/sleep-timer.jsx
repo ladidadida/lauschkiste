@@ -22,7 +22,7 @@ import BedtimeOutlinedIcon from '@mui/icons-material/BedtimeOutlined';
 
 import { Countdown } from '../../general';
 import PubSubContext from '../../../context/pubsub/context';
-import request from '../../../utils/request';
+import request from '../../../api/request';
 import { TIMERS_TOPIC } from '../../../config';
 
 const MINUTES = [15, 30, 45, 60, 90];

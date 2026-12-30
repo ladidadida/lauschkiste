@@ -6,8 +6,8 @@ import pytest
 pytest.importorskip('lauschkiste_plugin_phone_audio', reason="the phone_audio plugin package is not installed")
 
 import lauschkiste.common.paths
-from lauschkiste.contract import OperationError
-from lauschkiste.player.coordinator import PlayerCoordinator
+from lauschkiste.framework import OperationError
+from lauschkiste.modules.player.coordinator import PlayerCoordinator
 from lauschkiste_plugin_phone_audio import AUDIO_SOURCE_UUID, CONNECT_SOUND, PhoneAudio
 from lauschkiste_plugin_phone_audio.bluez import ADAPTER, CONTROL, DEVICE, PLAYER, TRANSPORT, Bluez, BluezError
 

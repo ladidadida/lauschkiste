@@ -2,8 +2,8 @@
 
 from typing import Optional
 
-from lauschkiste.content.cache import CacheFile, CachePlan
-from lauschkiste.contract import OperationError
+from lauschkiste.modules.cache import CacheFile, CachePlan
+from lauschkiste.framework import OperationError
 from lauschkiste_plugin_audiobookshelf.client import AudiobookshelfError
 
 

@@ -7,7 +7,7 @@ from typing import Any, Callable, ClassVar, Dict, List, Optional, Sequence, Tupl
 import typer
 from ruamel.yaml import YAML
 
-import lauschkiste.common.cfghandler
+import lauschkiste.common.config
 import lauschkiste.common.paths
 from lauschkiste_cli.setup.system import System
 
@@ -50,11 +50,11 @@ class Context:
     def answer(self, key: str, default: Any = None) -> Any:
         return self.answers.get(key, default)
 
-    def load_config(self) -> lauschkiste.common.cfghandler.ConfigHandler:
-        lauschkiste.common.cfghandler.ensure_default_config(
+    def load_config(self) -> lauschkiste.common.config.ConfigHandler:
+        lauschkiste.common.config.ensure_default_config(
             str(self.config_path), str(lauschkiste.common.paths.resource('default-settings', 'lauschkiste.default.yaml')))
-        cfg = lauschkiste.common.cfghandler.ConfigHandler('setup')
-        lauschkiste.common.cfghandler.load_yaml(cfg, str(self.config_path))
+        cfg = lauschkiste.common.config.ConfigHandler('setup')
+        lauschkiste.common.config.load_yaml(cfg, str(self.config_path))
         return cfg
 
     def device_name(self) -> Optional[str]:

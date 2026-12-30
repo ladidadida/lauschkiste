@@ -7,7 +7,7 @@
 **An open-source RFID audio player for kids.** Put a card on the box and music or an audiobook
 starts. Made for the Raspberry Pi, runs on any Linux computer, managed from any browser.
 
-[![Python checks and tests](https://github.com/ladidadida/lauschkiste/actions/workflows/pythonpackage_future3.yml/badge.svg?branch=main)](https://github.com/ladidadida/lauschkiste/actions/workflows/pythonpackage_future3.yml)
+[![Python checks and tests](https://github.com/ladidadida/lauschkiste/actions/workflows/python.yml/badge.svg?branch=main)](https://github.com/ladidadida/lauschkiste/actions/workflows/python.yml)
 [![Wheels and install](https://github.com/ladidadida/lauschkiste/actions/workflows/wheels.yml/badge.svg?branch=main)](https://github.com/ladidadida/lauschkiste/actions/workflows/wheels.yml)
 
 *Lauschkiste* is German: *lauschen* means to listen closely, *die Kiste* is the box.

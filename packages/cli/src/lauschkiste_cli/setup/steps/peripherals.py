@@ -3,8 +3,8 @@
 import typing
 from typing import Any, Dict, List, Optional, Tuple
 
-import lauschkiste.common.cfghandler
-import lauschkiste.contract.plugins as plugins
+import lauschkiste.common.config
+import lauschkiste.framework.plugins as plugins
 from lauschkiste_cli import plugin
 from lauschkiste_cli.setup.base import Context, Question, Step
 from lauschkiste_cli.setup.steps import device, extra_plugins
@@ -162,4 +162,4 @@ class PeripheralOptionsStep(Step):
         for name, key, value in self._answers(ctx):
             cfg.setndefault('plugins', name, value={})
             cfg.setn('plugins', name, key, value=value)
-        lauschkiste.common.cfghandler.write_yaml(cfg, str(ctx.config_path))
+        lauschkiste.common.config.write_yaml(cfg, str(ctx.config_path))

@@ -4,7 +4,7 @@ import pytest
 import typer
 
 import lauschkiste.common.paths
-import lauschkiste.contract.plugins as plugins
+import lauschkiste.framework.plugins as plugins
 from lauschkiste_cli import plugin, update
 
 

@@ -11,7 +11,7 @@ import Typography from '@mui/material/Typography';
 import { useTheme } from '@mui/material/styles';
 
 import Header from '../Header';
-import request from '../../utils/request';
+import request from '../../api/request';
 
 const CardsOverview = () => {
   const navigate = useNavigate();

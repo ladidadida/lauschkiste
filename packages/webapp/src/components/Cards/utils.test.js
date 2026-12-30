@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 
-import commands from '../../commands';
+import commands from '../../api/endpoints';
 import {
   buildActionData,
   buildCardEntry,

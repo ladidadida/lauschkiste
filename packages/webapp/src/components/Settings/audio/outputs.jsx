@@ -11,7 +11,7 @@ import {
   Typography,
 } from '@mui/material';
 
-import request from '../../../utils/request';
+import request from '../../../api/request';
 
 const Outputs = () => {
   const { t } = useTranslation();

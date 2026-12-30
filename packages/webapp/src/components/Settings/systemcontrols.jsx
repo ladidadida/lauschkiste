@@ -12,7 +12,7 @@ import RebootDialog from './dialogs/reboot';
 import ShutDownDialog from './dialogs/shutdown';
 import { useEffect, useState } from 'react';
 
-import request from '../../utils/request';
+import request from '../../api/request';
 
 // Only shown with a device plugin that can power the machine off, which can shut the box down and reboot it.
 const SystemControls = () => {

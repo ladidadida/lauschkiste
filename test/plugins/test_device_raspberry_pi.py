@@ -3,11 +3,11 @@ from unittest.mock import Mock
 
 import pytest
 
-import lauschkiste.common.cfghandler
+import lauschkiste.common.config
 import lauschkiste_plugin_device_raspberry_pi as device_plugin
-from lauschkiste.common.cfghandler import ConfigHandler
-from lauschkiste.contract.manager import ModuleManager
-from lauschkiste.box.hardware import Hardware
+from lauschkiste.common.config import ConfigHandler
+from lauschkiste.framework.manager import ModuleManager
+from lauschkiste.modules.hardware.module import Hardware
 from lauschkiste.common.publishing.bus import EventBus
 from lauschkiste_plugin_device_raspberry_pi import bootconfig, pins
 from lauschkiste_plugin_device_raspberry_pi.health import parse_throttled
@@ -15,9 +15,9 @@ from lauschkiste_plugin_device_raspberry_pi.health import parse_throttled
 
 @pytest.fixture(autouse=True)
 def clean():
-    lauschkiste.common.cfghandler.get_handler('lauschkiste').config_dict({})
+    lauschkiste.common.config.get_handler('lauschkiste').config_dict({})
     yield
-    lauschkiste.common.cfghandler.get_handler('lauschkiste').config_dict({})
+    lauschkiste.common.config.get_handler('lauschkiste').config_dict({})
 
 
 def start(settings):
@@ -117,7 +117,7 @@ def test_notes_tell_what_is_set_up_and_what_to_check(monkeypatch):
     plugin = device_plugin.DeviceRaspberryPi()
     monkeypatch.setattr(plugin, 'boot_pending', lambda: [])
     files = {hat.HAT_DIR + 'vendor': 'HiFiBerry\x00', hat.HAT_DIR + 'product': 'DAC+\x00'}
-    handler = lauschkiste.common.cfghandler.get_handler('lauschkiste')
+    handler = lauschkiste.common.config.get_handler('lauschkiste')
 
     handler.config_dict({'plugins': {'device_raspberry_pi': {}}})
     (note,) = plugin.notes(files.get)

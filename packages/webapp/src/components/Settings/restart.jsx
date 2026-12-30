@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Alert, Button, CircularProgress } from '@mui/material';
 
-import request from '../../utils/request';
+import request from '../../api/request';
 
 const RestartContext = createContext({ refresh: () => {} });
 

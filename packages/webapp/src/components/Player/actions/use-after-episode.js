@@ -2,7 +2,7 @@ import { useContext, useEffect, useState } from 'react';
 
 import PubSubContext from '../../../context/pubsub/context';
 import { PODCASTS_TOPIC } from '../../../config';
-import request from '../../../utils/request';
+import request from '../../../api/request';
 
 // What plays when an episode of `podcast` (an id, or undefined) has ended, and a function to change it.
 const useAfterEpisode = (podcast) => {

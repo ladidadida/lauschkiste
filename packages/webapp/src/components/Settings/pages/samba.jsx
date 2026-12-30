@@ -18,7 +18,7 @@ import {
   Typography,
 } from '@mui/material';
 
-import request, { requestErrorMessage } from '../../../utils/request';
+import request, { requestErrorMessage } from '../../../api/request';
 import CliHint from '../cli-hint';
 
 const MIN_PASSWORD = 8;

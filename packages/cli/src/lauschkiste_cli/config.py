@@ -7,8 +7,8 @@ from typing import Optional
 import typer
 from ruamel.yaml import YAML, YAMLError
 
-import lauschkiste.common.cfghandler
-from lauschkiste.contract.secrets import SecretStore, secrets_path
+import lauschkiste.common.config
+from lauschkiste.framework.secrets import SecretStore, secrets_path
 from lauschkiste_cli.plugin import ConfOption, _config
 
 app = typer.Typer(help="Read and change single settings.", no_args_is_help=True)
@@ -85,5 +85,5 @@ def set_setting(key: str = typer.Argument(..., help="e.g. library.path"),
         typer.echo(f"{key} is a section; set one of its settings, e.g. {key}.<name>", err=True)
         raise typer.Exit(1)
     cfg.setn(*keys, value=parsed)
-    lauschkiste.common.cfghandler.write_yaml(cfg, str(path))
+    lauschkiste.common.config.write_yaml(cfg, str(path))
     typer.echo(f"{key}: {_dump(parsed)}")

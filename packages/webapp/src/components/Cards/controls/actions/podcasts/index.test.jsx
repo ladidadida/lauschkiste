@@ -3,11 +3,11 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, test, vi } from 'vitest';
 
-import request from '../../../../../utils/request';
+import request from '../../../../../api/request';
 import { buildActionData, buildCardEntry } from '../../../utils';
 import SelectPodcasts from './index';
 
-vi.mock('../../../../../utils/request', () => ({ default: vi.fn() }));
+vi.mock('../../../../../api/request', () => ({ default: vi.fn() }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key) => key }) }));
 
 const P = 'cards.controls.actions.podcasts';

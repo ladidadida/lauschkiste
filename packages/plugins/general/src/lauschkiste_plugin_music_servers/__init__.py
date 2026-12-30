@@ -17,7 +17,7 @@ from typing import Any, Optional
 
 from pydantic import BaseModel, Field
 
-from lauschkiste.contract import Plugin, query
+from lauschkiste.framework import Plugin, query
 from lauschkiste_plugin_music_servers.jellyfin import JellyfinClient
 from lauschkiste_plugin_music_servers.opensubsonic import OpenSubsonicClient
 from lauschkiste_plugin_music_servers.source import MusicServerSource

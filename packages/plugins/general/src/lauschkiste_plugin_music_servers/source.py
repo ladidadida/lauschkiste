@@ -9,7 +9,7 @@ from urllib.parse import quote, unquote
 
 import requests
 
-from lauschkiste.contract import OperationError
+from lauschkiste.framework import OperationError
 
 logger = logging.getLogger('lauschkiste.music_servers')
 

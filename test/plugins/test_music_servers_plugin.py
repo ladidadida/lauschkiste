@@ -10,12 +10,12 @@ import requests
 
 pytest.importorskip('lauschkiste_plugin_music_servers', reason="the music servers plugin package is not installed")
 
-from lauschkiste.common.cfghandler import ConfigHandler
+from lauschkiste.common.config import ConfigHandler
 from lauschkiste.common.publishing.bus import EventBus
-from lauschkiste.content.library.module import Library
-from lauschkiste.contract import OperationError
-from lauschkiste.contract.manager import ModuleManager
-from lauschkiste.player.module import Player
+from lauschkiste.modules.library.module import Library
+from lauschkiste.framework import OperationError
+from lauschkiste.framework.manager import ModuleManager
+from lauschkiste.modules.player.module import Player
 from lauschkiste_plugin_music_servers import Jellyfin, OpenSubsonic
 from lauschkiste_plugin_music_servers.jellyfin import JellyfinClient
 from lauschkiste_plugin_music_servers.opensubsonic import OpenSubsonicClient

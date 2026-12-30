@@ -14,8 +14,8 @@ import {
 import QueueMusicIcon from '@mui/icons-material/QueueMusic';
 import VolumeUpIcon from '@mui/icons-material/VolumeUp';
 
-import request from '../../../utils/request';
-import { toHHMMSS } from '../../../utils/utils';
+import request from '../../../api/request';
+import { toHHMMSS } from '../../../utils/format';
 
 // "Up next": the queue (songs or chapters); tap an entry to play it.
 const Queue = ({ kind, position, length }) => {

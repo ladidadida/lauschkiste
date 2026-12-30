@@ -36,14 +36,14 @@ handlers:
     mode: w
   publisher:
     # Publishes logging messages via the PublishServer
-    "()": lauschkiste.common.loggingext.PubStreamHandler
+    "()": lauschkiste.common.logging_setup.PubStreamHandler
     level: WARNING
     formatter: base
 filters:
   colorize:
     # This filter adds all colors from simplecolors by using %(colorname)c or {colorname} in formatter string
     # It also adds the keyword {levelnameColored} which auto-colors the levelname depending on severity
-    "()": lauschkiste.common.loggingext.ColorFilter
+    "()": lauschkiste.common.logging_setup.ColorFilter
     enable: True
     color_levelname: True
 loggers:

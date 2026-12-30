@@ -16,10 +16,12 @@ from typing import Callable, List, Optional, Tuple
 import typer
 
 import lauschkiste.common.paths
-from lauschkiste.contract.plugins import find_uv
+from lauschkiste.framework.plugins import find_uv
 from lauschkiste_cli.environment import checkout
 from lauschkiste_cli.setup import samba
-from lauschkiste_cli.setup.steps import extras, lauschkiste as lauschkiste_steps, system as system_steps
+from lauschkiste_cli.setup.steps import lauschkiste as lauschkiste_steps, system as system_steps
+from lauschkiste_cli.setup.steps.bluetooth import BluetoothStep
+from lauschkiste_cli.setup.steps.kiosk import KioskStep
 from lauschkiste_cli.setup.system import System
 
 PROFILE_MARKER = '# lauschkiste (added by install.sh)'
@@ -109,16 +111,16 @@ def _file_actions(system: System) -> List[Action]:
     actions: List[Action] = []
     for path, text in ((lauschkiste_steps.WebPortStep.OLD_SYSCTL, 'remove the old port setting'),
                        (system_steps.WelcomeStep.TARGET, 'remove the login message'),
-                       (extras.BluetoothStep.REALTIME, 'remove the priority of the sound server'),
-                       (extras.BluetoothStep.LOGIN_LIMITS, 'remove the priority of the sound server at login'),
-                       (extras.KioskStep.LOADING, 'remove the loading page of the kiosk')):
+                       (BluetoothStep.REALTIME, 'remove the priority of the sound server'),
+                       (BluetoothStep.LOGIN_LIMITS, 'remove the priority of the sound server at login'),
+                       (KioskStep.LOADING, 'remove the loading page of the kiosk')):
         if system.exists(path):
             actions.append(Action(text, lambda p=path: system.remove(p, root=True)))
-    for path in (extras.BluetoothStep.WIREPLUMBER, extras.BluetoothStep.WIREPLUMBER_04,
-                 extras.BluetoothStep.WIREPLUMBER_SCRIPT, extras.BluetoothStep.WIREPLUMBER_04_SCRIPT):
+    for path in (BluetoothStep.WIREPLUMBER, BluetoothStep.WIREPLUMBER_04,
+                 BluetoothStep.WIREPLUMBER_SCRIPT, BluetoothStep.WIREPLUMBER_04_SCRIPT):
         if system.exists(path):
             actions.append(Action('remove the Bluetooth settings of the sound server', partial(system.remove, path)))
-    kiosk = extras.KioskStep
+    kiosk = KioskStep
     for path in ('/etc/chromium.d/01-disable-update-check',
                  '/etc/chromium-browser/customizations/01-disable-update-check'):
         if has_marker(system, path, kiosk.MARKER):
@@ -131,7 +133,7 @@ BOOT_MARKER = '## Lauschkiste Boot Config'
 
 def _block_actions(system: System) -> List[Action]:
     """Blocks Lauschkiste added to files that belong to the system or the user."""
-    kiosk = extras.KioskStep
+    kiosk = KioskStep
     boot_config = str(system.boot_file('config.txt'))
     blocks = [(kiosk.BASHRC, kiosk.MARKER, False, f'remove the kiosk mode from {kiosk.BASHRC}'),
               (kiosk.AUTOSTART, kiosk.MARKER, True, f'remove the kiosk mode from {kiosk.AUTOSTART}'),

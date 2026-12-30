@@ -44,7 +44,7 @@ name, which is also where its settings live:
 
 ```python
 from pathlib import Path
-from lauschkiste.contract import Plugin
+from lauschkiste.framework import Plugin
 
 
 class MyKioskApp(Plugin):

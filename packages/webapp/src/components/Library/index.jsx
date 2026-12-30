@@ -5,7 +5,7 @@ import {
   useLocation,
 } from 'react-router-dom';
 
-import LibraryLists from './lists';
+import LibraryLists from './library-routes';
 import { activeTabAndView } from './library-header';
 
 const storedView = () => {

@@ -15,7 +15,7 @@ import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
 
 import PubSubContext from '../../../context/pubsub/context';
 import { KIOSK_TOPIC } from '../../../config';
-import request from '../../../utils/request';
+import request from '../../../api/request';
 import Outputs from '../audio/outputs';
 import CliHint from '../cli-hint';
 import ModuleSettings from '../form/module-settings';

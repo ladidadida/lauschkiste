@@ -28,7 +28,7 @@ uv run lauschkiste                   # run it from the checkout
 - Python: [PEP 8](https://www.python.org/dev/peps/pep-0008/), line length 127; names in English.
 - Files and folders are lower case; words are separated with an underscore in Python packages.
 - New behaviour comes with tests; changed interfaces of core modules and plugins need their snapshots
-  updated (`uv run python -m lauschkiste.contract.snapshots --update`).
+  updated (`uv run python -m lauschkiste.framework.snapshots --update`).
 - Texts in the web app are translated (German and English, `packages/webapp/public/locales`); help pages
   are in `packages/webapp/public/help/{de,en}`.
 - Documentation is in English. Describe a larger change in `documentation/developers` before or with the code.

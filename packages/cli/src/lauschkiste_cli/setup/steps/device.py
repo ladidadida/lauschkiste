@@ -2,7 +2,7 @@
 
 from typing import List, Optional, Set
 
-import lauschkiste.contract.plugins as plugins
+import lauschkiste.framework.plugins as plugins
 from lauschkiste_cli import plugin
 from lauschkiste_cli.setup.base import Context, Question, Step
 from lauschkiste_cli.setup.steps import extra_plugins

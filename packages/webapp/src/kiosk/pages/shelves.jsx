@@ -20,8 +20,9 @@ import {
 } from '@mui/material';
 
 import PubSubContext from '../../context/pubsub/context';
-import request from '../../utils/request';
-import { coverSrc, flatByAlbum, toHHMMSS } from '../../utils/utils';
+import request from '../../api/request';
+import { coverSrc, flatByAlbum } from '../../utils/albums';
+import { toHHMMSS } from '../../utils/format';
 import { LIBRARY_SCANNED_TOPIC, PODCASTS_TOPIC, RADIO_TOPIC } from '../../config';
 import { Tile, TileGrid } from '../tile';
 

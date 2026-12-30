@@ -6,7 +6,7 @@
 ## Terms
 
 - **Core** - always shipped as part of the `lauschkiste` package, always running, not switchable.
-  Everything a jukebox needs to be a jukebox.
+  Everything a Lauschkiste needs to play.
 - **Plugin** - a separately installable package. Either *bundled* (lives in this repo, installed
   alongside the core) or *external* (installed from elsewhere via pip/uv). Only active when listed
   in the config (opt-in, for bundled and external plugins alike).
@@ -60,11 +60,11 @@ The core **Library** module provides what browsing needs:
 - title, artist, album, track and duration for the player status, independent of the active backend.
 
 Backend-independent as well: folder playlists
-(`lauschkiste.content.playlistgenerator.PlaylistCollector`, including `.m3u`) and file management (upload,
+(`lauschkiste.modules.library.folder_playlist.PlaylistCollector`, including `.m3u`) and file management (upload,
 folders, delete). Audiobooks, radio and podcasts are separate core modules, see
 [Content types](content-types.md).
 
-Not planned for now: saved user playlists, ReplayGain, gapless playback, crossfade.
+Not planned for now: ReplayGain, gapless playback, crossfade.
 
 The RFID *reader framework* (reader thread, same-id delay, card removal, dispatch) is core; only
 the hardware drivers are plugins. Without a reader plugin the core runs fine, cards can still be
@@ -94,7 +94,7 @@ Not provided: web app UI contributed by plugins, a plugin index, sandboxing.
 ## The contract
 
 ```python
-from lauschkiste.contract import Plugin, Context, action, query
+from lauschkiste.framework import Plugin, Context, action, query
 
 
 class Mqtt(Plugin):
@@ -195,14 +195,14 @@ Passed to `start()`; the only way a module reaches the rest of the system:
   an undeclared one raises).
 - `ctx.executor(name, workers=1)` - a dedicated thread pool for long-running work (library scans),
   shut down by the framework.
-- `ctx.logger` - `jb.<name>`.
+- `ctx.logger` - `lauschkiste.<name>`.
 
 ### Settings
 
 A module declares its config section as a pydantic model, `settings = MySettings`. Field titles,
 descriptions and limits (`Field(..., ge=0, le=100, title=..., description=...)`) end up in the
 JSON schema the web app renders as a form; an `ActionEntry` field (action plus arguments, from
-`lauschkiste.contract`) is shown as an action picker. The models are only the description: modules
+`lauschkiste.framework`) is shown as an action picker. The models are only the description: modules
 keep reading `ctx.config` with the same defaults.
 
 - `GET /api/v1/settings/modules` lists schema and current values of every running module with
@@ -311,7 +311,7 @@ plugins:
 A plugin depends on two things, and both are versioned separately from the `lauschkiste` package
 version:
 
-- **Framework contract** - `lauschkiste.contract.CONTRACT_VERSION`: the `Plugin` base class,
+- **Framework contract** - `lauschkiste.framework.CONTRACT_VERSION`: the `Plugin` base class,
   `@action`/`@query`/`event`, `Context`, lifecycle and threading semantics.
 - **Module interfaces** - every module (core or plugin) declares `interface_version`, covering its
   actions, queries, event models and extension-point protocols.
@@ -393,7 +393,7 @@ A plugin that lets people find podcasts registers an object at `podcasts.directo
 optional `label` attribute for the name shown); for radio stations it is `radio.directories`, the same shape with
 `name` and `url` instead of `title` and `feed_url`. The module merges the answers of all of them for `search` and
 `top`, takes turns between directories, drops duplicates by address and names a directory that failed without
-losing the others (`lauschkiste.content.directories`):
+losing the others (`lauschkiste.common.search_services`):
 
 ```python
 class MyDirectory:

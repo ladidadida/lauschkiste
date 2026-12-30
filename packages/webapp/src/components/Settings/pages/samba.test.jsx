@@ -2,10 +2,10 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { expect, test, vi } from 'vitest';
 
-import request from '../../../utils/request';
+import request from '../../../api/request';
 import SambaSettings from './samba';
 
-vi.mock('../../../utils/request', () => ({ default: vi.fn(), requestErrorMessage: () => null }));
+vi.mock('../../../api/request', () => ({ default: vi.fn(), requestErrorMessage: () => null }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key, options = {}) => [key, options.user, options.address].filter(Boolean).join(' ') }),
 }));

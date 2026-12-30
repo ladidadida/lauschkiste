@@ -1,7 +1,7 @@
 import pytest
 from typer.testing import CliRunner
 
-import lauschkiste.common.cfghandler
+import lauschkiste.common.config
 import lauschkiste.common.paths
 from lauschkiste_cli.cli import ctl as app
 

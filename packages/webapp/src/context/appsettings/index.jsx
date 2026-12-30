@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import AppSettingsContext from './context';
 import i18n from '../../i18n';
-import request from '../../utils/request';
+import request from '../../api/request';
 
 const AppSettingsProvider = ({ children }) => {
   const [settings, setSettings] = useState({});

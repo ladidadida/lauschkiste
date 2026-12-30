@@ -19,8 +19,8 @@ from typing import Any, List, Literal, Optional, Tuple
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from lauschkiste.contract import Plugin
-from lauschkiste.box.hardware import Claim
+from lauschkiste.framework import Plugin
+from lauschkiste.modules.hardware.module import Claim
 
 from lauschkiste_plugin_peripherals.gpio import Pins, pin_field
 
@@ -94,9 +94,9 @@ class PowerButton(Plugin):
     title = 'Power button'
     caution = ('Experimental, hardly tested on real hardware. Test switching off with your board before you close the '
                'box.')
-    interface_version = '1.1'
+    interface_version = '1.2'
     needs = ('gpio', 'poweroff')
-    requires = {'hardware': '>=2.0,<3'}
+    requires = {'hardware': '>=3.0,<4'}
     extras = ('gpio',)
     settings = PowerButtonSettings
     pin_factory = None

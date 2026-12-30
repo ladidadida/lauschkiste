@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, NamedTuple, Optional
 
-from lauschkiste.contract import OperationError
+from lauschkiste.framework import OperationError
 from lauschkiste_plugin_audiobookshelf.client import AudiobookshelfError, Client
 from lauschkiste_plugin_audiobookshelf.ledger import Ledger, winner
 

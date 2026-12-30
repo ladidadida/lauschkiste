@@ -172,7 +172,7 @@ def test_settings_reject_unsafe_values_and_default_to_cautious_ones():
 
 
 def test_a_new_optional_field_in_a_nullable_result_is_a_minor_change():
-    from lauschkiste.contract.interfaces import MINOR, _compare_schema
+    from lauschkiste.framework.interfaces import MINOR, _compare_schema
     old = {'anyOf': [{'type': 'object', 'properties': {'a': {'type': 'integer'}}, 'required': ['a']}, {'type': 'null'}]}
     new = {'anyOf': [{'type': 'object', 'properties': {'a': {'type': 'integer'}, 'b': {'type': 'string'}},
                       'required': ['a']}, {'type': 'null'}]}

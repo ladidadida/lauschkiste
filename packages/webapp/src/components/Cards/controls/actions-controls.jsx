@@ -8,7 +8,7 @@ import {
 } from '@mui/material';
 
 import CardsDeleteDialog from '../dialogs/delete';
-import request from '../../../utils/request';
+import request from '../../../api/request';
 import { buildCardEntry } from '../utils';
 
 const ActionsControls = ({

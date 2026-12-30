@@ -2,12 +2,12 @@
   "events": {},
   "extension_points": {
     "providers": {
-      "plan": "(self, item: str) -> lauschkiste.content.cache.CachePlan",
+      "plan": "(self, item: str) -> lauschkiste.modules.cache.CachePlan",
       "removable": "(self, item: str) -> bool",
       "version": "(self, item: str) -> str | None"
     }
   },
-  "interface_version": "1.0",
+  "interface_version": "2.0",
   "kind": "core",
   "name": "cache",
   "operations": {

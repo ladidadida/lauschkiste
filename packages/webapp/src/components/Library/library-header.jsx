@@ -24,7 +24,7 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import SearchIcon from '@mui/icons-material/Search';
 
 import PubSubContext from '../../context/pubsub/context';
-import { refreshLibrary } from '../../utils/library-api';
+import { refreshLibrary } from '../../api/library';
 import { LIBRARY_SCANNED_TOPIC } from '../../config';
 
 // Stop the spinner even if the scan event never arrives

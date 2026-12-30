@@ -1,7 +1,7 @@
 import pytest
 from typer.testing import CliRunner
 
-import lauschkiste.common.cfghandler
+import lauschkiste.common.config
 import lauschkiste.common.paths
 from lauschkiste_cli import plugin
 from lauschkiste_cli.cli import ctl as app
@@ -19,8 +19,8 @@ def home(tmp_path, monkeypatch):
 
 
 def enabled(home):
-    cfg = lauschkiste.common.cfghandler.ConfigHandler('test-plugin-cli')
-    lauschkiste.common.cfghandler.load_yaml(cfg, str(home / 'settings' / 'lauschkiste.yaml'))
+    cfg = lauschkiste.common.config.ConfigHandler('test-plugin-cli')
+    lauschkiste.common.config.load_yaml(cfg, str(home / 'settings' / 'lauschkiste.yaml'))
     return dict(cfg.getn('plugins', default=None) or {})
 
 

@@ -1,7 +1,7 @@
 {
   "events": {},
   "extension_points": {},
-  "interface_version": "1.5",
+  "interface_version": "1.6",
   "kind": "plugin",
   "name": "phat_beat",
   "needs": [
@@ -10,7 +10,7 @@
   ],
   "operations": {},
   "requires": {
-    "hardware": ">=2.0,<3",
+    "hardware": ">=3.0,<4",
     "player": ">=8.0,<9"
   }
 }

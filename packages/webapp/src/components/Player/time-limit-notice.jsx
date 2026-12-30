@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import Alert from '@mui/material/Alert';
 
 import PlayerContext from '../../context/player/context';
-import request from '../../utils/request';
+import request from '../../api/request';
 import { PLAYER_STATUS_TOPIC } from '../../config';
 
 const REFRESH_MS = 30000;

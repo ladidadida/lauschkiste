@@ -2,10 +2,10 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
-import request from '../../../utils/request';
+import request from '../../../api/request';
 import RebootDialog from './reboot';
 
-vi.mock('../../../utils/request', () => ({ default: vi.fn() }));
+vi.mock('../../../api/request', () => ({ default: vi.fn() }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key) => key }) }));
 
 const open = async () => {

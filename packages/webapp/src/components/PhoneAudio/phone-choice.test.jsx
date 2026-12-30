@@ -5,12 +5,12 @@ import { expect, test, vi } from 'vitest';
 import PubSubContext from '../../context/pubsub/context';
 import PlayerContext from '../../context/player/context';
 import { PHONE_AUDIO_TOPIC, PLAYER_STATUS_TOPIC } from '../../config';
-import request from '../../utils/request';
+import request from '../../api/request';
 import PhoneSource from '../Player/actions/phone-source';
 import PhoneNotice from '../Player/phone-notice';
 import PhoneAudioSettings from '../Settings/pages/phone-audio';
 
-vi.mock('../../utils/request', () => ({ default: vi.fn(), requestErrorMessage: () => 'failed' }));
+vi.mock('../../api/request', () => ({ default: vi.fn(), requestErrorMessage: () => 'failed' }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key, options = {}) => [key, options.name].filter(Boolean).join(' ') }),
 }));

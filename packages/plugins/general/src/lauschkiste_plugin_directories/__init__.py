@@ -16,7 +16,7 @@ from typing import List, Literal, get_args
 
 from pydantic import BaseModel, Field
 
-from lauschkiste.contract import Plugin
+from lauschkiste.framework import Plugin
 from lauschkiste_plugin_directories.directories import Fyyd, ITunes, PodcastIndex, RadioBrowser
 
 logger = logging.getLogger('lauschkiste.podcast_directories')

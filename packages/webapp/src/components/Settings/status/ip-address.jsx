@@ -8,7 +8,7 @@ import {
 } from '@mui/material';
 import VolumeUpIcon from '@mui/icons-material/VolumeUp';
 
-import request from '../../../utils/request';
+import request from '../../../api/request';
 
 const StatusIpAddress = () => {
   const { t } = useTranslation();

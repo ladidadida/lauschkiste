@@ -23,8 +23,8 @@ from typing import Any, Callable, Deque, Dict, List, Literal, Optional, Tuple
 
 from pydantic import BaseModel, Field
 
-from lauschkiste.contract import ActionEntry, Plugin
-from lauschkiste.box.hardware import Claim
+from lauschkiste.framework import ActionEntry, Plugin
+from lauschkiste.modules.hardware.module import Claim
 
 from lauschkiste_plugin_peripherals.apa102 import Color, frame, writer
 from lauschkiste_plugin_peripherals.gpio import Pins
@@ -421,9 +421,9 @@ class PhatBeat(Plugin):
     name = 'phat_beat'
     setup_kind = 'peripheral'
     title = 'Pimoroni pHAT BEAT'
-    interface_version = '1.5'
+    interface_version = '1.6'
     needs = ('gpio', 'i2s')
-    requires = {'hardware': '>=2.0,<3', 'player': '>=8.0,<9'}
+    requires = {'hardware': '>=3.0,<4', 'player': '>=8.0,<9'}
     extras = ('gpio',)
     settings = PhatBeatSettings
     button_reader: Optional[Callable[[int, List[int]], Any]] = None

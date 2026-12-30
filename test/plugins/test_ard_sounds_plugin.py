@@ -7,7 +7,7 @@ import pytest
 
 pytest.importorskip('lauschkiste_plugin_ard_sounds', reason="the ARD Sounds plugin is not installed")
 
-from lauschkiste.content.podcasts.feed import FeedError
+from lauschkiste.modules.podcasts.feed import FeedError
 from lauschkiste_plugin_ard_sounds import ArdSounds
 from lauschkiste_plugin_ard_sounds.client import ArdSounds as Client, show_id
 

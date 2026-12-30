@@ -4,7 +4,7 @@ from typing import Tuple
 
 import typer
 
-import lauschkiste.common.cfghandler
+import lauschkiste.common.config
 import lauschkiste.common.paths
 import lauschkiste.common.statefile
 from lauschkiste_cli.setup.base import Context, Question, Step
@@ -68,7 +68,7 @@ class HardwareStep(Step):
         cfg = ctx.load_config()
         cfg.setndefault('plugins', DEVICE, value={})
         cfg.setn('plugins', DEVICE, 'sound_card', value=ctx.answer('hw_sound_card', 'none'))
-        lauschkiste.common.cfghandler.write_yaml(cfg, str(ctx.config_path))
+        lauschkiste.common.config.write_yaml(cfg, str(ctx.config_path))
 
 
 def _boot_wanted(ctx: Context):

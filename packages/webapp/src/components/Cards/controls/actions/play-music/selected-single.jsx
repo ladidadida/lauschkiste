@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next';
 
 import { CircularProgress, Grid, List, Typography } from '@mui/material';
 
-import SongListItem from '../../../../Library/lists/albums/song-list/song-list-item'
+import SongListItem from '../../../../Library/music/song-list/song-list-item'
 import NoMusicSelected from './no-music-selected';
 
-import request from '../../../../../utils/request';
+import request from '../../../../../api/request';
 
 const SelectecSingle = ({ values: [song_url, provider] }) => {
   const { t } = useTranslation();

@@ -1,24 +1,24 @@
 """The core modules the daemon always starts. Order is irrelevant, ``requires`` decides."""
 
-from lauschkiste.content.audiobooks import Audiobooks
-from lauschkiste.content.cache.module import Cache
-from lauschkiste.box.display import Display
-from lauschkiste.box.hardware import Hardware
-from lauschkiste.box.input_devices import InputDevices
-from lauschkiste.box.kiosk.module import Kiosk
-from lauschkiste.box.kiosk.standard import KioskStandard
-from lauschkiste.player.jingle import Jingle
-from lauschkiste.content.library.module import Library
-from lauschkiste.player.module import Player
-from lauschkiste.content.playlists import Playlists
-from lauschkiste.content.podcasts.module import Podcasts
-from lauschkiste.content.radio.module import Radio
-from lauschkiste.rfid.cards import Cards
-from lauschkiste.rfid.reader import Rfid
-from lauschkiste.box.system import System
-from lauschkiste.box.time_limits.module import TimeLimits
-from lauschkiste.box.timers import Timers
-from lauschkiste.player.volume import Volume
+from lauschkiste.modules.audiobooks.module import Audiobooks
+from lauschkiste.modules.cache.module import Cache
+from lauschkiste.modules.display.module import Display
+from lauschkiste.modules.hardware.module import Hardware
+from lauschkiste.modules.input.module import InputDevices
+from lauschkiste.modules.kiosk.module import Kiosk
+from lauschkiste.modules.kiosk.standard import KioskStandard
+from lauschkiste.modules.jingle.module import Jingle
+from lauschkiste.modules.library.module import Library
+from lauschkiste.modules.player.module import Player
+from lauschkiste.modules.playlists.module import Playlists
+from lauschkiste.modules.podcasts.module import Podcasts
+from lauschkiste.modules.radio.module import Radio
+from lauschkiste.modules.cards.module import Cards
+from lauschkiste.modules.rfid.module import Rfid
+from lauschkiste.modules.system.module import System
+from lauschkiste.modules.time_limits.module import TimeLimits
+from lauschkiste.modules.timers.module import Timers
+from lauschkiste.modules.volume.module import Volume
 
 CORE_MODULES = [
     System,

@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 
 import lauschkiste.common.paths
 import lauschkiste.common.statefile as statefile
-from lauschkiste.contract import OperationError, Plugin, action, event, query
+from lauschkiste.framework import OperationError, Plugin, action, event, query
 from lauschkiste_plugin_phone_audio.backend import BACKEND, PhoneBackend, raw_status
 from lauschkiste_plugin_phone_audio.bluez import ADAPTER, CONTROL, DEVICE, PLAYER, TRANSPORT, Bluez, BluezError
 from lauschkiste_plugin_phone_audio.sound import PhoneSound

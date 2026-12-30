@@ -13,7 +13,7 @@ import {
   Snackbar,
 } from '@mui/material';
 
-import request from '../../../utils/request';
+import request from '../../../api/request';
 
 const GIVE_UP_MS = 5 * 60 * 1000;
 

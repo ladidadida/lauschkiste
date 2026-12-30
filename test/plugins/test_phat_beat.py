@@ -4,13 +4,13 @@ from unittest.mock import Mock
 
 import pytest
 
-import lauschkiste.common.cfghandler
+import lauschkiste.common.config
 import lauschkiste_plugin_device_raspberry_pi as board_plugin
-from lauschkiste.common.cfghandler import ConfigHandler
-from lauschkiste.contract import CoreModule, action, extension_point
-from lauschkiste.contract.manager import ModuleManager
-from lauschkiste.box.hardware import Hardware
-from lauschkiste.player.backend import LevelMeter
+from lauschkiste.common.config import ConfigHandler
+from lauschkiste.framework import CoreModule, action, extension_point
+from lauschkiste.framework.manager import ModuleManager
+from lauschkiste.modules.hardware.module import Hardware
+from lauschkiste.modules.player.backend import LevelMeter
 from lauschkiste.common.publishing.bus import EventBus
 from lauschkiste_plugin_device_raspberry_pi import bootconfig
 from lauschkiste_plugin_peripherals import phat_beat
@@ -42,9 +42,9 @@ class Clock:
 def clean(monkeypatch):
     Player.calls = []
     monkeypatch.setattr(subprocess, 'Popen', Mock())
-    lauschkiste.common.cfghandler.get_handler('lauschkiste').config_dict({})
+    lauschkiste.common.config.get_handler('lauschkiste').config_dict({})
     yield
-    lauschkiste.common.cfghandler.get_handler('lauschkiste').config_dict({})
+    lauschkiste.common.config.get_handler('lauschkiste').config_dict({})
 
 
 class FakeButtons:

@@ -156,7 +156,7 @@ def test_pi_setup(tmp_path, home, extras):
 
 
 def test_phones_over_bluetooth(tmp_path, home, extras):
-    from lauschkiste_cli.setup.steps import extras as extras_steps
+    from lauschkiste_cli.setup.steps import bluetooth as bluetooth_step
     system = FakeSystem(tmp_path / 'root', pi=True)
     system.enabled.discard('bluetooth.service')
     (system.root / 'sys/class/bluetooth').mkdir(parents=True)
@@ -168,20 +168,20 @@ def test_phones_over_bluetooth(tmp_path, home, extras):
     assert failed == 0
     assert 'phone_audio' in ctx.enabled_plugins()
     assert 'bluetooth.service' in system.enabled
-    assert 'bluez5.codecs = [ sbc ]' in system.read(extras_steps.BluetoothStep.WIREPLUMBER)
-    assert 'mute = true' in system.read(extras_steps.BluetoothStep.WIREPLUMBER_SCRIPT)
-    assert system.read(extras_steps.BluetoothStep.REALTIME) == '[Service]\nLimitRTPRIO=95\nLimitNICE=-19\n'
-    assert f'{system.user} - rtprio 95\n' in system.read(extras_steps.BluetoothStep.LOGIN_LIMITS)
+    assert 'bluez5.codecs = [ sbc ]' in system.read(bluetooth_step.BluetoothStep.WIREPLUMBER)
+    assert 'mute = true' in system.read(bluetooth_step.BluetoothStep.WIREPLUMBER_SCRIPT)
+    assert system.read(bluetooth_step.BluetoothStep.REALTIME) == '[Service]\nLimitRTPRIO=95\nLimitNICE=-19\n'
+    assert f'{system.user} - rtprio 95\n' in system.read(bluetooth_step.BluetoothStep.LOGIN_LIMITS)
     assert any('pair a phone' in note for note in ctx.notes)
 
     (switch / 'soft').write_text('1\n')
-    assert extras_steps.BluetoothStep().check(ctx) == ['Bluetooth is blocked']
-    extras_steps.BluetoothStep().apply(ctx)
+    assert bluetooth_step.BluetoothStep().check(ctx) == ['Bluetooth is blocked']
+    bluetooth_step.BluetoothStep().apply(ctx)
     assert ('rfkill', 'unblock', 'bluetooth') in system.commands
 
 
 def test_phones_over_bluetooth_with_the_older_wireplumber(tmp_path, home, extras):
-    from lauschkiste_cli.setup.steps.extras import BluetoothStep
+    from lauschkiste_cli.setup.steps.bluetooth import BluetoothStep
     system = FakeSystem(tmp_path / 'root', pi=True)
     (system.root / 'sys/class/bluetooth').mkdir(parents=True)
     setup_run(system, home, names=['bluetooth'], answers={'phone_audio': True})
@@ -233,21 +233,21 @@ def test_hotspot(tmp_path, home, extras):
 
 
 def test_audio_is_skipped_unattended_and_writes_outputs_interactively(tmp_path, home, extras, monkeypatch):
-    from lauschkiste_cli.setup.steps import extras as extras_steps
+    from lauschkiste_cli.setup.steps import audio as audio_step
     system = FakeSystem(tmp_path / 'root')
     failed, ctx = setup_run(system, home, names=['audio'], answers={'audio': True})
     assert failed == 0
 
-    monkeypatch.setattr(extras_steps.AudioStep, '_sinks',
+    monkeypatch.setattr(audio_step.AudioStep, '_sinks',
                         lambda self, ctx: [('alsa_output.analog', 'Speakers'), ('bluez_sink.x', 'Headset')])
     answers = iter([0, 1])
-    monkeypatch.setattr(extras_steps.typer, 'prompt', lambda *a, **k: next(answers))
+    monkeypatch.setattr(audio_step.typer, 'prompt', lambda *a, **k: next(answers))
     ctx.assume_yes = False
-    extras_steps.AudioStep().apply(ctx)
+    audio_step.AudioStep().apply(ctx)
     outputs = ctx.load_config().getn('volume', 'outputs')
     assert outputs['primary']['pulse_sink_name'] == 'alsa_output.analog'
     assert outputs['secondary']['alias'] == 'Headset'
-    assert extras_steps.AudioStep().check(ctx) == []
+    assert audio_step.AudioStep().check(ctx) == []
 
 
 def _board_settings(home, settings, rfid=None):
@@ -313,19 +313,19 @@ def test_missing_extras_of_enabled_plugins_are_reinstalled(tmp_path, home, extra
 
 
 def test_samba_asks_for_a_password_and_never_sets_a_default(tmp_path, home, extras, monkeypatch):
-    from lauschkiste_cli.setup.steps import extras as extras_steps
+    from lauschkiste_cli.setup.steps import samba as samba_step
     system = FakeSystem(tmp_path / 'root')
     failed, _ = setup_run(system, home, names=['samba'], answers={'samba': True})
     assert failed == 0
     assert not any(c[0] == 'smbpasswd' for c in system.commands)
 
     passwords = iter(['short', 'long enough'])
-    monkeypatch.setattr(extras_steps.typer, 'prompt', lambda *a, **k: next(passwords))
+    monkeypatch.setattr(samba_step.typer, 'prompt', lambda *a, **k: next(passwords))
     ctx = Context(system=system, config_path=home / 'settings' / 'lauschkiste.yaml', answers={'samba': True})
-    extras_steps.SambaStep().apply(ctx)
+    samba_step.SambaStep().apply(ctx)
     smbpasswd = [c for c in system.commands if c[0] == 'smbpasswd']
     assert smbpasswd == [('smbpasswd', '-s', '-a', 'pi')]
-    assert extras_steps.SambaStep().check(ctx) == []
+    assert samba_step.SambaStep().check(ctx) == []
 
 
 def test_replace_block_keeps_the_rest_of_the_file(tmp_path):
@@ -447,7 +447,7 @@ def test_plugin_sources_reject_options_and_nonsense(text):
 
 
 def test_extra_plugins_are_installed_enabled_and_remembered(tmp_path, home, extras, monkeypatch):
-    import lauschkiste.contract.plugins as contract_plugins
+    import lauschkiste.framework.plugins as contract_plugins
     system = FakeSystem(tmp_path / 'root')
     available = dict(contract_plugins.installed())
     calls = []
@@ -482,7 +482,7 @@ def test_without_extra_plugins_nothing_happens(tmp_path, home, extras):
     (None, 'arm64', 'chromium'),
 ])
 def test_chromium_package_follows_the_debian_release(tmp_path, home, extras, codename, architecture, expected):
-    from lauschkiste_cli.setup.steps.extras import KioskStep
+    from lauschkiste_cli.setup.steps.kiosk import KioskStep
     system = FakeSystem(tmp_path / 'root')
     system.architecture = lambda: architecture
     if codename:
@@ -541,7 +541,7 @@ def test_hardware_step_offers_the_detected_sound_card(tmp_path, home, extras):
 
 def test_audio_output_label_names_the_sound_card():
     from collections import namedtuple
-    from lauschkiste_cli.setup.steps.extras import AudioStep
+    from lauschkiste_cli.setup.steps.audio import AudioStep
     hat = namedtuple('Hat', 'vendor label')('HiFiBerry', 'HiFiBerry DAC+')
     label = AudioStep._label
     assert label('Built-in Audio Stereo', 'snd_rpi_hifiberry_dacplus', hat) == 'HiFiBerry DAC+'
@@ -591,7 +591,7 @@ def test_another_device_replaces_the_enabled_one(tmp_path, home, extras):
 
 
 def test_a_device_plugin_of_my_own(tmp_path, home, extras, monkeypatch):
-    from lauschkiste.contract import Plugin
+    from lauschkiste.framework import Plugin
     from lauschkiste_cli.setup.steps import device, extra_plugins
 
     class Mine(Plugin):
@@ -622,7 +622,7 @@ def test_a_pc_as_a_box_of_its_own_may_be_set_up_but_has_no_boot_configuration(tm
 
 
 def test_a_peripheral_from_another_source_is_proposed_not_enabled(tmp_path, home, extras, monkeypatch):
-    from lauschkiste.contract import Plugin
+    from lauschkiste.framework import Plugin
     from lauschkiste_cli.setup.steps import extra_plugins, peripherals
 
     class Knob(Plugin):
@@ -646,7 +646,7 @@ def test_a_peripheral_from_another_source_is_proposed_not_enabled(tmp_path, home
 
 
 def test_the_device_plugin_brings_its_own_steps(tmp_path, home, extras, monkeypatch):
-    from lauschkiste.contract import Plugin
+    from lauschkiste.framework import Plugin
     from lauschkiste_cli.setup.base import Question, Step
     from lauschkiste_cli.setup.steps import device
 
@@ -753,7 +753,7 @@ def test_interactive_steps_run_last_and_the_plan_is_shown_first(tmp_path, home, 
 
 
 def test_the_samba_password_is_asked_with_the_questions_and_not_stored(tmp_path, home, extras):
-    from lauschkiste_cli.setup.steps.extras import SambaStep
+    from lauschkiste_cli.setup.steps.samba import SambaStep
     system = FakeSystem(tmp_path / 'root')
     ctx = Context(system=system, config_path=home / 'settings' / 'lauschkiste.yaml', assume_yes=True)
     keys = [q.key for q in SambaStep().questions_for(ctx)]

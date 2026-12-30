@@ -1,14 +1,14 @@
 import logging
 
-import lauschkiste.common.cfghandler
+import lauschkiste.common.config
 from mfrc522_i2c import MFRC522
 
-from lauschkiste.rfid import ReaderBaseClass
+from lauschkiste.modules.rfid import ReaderBaseClass
 
 from .description import DESCRIPTION
 
 
-cfg = lauschkiste.common.cfghandler.get_handler("rfid")
+cfg = lauschkiste.common.config.get_handler("rfid")
 
 
 def query_customization() -> dict:
