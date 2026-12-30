@@ -843,6 +843,20 @@
         },
         "show_volume": {
           "label": "Lautstärkeregler zeigen"
+        },
+        "show_phone": {
+          "label": "Handy als Quelle zeigen",
+          "help": "Das Handy auswählen, das über Bluetooth spielt, und eines koppeln."
+        },
+        "show_sleep_timer": {
+          "label": "Einschlaf-Timer zeigen"
+        },
+        "show_queue": {
+          "label": "Warteschlange zeigen"
+        },
+        "show_playback_options": {
+          "label": "Optionen für Podcasts und Hörbücher zeigen",
+          "help": "Die Geschwindigkeit und was nach einer Folge spielt."
         }
       },
       "volume": {

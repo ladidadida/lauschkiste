@@ -29,7 +29,8 @@ const MINUTES = [15, 30, 45, 60, 90];
 const TIMERS = ['stop_player', 'fade_volume'];
 
 // The sleep timer: stop (optionally fading out) after some minutes, or after the current entry; or at every start.
-const SleepTimer = ({ kind, stopAfterCurrent }) => {
+// `onlyNow` (the kiosk) leaves out what changes the settings: the timer for every start.
+const SleepTimer = ({ kind, onlyNow = false, stopAfterCurrent }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [fade, setFade] = useState(true);
@@ -65,7 +66,7 @@ const SleepTimer = ({ kind, stopAfterCurrent }) => {
 
   const changeFade = (checked) => {
     setFade(checked);
-    if (everyStart) saveEveryStart(everyStart, checked);
+    if (everyStart && !onlyNow) saveEveryStart(everyStart, checked);
   };
 
   useEffect(() => {
@@ -136,20 +137,24 @@ const SleepTimer = ({ kind, stopAfterCurrent }) => {
               control={<Switch checked={fade} onChange={(event) => changeFade(event.target.checked)} />}
               label={t('player.sleep.fade')}
             />
-            <Divider />
-            <TextField
-              helperText={t('player.sleep.every-start-help')}
-              label={t('player.sleep.every-start')}
-              onChange={(event) => saveEveryStart(Number(event.target.value), fade)}
-              select
-              size="small"
-              value={everyStart}
-            >
-              <MenuItem value={0}>{t('player.sleep.every-start-off')}</MenuItem>
-              {[...new Set([...MINUTES, everyStart])].filter(Boolean).sort((a, b) => a - b).map((minutes) => (
-                <MenuItem key={minutes} value={minutes}>{t('player.sleep.after', { count: minutes })}</MenuItem>
-              ))}
-            </TextField>
+            {!onlyNow &&
+              <>
+                <Divider />
+                <TextField
+                  helperText={t('player.sleep.every-start-help')}
+                  label={t('player.sleep.every-start')}
+                  onChange={(event) => saveEveryStart(Number(event.target.value), fade)}
+                  select
+                  size="small"
+                  value={everyStart}
+                >
+                  <MenuItem value={0}>{t('player.sleep.every-start-off')}</MenuItem>
+                  {[...new Set([...MINUTES, everyStart])].filter(Boolean).sort((a, b) => a - b).map((minutes) => (
+                    <MenuItem key={minutes} value={minutes}>{t('player.sleep.after', { count: minutes })}</MenuItem>
+                  ))}
+                </TextField>
+              </>
+            }
           </Stack>
         </DialogContent>
         <DialogActions>

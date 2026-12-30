@@ -14,12 +14,28 @@
           "default": true,
           "type": "boolean"
         },
+        "show_phone": {
+          "default": false,
+          "type": "boolean"
+        },
+        "show_playback_options": {
+          "default": false,
+          "type": "boolean"
+        },
         "show_podcasts": {
           "default": true,
           "type": "boolean"
         },
+        "show_queue": {
+          "default": false,
+          "type": "boolean"
+        },
         "show_radio": {
           "default": true,
+          "type": "boolean"
+        },
+        "show_sleep_timer": {
+          "default": false,
           "type": "boolean"
         },
         "show_volume": {
@@ -53,7 +69,7 @@
     }
   },
   "extension_points": {},
-  "interface_version": "1.0",
+  "interface_version": "1.1",
   "kind": "core",
   "name": "kiosk_standard",
   "operations": {

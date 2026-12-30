@@ -83,7 +83,7 @@ const Shell = ({ settings }) => {
       case 'audiobooks': return <AudiobooksShelf onPlay={play} />;
       case 'radio': return <RadioShelf onPlay={play} />;
       case 'podcasts': return <PodcastsShelf onOpen={setPodcast} />;
-      default: return <PlayerPage showVolume={settings.show_volume} />;
+      default: return <PlayerPage settings={settings} />;
     }
   };
 

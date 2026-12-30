@@ -327,6 +327,45 @@ test('the kiosk app plays from big tiles and follows its settings', async ({ pag
   expect(consoleErrors).toEqual([]);
 });
 
+test('the kiosk player offers the phone, the timer, the queue and the speed only when switched on', async ({ page }) => {
+  const consoleErrors = collectConsoleErrors(page);
+  await page.setViewportSize({ width: 800, height: 480 });
+  const phones = [{ id: 'AA:01', name: "Mum's phone", connected: true, connecting: false, playing: false }];
+  const { apiCalls, publishEvent, subscribedTopics } = await mockBackend(page, {
+    phoneAudio: { available: true, choice: 'auto', phones, unreachable: null, pairing_seconds: null },
+  });
+  await page.goto('/kiosk.html');
+  await expect.poll(() => subscribedTopics.has('player.status')).toBe(true);
+  publishEvent('player.status', {
+    provider: 'local_audio', state: 'play', title: 'Der erste Tag', file: 'e1.mp3', position: 0, playlist_length: 3,
+    elapsed: 1, duration: 60, speed: 1, context: { action: 'podcasts.play', kind: 'podcast', args: { podcast: 'pod1' } },
+  });
+  await expect(page.getByText('Der erste Tag')).toBeVisible();
+  const added = ['Phone as source', 'Sleep timer', 'Playback speed', 'After this episode', 'Up next']
+    .map(name => page.getByRole('button', { name }));
+  for (const button of added) await expect(button).toHaveCount(0);
+  await expect(page.getByText("Mum's phone is connected.")).toHaveCount(0);
+
+  const all = {
+    show_audiobooks: true, show_continue: true, show_music: true, show_podcasts: true, show_radio: true,
+    show_volume: true, start_page: 'player', text_size: 'large', theme: 'night',
+    show_phone: true, show_playback_options: true, show_queue: true, show_sleep_timer: true,
+  };
+  publishEvent('kiosk_standard.settings', all);
+  for (const button of added) {
+    await expect(button).toBeVisible();
+    expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(48);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  await page.getByRole('button', { name: 'Sleep timer' }).click();
+  await expect(page.getByLabel('At every start')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('button', { name: 'Switch to the phone' }).click();
+  await expect.poll(() => apiCalls.some(({ path }) => path === '/api/v1/phone_audio/play')).toBe(true);
+  expect(consoleErrors).toEqual([]);
+});
+
 test('the screen settings offer the kiosk and its app', async ({ page }) => {
   await mockBackend(page);
   await page.goto('/#/settings/screen');

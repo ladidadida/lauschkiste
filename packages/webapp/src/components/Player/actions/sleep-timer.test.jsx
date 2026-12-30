@@ -25,6 +25,13 @@ beforeEach(() => {
   request.mockImplementation(async (command) => (command === 'listTimers' ? { result: idle } : { result: null }));
 });
 
+test('the kiosk offers no timer for every start', async () => {
+  renderTimer({ onlyNow: true });
+  await userEvent.click(screen.getByRole('button', { name: 'player.sleep.title' }));
+  expect(screen.getByRole('button', { name: 'player.sleep.minutes:30' })).toBeInTheDocument();
+  expect(screen.queryByLabelText('player.sleep.every-start')).not.toBeInTheDocument();
+});
+
 test('starts a fading timer by minutes', async () => {
   renderTimer();
   await userEvent.click(screen.getByRole('button', { name: 'player.sleep.title' }));

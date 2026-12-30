@@ -9,8 +9,8 @@ normal web app stays as it is: the administration and the fallback, plain on pur
 | Part | Content |
 | --- | --- |
 | `lauschctl setup kiosk` | installs the graphics system and Chromium, sets up the autologin and opens `/kiosk/` after the start (a start page waits for the service first) |
-| Core module `kiosk` (`box/kiosk/module.py`) | settings `enabled` (off by default) and `app`; serves the chosen app at `/kiosk/`, or forwards to the normal web app (`/?kiosk`) when the kiosk is off; the extension point `kiosk.apps`; the event `kiosk.state` |
-| Core module `kiosk_standard` (`box/kiosk/standard.py`) | the first kiosk app, registered at `kiosk.apps` like any other; its settings; the themes |
+| Core module `kiosk` (`modules/kiosk/module.py`) | settings `enabled` (off by default) and `app`; serves the chosen app at `/kiosk/`, or forwards to the normal web app (`/?kiosk`) when the kiosk is off; the extension point `kiosk.apps`; the event `kiosk.state` |
+| Core module `kiosk_standard` (`modules/kiosk/standard.py`) | the first kiosk app, registered at `kiosk.apps` like any other; its settings; the themes |
 | Web app, `kiosk.html` and `src/kiosk/` | the standard app: a second entry of the same Vite build, sharing components with the normal web app (cover, controls, seek bar, volume) |
 | *Settings → Screen* | the keyboard, switching off (`display`), the kiosk on or off, the choice of the app and below it the settings of the chosen app |
 
@@ -27,6 +27,8 @@ switched off).
   card management. After two minutes without a touch it returns to its start page.
 - **Settings** (module `kiosk_standard`, shown below the kiosk settings): `theme`, `text_size`, `start_page`, one
   switch per page (`show_continue`, `show_music`, `show_audiobooks`, `show_radio`, `show_podcasts`) and `show_volume`.
+  Off by default, for grown-ups: `show_phone`, `show_sleep_timer`, `show_queue` and `show_playback_options` (speed, what
+  plays after an episode) add buttons to the player.
   The module publishes them as the event `kiosk_standard.settings`, so a change shows on the screen at once.
 - **Themes:** a theme is a CSS file with the custom properties `--kiosk-mode` (`dark` or `light`),
   `--kiosk-background`, `--kiosk-surface`, `--kiosk-text`, `--kiosk-muted`, `--kiosk-accent`, `--kiosk-accent-text`,

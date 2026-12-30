@@ -33,7 +33,9 @@ der Box: der Player und die Bibliothek als große Kacheln (Weiter, Musik, Hörb�
 und ohne Kartenverwaltung. Schalte ihn in der Web-App unter *Einstellungen → Bildschirm* ein (*Kiosk-App auf dem
 Bildschirm zeigen*); der Bildschirm wechselt von selbst, ein Neustart ist nicht nötig. Darunter stehen die
 Einstellungen der Kiosk-App: das Aussehen (*Night*, *Day*, *Meadow*, *Candy*), die Textgröße, welche Seiten angeboten
-werden und ob der Lautstärkeregler erscheint. Nach zwei Minuten ohne Berührung kehrt der Bildschirm zur Startseite
+werden und ob der Lautstärkeregler erscheint. Nutzen Erwachsene den Bildschirm, lässt sich dort für den Player mehr
+einschalten: das Handy als Quelle, der Einschlaf-Timer, die Warteschlange sowie die Geschwindigkeit und was nach einer
+Folge spielt. Nach zwei Minuten ohne Berührung kehrt der Bildschirm zur Startseite
 zurück.
 
 Das ist eine Vereinfachung, keine Sperre: Wer die Webseite am Handy oder Computer öffnet, kann weiter alles ändern. Willst

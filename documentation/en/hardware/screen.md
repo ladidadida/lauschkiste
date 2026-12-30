@@ -31,7 +31,8 @@ The normal web page shows everything, including the settings. The kiosk is a red
 the player and the library as big tiles (continue, music, audiobooks, radio, podcasts), with no settings and no card
 management. Switch it on in the web app under *Settings → Screen* (*Show the kiosk app on the screen*); the screen
 changes by itself, no restart is needed. Below it you find the settings of the kiosk app: the look (*Night*, *Day*,
-*Meadow*, *Candy*), the text size, which pages are offered and whether the volume control is shown. After two minutes
+*Meadow*, *Candy*), the text size, which pages are offered and whether the volume control is shown. If grown-ups use the screen, more can be switched on
+for the player there: the phone as a source, the sleep timer, the queue, and the speed and what plays after an episode. After two minutes
 without a touch the screen returns to its start page.
 
 It is a simplification, not a lock: whoever opens the web page on a phone or computer can still change everything. To get

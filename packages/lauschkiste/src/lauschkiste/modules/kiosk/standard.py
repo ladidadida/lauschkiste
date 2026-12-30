@@ -32,13 +32,19 @@ class KioskStandardSettings(BaseModel):
     show_radio: bool = Field(True, title='Offer radio')
     show_podcasts: bool = Field(True, title='Offer podcasts')
     show_volume: bool = Field(True, title='Show the volume control')
+    show_phone: bool = Field(False, title='Show the phone as a source',
+                             description='Choose the phone that plays over Bluetooth, and pair one.')
+    show_sleep_timer: bool = Field(False, title='Show the sleep timer')
+    show_queue: bool = Field(False, title='Show the queue')
+    show_playback_options: bool = Field(False, title='Show options for podcasts and audiobooks',
+                                        description='The speed, and what plays after an episode.')
 
 
 class KioskStandard(CoreModule):
     """The standard kiosk app."""
 
     name = BUILT_IN_APP
-    interface_version = '1.0'
+    interface_version = '1.1'
     concurrency = 'threadsafe'
     requires = ('kiosk',)
     settings = KioskStandardSettings

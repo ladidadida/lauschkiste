@@ -34,6 +34,8 @@ const kioskTheme = (variables, textSize = 'large') => createTheme({
   shape: { borderRadius: parseInt(variables.radius, 10) || 18 },
   typography: { fontFamily: variables.font },
   components: {
+    MuiMenuItem: { styleOverrides: { root: { minHeight: 56 } } },
+    MuiDialog: { styleOverrides: { paper: { '& .MuiButton-root': { minHeight: 48 } } } },
     MuiSlider: {
       styleOverrides: {
         root: { height: 10, padding: '20px 0' },
