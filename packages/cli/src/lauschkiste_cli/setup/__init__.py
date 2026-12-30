@@ -41,8 +41,8 @@ def _ask_questions(step: Step, ctx: Context, stored: Dict, assume_yes: bool, sho
 
 def _stored_answers(steps: List[Step], ctx: Context, previous: Dict) -> Dict:
     answers = ctx.answers
-    secret = {q.key for step in steps for q in step.questions_for(ctx) if q.kind == 'secret'}
-    return {key: value for key, value in {**previous, **answers}.items() if key not in secret}
+    skipped = {q.key for step in steps for q in step.questions_for(ctx) if q.kind == 'secret' or q.once}
+    return {key: value for key, value in {**previous, **answers}.items() if key not in skipped}
 
 
 def _confirm(steps: List[Step], ctx: Context) -> None:

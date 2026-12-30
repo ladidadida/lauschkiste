@@ -71,7 +71,8 @@ lauschctl uninstall                remove what Lauschkiste created (--check list
 Each step is a small Python class with `check()` (is it applied?), `apply()` and the questions it
 asks. Steps are idempotent: running `lauschctl setup` again repairs or updates, it doesn't duplicate.
 Answers are stored in `$LAUSCHKISTE_HOME/settings/setup.yaml` so unattended re-runs
-(`lauschctl setup --yes`) reuse them.
+(`lauschctl setup --yes`) reuse them. Secrets are not stored, nor are questions marked `once` (upgrading all system
+packages): they count for that run only.
 
 The steps: the device, system packages, plugins, the systemd user service, port 80, audio output, Samba, phones over
 Bluetooth, kiosk mode, autohotspot, the login message, extra plugins, peripherals with their options and RFID readers; the

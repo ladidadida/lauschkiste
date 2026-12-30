@@ -19,7 +19,7 @@ class PackagesStep(Step):
     title = 'System packages'
     questions = (
         Question('upgrade_os', 'Upgrade all operating system packages now (takes a while)?', default=False,
-                 needs=('system_setup',)),
+                 needs=('system_setup',), once=True),
     )
 
     def relevant(self, ctx):

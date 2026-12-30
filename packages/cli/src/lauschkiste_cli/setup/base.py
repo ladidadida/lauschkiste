@@ -30,6 +30,8 @@ class Question:
     help: Any = ''
     #: Capabilities the device must provide for the question to be asked
     needs: Tuple[str, ...] = ()
+    #: Counts for this run only: the answer is not stored, a stored one is ignored
+    once: bool = False
 
     def default_for(self, ctx: 'Context') -> Any:
         return self.default(ctx) if callable(self.default) else self.default
@@ -118,7 +120,7 @@ class Step:
 
 
 def ask(question: Question, ctx: Context, stored: Dict[str, Any], assume_yes: bool) -> Any:
-    default = stored.get(question.key, question.default_for(ctx))
+    default = question.default_for(ctx) if question.once else stored.get(question.key, question.default_for(ctx))
     if assume_yes:
         return default
     help_text = question.help(ctx) if callable(question.help) else question.help

@@ -3,7 +3,7 @@ import pytest
 import lauschkiste.common.paths
 from lauschkiste_cli import plugin
 from lauschkiste_cli.setup import run_setup
-from lauschkiste_cli.setup.base import Answers, Context
+from lauschkiste_cli.setup.base import Answers, Context, ask
 from lauschkiste_cli.setup.system import System
 
 
@@ -563,6 +563,24 @@ def test_a_pc_is_offered_none_of_the_system_changes(tmp_path, home, extras, caps
     assert not system.exists('/etc/update-motd.d/99-lauschkiste-welcome')
     assert not any('full-upgrade' in command for command in system.commands)
     assert 'upgrade_os' not in ctx.answers and 'kiosk' not in ctx.answers
+
+
+def test_the_operating_system_is_upgraded_only_when_asked_for_in_this_run(tmp_path, home, extras, monkeypatch):
+    system = FakeSystem(tmp_path / 'root', pi=True)
+    store = Answers(home / 'settings' / 'setup.yaml')
+
+    def upgraded():
+        return any('full-upgrade' in command for command in system.commands)
+
+    assert setup_run(system, home, answers={'upgrade_os': True, 'samba': False})[0] == 0
+    assert not upgraded()
+    assert 'upgrade_os' not in store.load() and store.load()['samba'] is False
+
+    monkeypatch.setattr('lauschkiste_cli.setup.ask', lambda question, ctx, stored, assume_yes: (
+        True if question.key == 'upgrade_os' else ask(question, ctx, stored, assume_yes)))
+    assert setup_run(system, home)[0] == 0
+    assert upgraded()
+    assert 'upgrade_os' not in store.load()
 
 
 def test_a_raspberry_pi_gets_the_pi_device_and_its_steps(tmp_path, home, extras):
