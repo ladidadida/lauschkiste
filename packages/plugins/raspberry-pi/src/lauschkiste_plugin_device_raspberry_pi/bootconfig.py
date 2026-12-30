@@ -66,7 +66,8 @@ def wanted(config: Mapping[str, Any], rfid: Optional[Mapping[str, Any]] = None) 
                                           and battery.get('driver', 'max17048') in I2C_BATTERY_DRIVERS),
         spi=bool(board.get('spi')) or any(str(r.get('module')) in SPI_READERS for r in readers.values()
                                            if isinstance(r, dict)),
-        poweroff_pin=_bcm(power.get('poweroff_pin')) if 'power_button' in plugins else None,
+        poweroff_pin=(_bcm(power.get('poweroff_pin'))
+                      if 'power_button' in plugins and power.get('preset') != 'signal' else None),
     )
 
 

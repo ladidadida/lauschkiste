@@ -137,7 +137,7 @@
       "fields": {
         "preset": {
           "label": "Hardware",
-          "help": "OnOff SHIM: button GPIO17, power-off GPIO4"
+          "help": "OnOff SHIM: button GPIO17, power-off GPIO4. External signal: only listens to one pin"
         },
         "button_pin": {
           "label": "Button pin",
@@ -149,7 +149,23 @@
         },
         "hold_time": {
           "label": "Press for (seconds)",
-          "help": "How long the button must be pressed to shut down"
+          "help": "How long the button must be pressed to shut down (default 0.5, external signal 1.5)"
+        },
+        "active_state": {
+          "label": "Active level",
+          "help": "External signal only: level that counts as active"
+        },
+        "pull": {
+          "label": "Pull resistor",
+          "help": "External signal only: internal pull resistor"
+        },
+        "bounce_time": {
+          "label": "Debounce (seconds)",
+          "help": "External signal only"
+        },
+        "settle_time": {
+          "label": "Settle time (seconds)",
+          "help": "External signal only: wait after start-up before listening"
         }
       }
     }
