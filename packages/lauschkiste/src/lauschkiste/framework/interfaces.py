@@ -8,13 +8,14 @@ breaking (major bump). See documentation/developers/core-and-plugins.md, "Versio
 import copy
 import inspect
 import json
+import re
 import types
 import typing
 from pathlib import Path
 from typing import Any, Dict, List, Tuple, Type
 
 from packaging.version import Version
-from pydantic import TypeAdapter
+from pydantic import BaseModel, TypeAdapter
 
 from lauschkiste.framework.declarations import protocol_methods
 from lauschkiste.framework.module import Module
@@ -120,32 +121,53 @@ def describe_module_interface(cls: Type[Module]) -> Dict[str, Any]:
     }
 
 
+def _public_api(obj) -> Dict[str, str]:
+    api = {}
+    for name, value in sorted(vars(obj).items()):
+        if name.startswith('_') and (name != '__init__' or getattr(obj, '_is_protocol', False)):
+            continue
+        if isinstance(value, (staticmethod, classmethod)):
+            value = value.__func__
+        if inspect.isfunction(value):
+            api[name] = format_signature(value)
+        elif isinstance(value, property):
+            api[name] = 'property'
+        elif not callable(value) and not isinstance(value, (dict, list)):
+            api[name] = 'attribute'
+    return api
+
+
+def _describe_plugin_api(described: Tuple[type, ...]) -> Dict[str, str]:
+    """The names of ``plugin_api``; without the modules they come from, which may change."""
+    from lauschkiste import plugin_api
+
+    names = {}
+    for name in plugin_api.__all__:
+        value = getattr(plugin_api, name)
+        if not inspect.isclass(value):
+            names[name] = format_signature(value) if inspect.isfunction(value) else 'attribute'
+            continue
+        names[name] = 'class'
+        if issubclass(value, BaseModel):
+            members = {field: _format_type(info.annotation) for field, info in value.model_fields.items()}
+        else:
+            members = {} if value in described else _public_api(value)
+        names.update({f'{name}.{member}': text for member, text in members.items()})
+    return {name: re.sub(r'\blauschkiste(?:\.\w+)*\.(\w+)', r'\1', text) for name, text in names.items()}
+
+
 def describe_contract() -> Dict[str, Any]:
     from lauschkiste.framework import context, declarations, module
     from lauschkiste.framework.version import CONTRACT_VERSION
 
-    def public_api(obj) -> Dict[str, str]:
-        api = {}
-        for name, value in sorted(vars(obj).items()):
-            if name.startswith('_') and name != '__init__':
-                continue
-            if isinstance(value, (staticmethod, classmethod)):
-                value = value.__func__
-            if inspect.isfunction(value):
-                api[name] = format_signature(value)
-            elif isinstance(value, property):
-                api[name] = 'property'
-            elif not callable(value) and not isinstance(value, (dict, list)):
-                api[name] = 'attribute'
-        return api
-
     return {
         'contract_version': CONTRACT_VERSION,
-        'Module': public_api(module.Module),
-        'Plugin': public_api(module.Plugin),
-        'Context': public_api(context.Context),
-        'ModuleConfig': public_api(context.ModuleConfig),
-        'ExtensionPoint': public_api(declarations.ExtensionPoint),
+        'plugin_api': _describe_plugin_api((module.Plugin, context.Context, declarations.ExtensionPoint)),
+        'Module': _public_api(module.Module),
+        'Plugin': _public_api(module.Plugin),
+        'Context': _public_api(context.Context),
+        'ModuleConfig': _public_api(context.ModuleConfig),
+        'ExtensionPoint': _public_api(declarations.ExtensionPoint),
         'functions': {name: format_signature(getattr(declarations, name))
                       for name in ('action', 'query', 'event', 'extension_point')},
     }

@@ -7,10 +7,8 @@ from nfc.clf import RemoteTarget
 import nfc.clf.device
 
 # Import the ReaderBaseClass for common API. Leave as this line as it is!
-from lauschkiste.modules.rfid import ReaderBaseClass
-import lauschkiste.common.config
+from lauschkiste.plugin_api import Colors, ReaderBaseClass, get_config
 import lauschkiste_plugin_rfid_readers.prompts as pyil
-from lauschkiste.common.simplecolors import Colors
 
 # Also import the description string into this module, to make everything available in a single module w/o code duplication
 # Leave this line as is!
@@ -19,7 +17,7 @@ from .description import DESCRIPTION
 # Create logger.
 logger = logging.getLogger('lauschkiste.rfid.nfcpy')
 # Get the global handler to the RFID config
-cfg = lauschkiste.common.config.get_handler('rfid')
+cfg = get_config('rfid')
 
 
 def query_customization() -> dict:

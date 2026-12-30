@@ -15,15 +15,13 @@ from typing import (
 # Any
 
 import lauschkiste_plugin_rfid_readers.prompts as pyil
-from lauschkiste.common.simplecolors import Colors
-from lauschkiste.modules.rfid import ReaderBaseClass
-import lauschkiste.common.config
+from lauschkiste.plugin_api import Colors, ReaderBaseClass, get_config
 
 from .description import DESCRIPTION
 
 # Create logger
 logger = logging.getLogger('lauschkiste.rfid.usb')
-cfg = lauschkiste.common.config.get_handler('rfid')
+cfg = get_config('rfid')
 
 
 def _get_devices() -> List[evdev.InputDevice]:

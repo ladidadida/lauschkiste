@@ -17,12 +17,13 @@ An app learns about changes of the kiosk from the event ``kiosk.state``.
 
 import logging
 from pathlib import Path
-from typing import List, Optional, Protocol
+from typing import List, Optional
 
 from fastapi.responses import FileResponse, PlainTextResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
 from lauschkiste.framework import CoreModule, event, extension_point, query
+from lauschkiste.modules.kiosk.app import KioskApp
 
 logger = logging.getLogger('lauschkiste.kiosk')
 
@@ -30,13 +31,6 @@ BUILT_IN_APP = 'kiosk_standard'
 NORMAL_WEBAPP = '/?kiosk'
 #: Build tools put content-hashed files here; a new build gives them new names.
 HASHED_ASSETS_DIR = 'assets'
-
-
-class KioskApp(Protocol):
-    """A frontend for the screen on the box, registered at ``kiosk.apps``."""
-
-    def directory(self) -> Path:
-        """The folder with the app's built web files."""
 
 
 class Choice(BaseModel):

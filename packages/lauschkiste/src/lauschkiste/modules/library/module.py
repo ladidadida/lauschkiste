@@ -4,7 +4,7 @@ import asyncio
 import logging
 import threading
 from pathlib import Path
-from typing import Any, Dict, List, Literal, Optional, Protocol
+from typing import Any, Dict, List, Literal, Optional
 
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
@@ -16,6 +16,7 @@ from lauschkiste.modules.library.covers import CoverCache
 from lauschkiste.modules.library.files import MAX_UPLOAD_SIZE, LibraryError, MusicLibrary, resolve_library_path
 from lauschkiste.modules.library.index import LibraryIndex
 from lauschkiste.modules.library.watch import FolderWatcher
+from lauschkiste.modules.library.source import LibrarySource
 
 logger = logging.getLogger('lauschkiste.library')
 
@@ -23,28 +24,6 @@ LOCAL_SOURCE = 'local'
 COVER_ROUTE = '/api/v1/library/covers'
 DEFAULT_INDEX = 'settings/library.sqlite'
 DEFAULT_COVER_CACHE = 'cache/covers'
-
-
-class LibrarySource(Protocol):
-    """Further music a player backend or plugin can play (e.g. a music server).
-
-    A source whose songs are URLs uses the name it is registered under as their scheme (``<name>://...``), so that
-    the metadata of a playing song is found. Optional: ``search(query)``, songs like those of ``list_songs``."""
-
-    def describe(self) -> Dict[str, Any]:
-        """``{'id', 'label', 'views': [{'id', 'label', 'kind': 'items'|'folders', 'content_types'}]}``"""
-
-    def list_items(self, content_types: Optional[List[str]]) -> List[Dict[str, Any]]:
-        """Items (albums, playlists, ...) with ``albumartist``, ``album``, ``content_type``, ``content_uri``."""
-
-    def list_songs(self, albumartist: str, album: str, content_uri: Optional[str]) -> List[Dict[str, Any]]: ...
-
-    def get_song(self, song_url: str) -> Optional[Dict[str, Any]]: ...
-
-    def cover(self, song_url: str) -> Optional[str]:
-        """URL of the song's cover (absolute or relative to the web app), or None."""
-
-    def refresh(self) -> None: ...
 
 
 class LibrarySettings(BaseModel):

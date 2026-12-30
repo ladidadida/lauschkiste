@@ -11,7 +11,7 @@ A driver is a Python subpackage named after the reader, with the same name for i
 
 ```text
 lauschkiste_plugin_rfid_readers/awesome_reader/
-  awesome_reader.py   the reader: derives from `lauschkiste.modules.rfid.ReaderBaseClass` (`read_card`, `cleanup`, `stop`)
+  awesome_reader.py   the reader: derives from `lauschkiste.plugin_api.ReaderBaseClass` (`read_card`, `cleanup`, `stop`)
   description.py      the description, without dependencies (keep the file name)
   README.md           the documentation
 ```

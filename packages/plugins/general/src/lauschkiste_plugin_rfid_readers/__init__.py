@@ -9,7 +9,7 @@ Enable the driver of each reader configured in the reader config (``module: <dri
 import importlib
 from typing import Any, ClassVar, Dict, List
 
-from lauschkiste.framework import Plugin
+from lauschkiste.plugin_api import Plugin
 
 
 class ReaderDriver:

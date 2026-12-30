@@ -23,8 +23,7 @@ from typing import Any, Callable, Dict, List, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
-from lauschkiste.framework import ActionEntry, Plugin
-from lauschkiste.modules.hardware.module import Claim
+from lauschkiste.plugin_api import ActionEntry, Claim, Plugin
 
 from lauschkiste_plugin_peripherals.gpio import Pins, pin_field
 

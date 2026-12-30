@@ -4,9 +4,7 @@ from typing import Tuple
 
 import typer
 
-import lauschkiste.common.config
-import lauschkiste.common.paths
-import lauschkiste.common.statefile
+from lauschkiste.plugin_api import read_yaml, resolve_path, save_config
 from lauschkiste_cli.setup.base import Context, Question, Step
 
 from lauschkiste_plugin_device_raspberry_pi import bootconfig, hat
@@ -68,15 +66,15 @@ class HardwareStep(Step):
         cfg = ctx.load_config()
         cfg.setndefault('plugins', DEVICE, value={})
         cfg.setn('plugins', DEVICE, 'sound_card', value=ctx.answer('hw_sound_card', 'none'))
-        lauschkiste.common.config.write_yaml(cfg, str(ctx.config_path))
+        save_config(cfg, str(ctx.config_path))
 
 
 def _boot_wanted(ctx: Context):
     """What config.txt needs, by the rules of this plugin."""
     cfg = ctx.load_config()
-    rfid_path = lauschkiste.common.paths.resolve(cfg.getn('rfid', 'reader_config', default='settings/rfid.yaml'))
+    rfid_path = resolve_path(cfg.getn('rfid', 'reader_config', default='settings/rfid.yaml'))
     return bootconfig.wanted({'plugins': cfg.getn('plugins', default=None) or {}},
-                             lauschkiste.common.statefile.read_yaml(rfid_path))
+                             read_yaml(rfid_path))
 
 
 class RaspberryPiStep(Step):

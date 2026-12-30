@@ -1,6 +1,6 @@
 """Ordinary computers as the device: either left alone (a local test) or set up as a Lauschkiste box."""
 
-from lauschkiste.framework import Plugin
+from lauschkiste.plugin_api import Plugin
 
 DMI_PRODUCT = '/sys/devices/virtual/dmi/id/product_name'
 

@@ -8,7 +8,7 @@ to stream cannot be downloaded.
 
 from pydantic import BaseModel, Field
 
-from lauschkiste.framework import Plugin
+from lauschkiste.plugin_api import Plugin
 from lauschkiste_plugin_ard_sounds.client import ArdSounds as ArdSoundsClient
 
 KEY = 'ard_sounds'

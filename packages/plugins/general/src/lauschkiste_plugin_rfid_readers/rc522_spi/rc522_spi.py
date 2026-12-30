@@ -3,14 +3,12 @@ import logging
 
 from . import pirc522
 
-import lauschkiste.common.config
-from lauschkiste.modules.rfid import ReaderBaseClass
+from lauschkiste.plugin_api import Colors, ReaderBaseClass, get_config
 import lauschkiste_plugin_rfid_readers.prompts as pyil
-from lauschkiste.common.simplecolors import Colors
 from .description import DESCRIPTION
 
 logger = logging.getLogger('lauschkiste.rfid.rc522')
-cfg = lauschkiste.common.config.get_handler('rfid')
+cfg = get_config('rfid')
 
 
 def query_customization() -> dict:

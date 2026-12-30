@@ -19,8 +19,7 @@ from typing import Any, List, Literal, Optional, Tuple
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from lauschkiste.framework import Plugin
-from lauschkiste.modules.hardware.module import Claim
+from lauschkiste.plugin_api import Claim, Plugin
 
 from lauschkiste_plugin_peripherals.gpio import Pins, pin_field
 

@@ -94,7 +94,7 @@ Not provided: web app UI contributed by plugins, a plugin index, sandboxing.
 ## The contract
 
 ```python
-from lauschkiste.framework import Plugin, Context, action, query
+from lauschkiste.plugin_api import Context, Plugin, action, query
 
 
 class Mqtt(Plugin):
@@ -118,7 +118,19 @@ class Mqtt(Plugin):
         return self._client.is_connected()
 ```
 
-Core modules subclass `CoreModule` instead of `Plugin`; everything else is identical.
+Core modules subclass `CoreModule` (from `lauschkiste.framework`) instead of `Plugin`; everything else is identical.
+
+### What a plugin imports
+
+A plugin imports from `lauschkiste.plugin_api` and nowhere else in `lauschkiste`: the framework, the protocols of the
+extension points (`PlayerBackend`, `LibrarySource`, `ReaderBaseClass`, ...) and a few helpers for settings, files and
+paths. The rest of the core is internal and can move without notice. Setup steps additionally use
+`lauschkiste_cli.setup`.
+
+If something is missing, add it there, but only what a plugin really needs: every name is a promise to keep it
+stable. The module is part of the framework contract, so removing or changing a name needs a major bump of
+`CONTRACT_VERSION`, adding one a minor bump. Core modules import what they need directly, never through
+`plugin_api`.
 
 ### `@action` and `@query`
 
@@ -312,7 +324,8 @@ A plugin depends on two things, and both are versioned separately from the `laus
 version:
 
 - **Framework contract** - `lauschkiste.framework.CONTRACT_VERSION`: the `Plugin` base class,
-  `@action`/`@query`/`event`, `Context`, lifecycle and threading semantics.
+  `@action`/`@query`/`event`, `Context`, lifecycle and threading semantics, and everything in
+  `lauschkiste.plugin_api`.
 - **Module interfaces** - every module (core or plugin) declares `interface_version`, covering its
   actions, queries, event models and extension-point protocols.
 

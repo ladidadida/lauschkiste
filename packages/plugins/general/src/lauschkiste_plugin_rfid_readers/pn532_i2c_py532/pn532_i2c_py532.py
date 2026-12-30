@@ -3,14 +3,13 @@ import logging
 from py532lib.mifare import Mifare
 from py532lib.mifare import (MIFARE_WAIT_FOR_ENTRY, MIFARE_SAFE_RETRIES)  # noqa: F401
 
-from lauschkiste.modules.rfid import ReaderBaseClass
-import lauschkiste.common.config
+from lauschkiste.plugin_api import ReaderBaseClass, get_config
 
 
 from .description import DESCRIPTION
 
 
-cfg = lauschkiste.common.config.get_handler('rfid')
+cfg = get_config('rfid')
 
 
 def query_customization() -> dict:

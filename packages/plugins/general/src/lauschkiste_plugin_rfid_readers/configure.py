@@ -4,9 +4,7 @@ import importlib
 import subprocess
 import sys
 
-import lauschkiste.common.config
-from lauschkiste.common.simplecolors import Colors
-from lauschkiste.framework.plugins import install_command
+from lauschkiste.plugin_api import Colors, get_config, install_command, save_config
 import lauschkiste_plugin_rfid_readers.prompts as pyil
 
 
@@ -280,8 +278,8 @@ def write_config(config_file: str, config_dict: dict, force_overwrite=False) -> 
                 print("Aborting...")
                 return
 
-    cfg_rfid = lauschkiste.common.config.get_handler('rfid')
+    cfg_rfid = get_config('rfid')
     cfg_rfid.config_dict(config_dict)
-    lauschkiste.common.config.write_yaml(cfg_rfid, config_file, only_if_changed=False)
+    save_config(cfg_rfid, config_file, only_if_changed=False)
 
     logger.info(f"Writing config file: '{config_file}'.")

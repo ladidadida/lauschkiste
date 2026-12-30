@@ -93,6 +93,7 @@
 * [lauschkiste.version](#lauschkiste.version)
   * [version](#lauschkiste.version.version)
   * [version\_info](#lauschkiste.version.version_info)
+* [lauschkiste.plugin\_api](#lauschkiste.plugin_api)
 * [lauschkiste.framework](#lauschkiste.framework)
 * [lauschkiste.framework.context](#lauschkiste.framework.context)
   * [ModuleConfig](#lauschkiste.framework.context.ModuleConfig)
@@ -259,11 +260,12 @@
     * [set\_app\_settings](#lauschkiste.modules.system.module.System.set_app_settings)
     * [noop](#lauschkiste.modules.system.module.System.noop)
 * [lauschkiste.modules.library](#lauschkiste.modules.library)
+* [lauschkiste.modules.library.source](#lauschkiste.modules.library.source)
+  * [LibrarySource](#lauschkiste.modules.library.source.LibrarySource)
+    * [describe](#lauschkiste.modules.library.source.LibrarySource.describe)
+    * [list\_items](#lauschkiste.modules.library.source.LibrarySource.list_items)
+    * [cover](#lauschkiste.modules.library.source.LibrarySource.cover)
 * [lauschkiste.modules.library.module](#lauschkiste.modules.library.module)
-  * [LibrarySource](#lauschkiste.modules.library.module.LibrarySource)
-    * [describe](#lauschkiste.modules.library.module.LibrarySource.describe)
-    * [list\_items](#lauschkiste.modules.library.module.LibrarySource.list_items)
-    * [cover](#lauschkiste.modules.library.module.LibrarySource.cover)
   * [source\_of](#lauschkiste.modules.library.module.source_of)
   * [song\_from\_source](#lauschkiste.modules.library.module.song_from_source)
   * [Library](#lauschkiste.modules.library.module.Library)
@@ -310,13 +312,14 @@
     * [scan](#lauschkiste.modules.library.index.LibraryIndex.scan)
     * [albums](#lauschkiste.modules.library.index.LibraryIndex.albums)
 * [lauschkiste.modules.audiobooks](#lauschkiste.modules.audiobooks)
+* [lauschkiste.modules.audiobooks.source](#lauschkiste.modules.audiobooks.source)
+  * [AudiobookSource](#lauschkiste.modules.audiobooks.source.AudiobookSource)
+    * [list\_books](#lauschkiste.modules.audiobooks.source.AudiobookSource.list_books)
+    * [files](#lauschkiste.modules.audiobooks.source.AudiobookSource.files)
+    * [title](#lauschkiste.modules.audiobooks.source.AudiobookSource.title)
+    * [position](#lauschkiste.modules.audiobooks.source.AudiobookSource.position)
+    * [set\_finished](#lauschkiste.modules.audiobooks.source.AudiobookSource.set_finished)
 * [lauschkiste.modules.audiobooks.module](#lauschkiste.modules.audiobooks.module)
-  * [AudiobookSource](#lauschkiste.modules.audiobooks.module.AudiobookSource)
-    * [list\_books](#lauschkiste.modules.audiobooks.module.AudiobookSource.list_books)
-    * [files](#lauschkiste.modules.audiobooks.module.AudiobookSource.files)
-    * [title](#lauschkiste.modules.audiobooks.module.AudiobookSource.title)
-    * [position](#lauschkiste.modules.audiobooks.module.AudiobookSource.position)
-    * [set\_finished](#lauschkiste.modules.audiobooks.module.AudiobookSource.set_finished)
   * [Audiobook](#lauschkiste.modules.audiobooks.module.Audiobook)
     * [availability](#lauschkiste.modules.audiobooks.module.Audiobook.availability)
     * [hidden](#lauschkiste.modules.audiobooks.module.Audiobook.hidden)
@@ -512,10 +515,11 @@
   * [Resolver](#lauschkiste.modules.player.backend.Resolver)
     * [resolve](#lauschkiste.modules.player.backend.Resolver.resolve)
 * [lauschkiste.modules.kiosk](#lauschkiste.modules.kiosk)
+* [lauschkiste.modules.kiosk.app](#lauschkiste.modules.kiosk.app)
+  * [KioskApp](#lauschkiste.modules.kiosk.app.KioskApp)
+    * [directory](#lauschkiste.modules.kiosk.app.KioskApp.directory)
 * [lauschkiste.modules.kiosk.module](#lauschkiste.modules.kiosk.module)
   * [HASHED\_ASSETS\_DIR](#lauschkiste.modules.kiosk.module.HASHED_ASSETS_DIR)
-  * [KioskApp](#lauschkiste.modules.kiosk.module.KioskApp)
-    * [directory](#lauschkiste.modules.kiosk.module.KioskApp.directory)
   * [Kiosk](#lauschkiste.modules.kiosk.module.Kiosk)
     * [get\_state](#lauschkiste.modules.kiosk.module.Kiosk.get_state)
     * [list\_apps](#lauschkiste.modules.kiosk.module.Kiosk.list_apps)
@@ -1752,6 +1756,20 @@ Return the Lauschkiste version as a tuple of three numbers
 If this is a development version, an identifier string will be appended after the third integer.
 
 
+<a id="lauschkiste.plugin_api"></a>
+
+# lauschkiste.plugin\_api
+
+Everything a plugin may import from Lauschkiste; the rest is internal and can move without notice.
+
+::
+
+    from lauschkiste.plugin_api import Plugin, action, query
+
+Changes here are versioned with the framework contract (``CONTRACT_VERSION``). Core modules do not import this
+module. Setup steps of a plugin additionally use ``lauschkiste_cli.setup``.
+
+
 <a id="lauschkiste.framework"></a>
 
 # lauschkiste.framework
@@ -2094,7 +2112,7 @@ Return a problem description, or None when the stored snapshot matches.
 
 #### CONTRACT\_VERSION
 
-Version of the framework contract (Module/CoreModule/Plugin, declarations, Context, lifecycle).
+Version of the framework contract (Module/CoreModule/Plugin, declarations, Context, lifecycle, plugin_api).
 
 Major bump on breaking changes, minor bump on additions. Checked by test/framework snapshots.
 
@@ -3486,14 +3504,14 @@ Do nothing (logs ``message`` as a warning if given).
 The code that manages the library (files, index, tags, cover art); the music itself is in the data directory.
 
 
-<a id="lauschkiste.modules.library.module"></a>
+<a id="lauschkiste.modules.library.source"></a>
 
-# lauschkiste.modules.library.module
+# lauschkiste.modules.library.source
 
-The library core module: file management, index, metadata, cover art and library sources.
+What a plugin implements to add music from elsewhere to the library.
 
 
-<a id="lauschkiste.modules.library.module.LibrarySource"></a>
+<a id="lauschkiste.modules.library.source.LibrarySource"></a>
 
 ## LibrarySource Objects
 
@@ -3507,7 +3525,7 @@ A source whose songs are URLs uses the name it is registered under as their sche
 the metadata of a playing song is found. Optional: ``search(query)``, songs like those of ``list_songs``.
 
 
-<a id="lauschkiste.modules.library.module.LibrarySource.describe"></a>
+<a id="lauschkiste.modules.library.source.LibrarySource.describe"></a>
 
 #### describe
 
@@ -3518,7 +3536,7 @@ def describe() -> Dict[str, Any]
 ``{'id', 'label', 'views': [{'id', 'label', 'kind': 'items'|'folders', 'content_types'}]}``
 
 
-<a id="lauschkiste.modules.library.module.LibrarySource.list_items"></a>
+<a id="lauschkiste.modules.library.source.LibrarySource.list_items"></a>
 
 #### list\_items
 
@@ -3529,7 +3547,7 @@ def list_items(content_types: Optional[List[str]]) -> List[Dict[str, Any]]
 Items (albums, playlists, ...) with ``albumartist``, ``album``, ``content_type``, ``content_uri``.
 
 
-<a id="lauschkiste.modules.library.module.LibrarySource.cover"></a>
+<a id="lauschkiste.modules.library.source.LibrarySource.cover"></a>
 
 #### cover
 
@@ -3538,6 +3556,13 @@ def cover(song_url: str) -> Optional[str]
 ```
 
 URL of the song's cover (absolute or relative to the web app), or None.
+
+
+<a id="lauschkiste.modules.library.module"></a>
+
+# lauschkiste.modules.library.module
+
+The library core module: file management, index, metadata, cover art and library sources.
 
 
 <a id="lauschkiste.modules.library.module.source_of"></a>
@@ -4096,19 +4121,14 @@ Albums below ``folder``, grouped by album artist (falling back to the artist) an
 Audiobooks, continued where they stopped.
 
 
-<a id="lauschkiste.modules.audiobooks.module"></a>
+<a id="lauschkiste.modules.audiobooks.source"></a>
 
-# lauschkiste.modules.audiobooks.module
+# lauschkiste.modules.audiobooks.source
 
-The audiobooks core module: audiobooks in ``library/audiobooks``, continued where they stopped.
-
-Each folder directly below ``audiobooks`` is one audiobook, its files are the chapters in file name
-order. The tags give title, author and cover; a ``book.json`` in the folder, written by the web app,
-can set its own title, author, cover image and chapter order and names. The position is kept per
-audiobook in ``audiobooks.state_file``; chapters play in order, regardless of shuffle and repeat.
+What a plugin implements to add audiobooks from elsewhere.
 
 
-<a id="lauschkiste.modules.audiobooks.module.AudiobookSource"></a>
+<a id="lauschkiste.modules.audiobooks.source.AudiobookSource"></a>
 
 ## AudiobookSource Objects
 
@@ -4121,7 +4141,7 @@ Audiobooks from somewhere else (e.g. a server), registered at ``audiobooks.sourc
 source id. Their position is kept by the source, not in ``audiobooks.state_file``.
 
 
-<a id="lauschkiste.modules.audiobooks.module.AudiobookSource.list_books"></a>
+<a id="lauschkiste.modules.audiobooks.source.AudiobookSource.list_books"></a>
 
 #### list\_books
 
@@ -4132,7 +4152,7 @@ def list_books() -> List[Dict[str, Any]]
 The books as mappings with the fields of :class:`Audiobook` (``source`` is added).
 
 
-<a id="lauschkiste.modules.audiobooks.module.AudiobookSource.files"></a>
+<a id="lauschkiste.modules.audiobooks.source.AudiobookSource.files"></a>
 
 #### files
 
@@ -4143,7 +4163,7 @@ def files(book: str) -> List[str]
 The track URLs to play, in order; raises :class:`OperationError` if there is no such book.
 
 
-<a id="lauschkiste.modules.audiobooks.module.AudiobookSource.title"></a>
+<a id="lauschkiste.modules.audiobooks.source.AudiobookSource.title"></a>
 
 #### title
 
@@ -4154,7 +4174,7 @@ def title(book: str) -> str
 The title shown while it plays.
 
 
-<a id="lauschkiste.modules.audiobooks.module.AudiobookSource.position"></a>
+<a id="lauschkiste.modules.audiobooks.source.AudiobookSource.position"></a>
 
 #### position
 
@@ -4162,10 +4182,10 @@ The title shown while it plays.
 def position(book: str) -> Any
 ```
 
-A ``lauschkiste.common.continue_listening.PositionStore`` for the book.
+A ``PositionStore`` for the book.
 
 
-<a id="lauschkiste.modules.audiobooks.module.AudiobookSource.set_finished"></a>
+<a id="lauschkiste.modules.audiobooks.source.AudiobookSource.set_finished"></a>
 
 #### set\_finished
 
@@ -4174,6 +4194,18 @@ def set_finished(book: str, finished: bool) -> None
 ```
 
 Mark the book finished or not (either way it starts from the beginning next time).
+
+
+<a id="lauschkiste.modules.audiobooks.module"></a>
+
+# lauschkiste.modules.audiobooks.module
+
+The audiobooks core module: audiobooks in ``library/audiobooks``, continued where they stopped.
+
+Each folder directly below ``audiobooks`` is one audiobook, its files are the chapters in file name
+order. The tags give title, author and cover; a ``book.json`` in the folder, written by the web app,
+can set its own title, author, cover image and chapter order and names. The position is kept per
+audiobook in ``audiobooks.state_file``; chapters play in order, regardless of shuffle and repeat.
 
 
 <a id="lauschkiste.modules.audiobooks.module.Audiobook"></a>
@@ -6245,6 +6277,35 @@ registered for (``player.resolvers``), so that credentials never appear in queue
 The children's view on the screen of the box.
 
 
+<a id="lauschkiste.modules.kiosk.app"></a>
+
+# lauschkiste.modules.kiosk.app
+
+What a plugin implements to bring its own kiosk app.
+
+
+<a id="lauschkiste.modules.kiosk.app.KioskApp"></a>
+
+## KioskApp Objects
+
+```python
+class KioskApp(Protocol)
+```
+
+A frontend for the screen on the box, registered at ``kiosk.apps``.
+
+
+<a id="lauschkiste.modules.kiosk.app.KioskApp.directory"></a>
+
+#### directory
+
+```python
+def directory() -> Path
+```
+
+The folder with the app's built web files.
+
+
 <a id="lauschkiste.modules.kiosk.module"></a>
 
 # lauschkiste.modules.kiosk.module
@@ -6271,28 +6332,6 @@ An app learns about changes of the kiosk from the event ``kiosk.state``.
 #### HASHED\_ASSETS\_DIR
 
 Build tools put content-hashed files here; a new build gives them new names.
-
-
-<a id="lauschkiste.modules.kiosk.module.KioskApp"></a>
-
-## KioskApp Objects
-
-```python
-class KioskApp(Protocol)
-```
-
-A frontend for the screen on the box, registered at ``kiosk.apps``.
-
-
-<a id="lauschkiste.modules.kiosk.module.KioskApp.directory"></a>
-
-#### directory
-
-```python
-def directory() -> Path
-```
-
-The folder with the app's built web files.
 
 
 <a id="lauschkiste.modules.kiosk.module.Kiosk"></a>

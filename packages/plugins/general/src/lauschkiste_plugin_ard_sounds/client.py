@@ -7,7 +7,7 @@ from urllib.parse import urlparse
 
 import requests
 
-from lauschkiste.modules.podcasts.feed import FeedError
+from lauschkiste.plugin_api import FeedError
 
 API_URL = 'https://api.ardaudiothek.de/graphql'
 HOSTS = ('ardsounds.de', 'ardaudiothek.de')

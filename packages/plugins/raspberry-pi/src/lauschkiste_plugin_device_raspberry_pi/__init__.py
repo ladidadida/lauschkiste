@@ -10,9 +10,7 @@ import subprocess
 from pathlib import Path
 from typing import Any, List, Optional
 
-import lauschkiste.common.config
-from lauschkiste.framework import OperationError, Plugin, query
-from lauschkiste.modules.hardware.module import Claim
+from lauschkiste.plugin_api import Claim, OperationError, Plugin, get_config, query
 
 from lauschkiste_plugin_device_raspberry_pi import bootconfig, hat, health, pins
 from lauschkiste_plugin_device_raspberry_pi.settings import DeviceSettings
@@ -117,8 +115,8 @@ class DeviceRaspberryPi(Plugin):
         path = next((Path(p) for p in BOOT_CONFIG if Path(p).exists()), None)
         if path is None:
             return []
-        main = lauschkiste.common.config.get_handler('lauschkiste')
-        rfid = lauschkiste.common.config.get_handler('rfid')
+        main = get_config('lauschkiste')
+        rfid = get_config('rfid')
         want = bootconfig.wanted({'plugins': main.getn('plugins', default=None) or {}},
                                  {'rfid': rfid.getn('rfid', default=None) or {}})
         return bootconfig.pending(path.read_text(), want)
@@ -126,7 +124,7 @@ class DeviceRaspberryPi(Plugin):
     def notes(self, read=hat.read_text) -> List[dict]:
         """What is set up and what the user may want to check, for the hardware overview."""
         found = hat.read_hat(read)
-        main = lauschkiste.common.config.get_handler('lauschkiste')
+        main = get_config('lauschkiste')
         configured = bootconfig.wanted({'plugins': main.getn('plugins', default=None) or {}}, {}).sound_card
         notes: List[dict] = []
         if found is not None and found.sound_card is not None:

@@ -13,8 +13,7 @@ from typing import Any, Optional
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-import lauschkiste.common.paths
-from lauschkiste.framework import OperationError, Plugin, action, query
+from lauschkiste.plugin_api import OperationError, Plugin, action, library_root, query
 from lauschkiste_cli.setup import samba
 from lauschkiste_cli.setup.system import SetupError, System
 
@@ -52,7 +51,7 @@ class Samba(Plugin):
 
     def _status(self) -> SambaStatus:
         system = self._system
-        path = lauschkiste.common.paths.library_root()
+        path = library_root()
         installed = samba.installed(system)
         block = samba.current_block(system) if installed else None
         return SambaStatus(installed=installed, shared=block is not None,
@@ -81,7 +80,7 @@ class Samba(Plugin):
         """Share the library on the network, or stop sharing it."""
         def change():
             if enabled:
-                samba.share(self._system, lauschkiste.common.paths.library_root())
+                samba.share(self._system, library_root())
             else:
                 samba.unshare(self._system)
         return self._run(change)

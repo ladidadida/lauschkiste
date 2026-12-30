@@ -13,7 +13,7 @@ import os
 import re
 import threading
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Protocol, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
@@ -25,6 +25,7 @@ from lauschkiste.framework import CoreModule, OperationError, action, extension_
 from lauschkiste.common.continue_hidden import Dismissed
 from lauschkiste.modules.library.files import COVER_EXTENSIONS
 from lauschkiste.common.continue_listening import ResumeTracker
+from lauschkiste.modules.audiobooks.source import AudiobookSource
 
 logger = logging.getLogger('lauschkiste.audiobooks')
 
@@ -36,26 +37,6 @@ BOOK_FILE = 'book.json'
 COVER_STEM = 'book-cover'
 MAX_COVER_SIZE = 10 * 1024 * 1024
 FILE_MODE = 0o664
-
-
-class AudiobookSource(Protocol):
-    """Audiobooks from somewhere else (e.g. a server), registered at ``audiobooks.sources`` under the
-    source id. Their position is kept by the source, not in ``audiobooks.state_file``."""
-
-    def list_books(self) -> List[Dict[str, Any]]:
-        """The books as mappings with the fields of :class:`Audiobook` (``source`` is added)."""
-
-    def files(self, book: str) -> List[str]:
-        """The track URLs to play, in order; raises :class:`OperationError` if there is no such book."""
-
-    def title(self, book: str) -> str:
-        """The title shown while it plays."""
-
-    def position(self, book: str) -> Any:
-        """A ``lauschkiste.common.continue_listening.PositionStore`` for the book."""
-
-    def set_finished(self, book: str, finished: bool) -> None:
-        """Mark the book finished or not (either way it starts from the beginning next time)."""
 
 
 class AudiobookSettings(BaseModel):

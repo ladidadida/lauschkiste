@@ -11,8 +11,7 @@ from typing import Any, Callable, List, Literal, Optional, Protocol
 
 from pydantic import BaseModel, Field
 
-from lauschkiste.framework import ActionEntry, Plugin, event, query
-from lauschkiste.modules.hardware.module import Claim
+from lauschkiste.plugin_api import ActionEntry, Claim, Plugin, event, query
 
 from lauschkiste_plugin_peripherals import bq25895
 

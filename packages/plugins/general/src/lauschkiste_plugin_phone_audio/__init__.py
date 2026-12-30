@@ -13,9 +13,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from pydantic import BaseModel, Field
 
-import lauschkiste.common.paths
-import lauschkiste.common.statefile as statefile
-from lauschkiste.framework import OperationError, Plugin, action, event, query
+from lauschkiste.plugin_api import OperationError, Plugin, action, event, query, read_json, resolve_path, write_json
 from lauschkiste_plugin_phone_audio.backend import BACKEND, PhoneBackend, raw_status
 from lauschkiste_plugin_phone_audio.bluez import ADAPTER, CONTROL, DEVICE, PLAYER, TRANSPORT, Bluez, BluezError
 from lauschkiste_plugin_phone_audio.sound import PhoneSound
@@ -92,7 +90,7 @@ class PhoneAudio(Plugin):
         self._stopped = threading.Event()
         self._thread: Optional[threading.Thread] = None
         self._connector: Any = None
-        self._path = lauschkiste.common.paths.resolve(STATE_FILE)
+        self._path = resolve_path(STATE_FILE)
         self._choice = AUTO
         #: In 'auto': the phone that has the box
         self._holder: Optional[str] = None
@@ -123,8 +121,8 @@ class PhoneAudio(Plugin):
 
     def start(self, ctx) -> None:
         self._ctx = ctx
-        self._path = lauschkiste.common.paths.resolve(STATE_FILE)
-        saved = statefile.read_json(self._path)
+        self._path = resolve_path(STATE_FILE)
+        saved = read_json(self._path)
         self._choice = str(saved.get('choice') or AUTO)
         self._last = saved.get('last')
         self._connector = ctx.executor('connect')
@@ -152,7 +150,7 @@ class PhoneAudio(Plugin):
 
     def _save(self) -> None:
         try:
-            statefile.write_json(self._path, {'choice': self._choice, 'last': self._last})
+            write_json(self._path, {'choice': self._choice, 'last': self._last})
         except OSError as error:
             logger.error(f"Could not save the chosen phone: {error}")
 

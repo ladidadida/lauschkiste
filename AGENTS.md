@@ -24,6 +24,7 @@ packages/          uv workspace members
                                 (which card does what), rfid (the readers), timers, time_limits, input, display, kiosk,
                                 hardware, system. Code only: the music is in LAUSCHKISTE_HOME
                      framework/ the core/plugin framework (module base classes, operations, plugins, snapshots)
+                     plugin_api.py everything a plugin may import from the core (the rest is internal)
                      web_server/ FastAPI: routes from operations, WebSocket events, web app files
                      common/    helpers used by everything: config (settings files), paths, statefile (atomic state files),
                                 publishing (event bus), periodic (interval threads), logging_setup, simplecolors,
@@ -61,6 +62,7 @@ ci/                CI helper scripts: build_wheels.sh, test_install.sh (install.
   every piece of functionality is a *module*: a `CoreModule` (always shipped, always running,
   listed in `lauschkiste/core_modules.py`) or a `Plugin` (separate package, found via the
   `lauschkiste.plugins` entry-point group, loaded only when listed under `plugins:` in lauschkiste.yaml).
+  Plugins import only from `lauschkiste.plugin_api`, core modules never do (checked by `test/framework/test_plugin_api.py`).
   Start order comes from `requires`. Modules declare operations with `@action` (state-changing:
   REST route + card action `<module>.<action>` + in-process call) and `@query` (read-only GET),
   typed events with `event(name, Model)` (topic `<module>.<name>`), and extension points
