@@ -41,6 +41,9 @@ Say it like "LOWSH-kiss-tuh".
 - Runs on a Raspberry Pi (from the Zero up) and on any Linux computer; Raspberry Pi hardware support is a plugin
 - One-line installation, setup steps you can re-run safely, updates from the command line
 
+> **Power button and battery are experimental** and hardly tested on real hardware. Wrong charger settings can overcharge
+> a battery and set it on fire. Read [Power button and battery](documentation/en/hardware/power.md) before you use them.
+
 Which function needs which hardware and system: [What runs where](documentation/en/get-started/what-runs-where.md)
 ([Deutsch](documentation/de/get-started/what-runs-where.md)).
 

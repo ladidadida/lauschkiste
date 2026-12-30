@@ -39,6 +39,12 @@ def chosen(ctx: Context) -> List[str]:
     return [name for name in candidates(ctx) if ctx.answer(f'peripheral_{name}', name in enabled)]
 
 
+def _help(cls) -> str:
+    summary = (getattr(cls, '__doc__', None) or '').strip().split('\n', 1)[0].replace('``', '')
+    caution = getattr(cls, 'caution', '')
+    return f'{summary} CAUTION: {caution}' if caution else summary
+
+
 class PeripheralsStep(Step):
     name = 'peripherals'
     title = 'Attached hardware'
@@ -48,7 +54,7 @@ class PeripheralsStep(Step):
         enabled, extra = ctx.enabled_plugins(), installed_from_other_sources()
         return tuple(
             Question(f'peripheral_{name}', f"Use '{_label(name, cls)}'?", default=name in enabled or name in extra,
-                     help=(getattr(cls, '__doc__', None) or '').strip().split('\n', 1)[0].replace('``', ''))
+                     help=_help(cls))
             for name, cls in candidates(ctx).items())
 
     def wanted(self, ctx):

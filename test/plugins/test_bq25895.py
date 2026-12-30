@@ -210,3 +210,10 @@ def test_a_bus_that_keeps_failing_still_raises(monkeypatch):
     with pytest.raises(OSError):
         reader(bus)
     assert len(calls) == bq25895.BUS_ATTEMPTS
+
+
+def test_a_charge_voltage_above_that_of_a_normal_cell_is_warned_about(caplog):
+    reader()
+    assert 'catch fire' not in caplog.text
+    reader(charge_voltage_mv=4352)
+    assert 'catch fire' in caplog.text

@@ -2,7 +2,7 @@
   "plugins": {
     "battery": {
       "name": "Battery",
-      "description": "Watches the battery: shows the charge, warns when it is low and shuts the box down cleanly before it runs empty.",
+      "description": "Watches the battery: shows the charge, warns when it is low and shuts the box down cleanly before it runs empty. Experimental, hardly tested on real hardware: wrong charger settings can overcharge a battery and set it on fire.",
       "fields": {
         "driver": {
           "label": "Sensor"
@@ -41,7 +41,7 @@
         },
         "charge_voltage_mv": {
           "label": "Charge voltage (mV)",
-          "help": "BQ25895 only; 4192 for a normal LiPo/Li-ion cell"
+          "help": "BQ25895 only; 4192 for a normal LiPo/Li-ion cell. Fire hazard above 4200: only for cells made for it"
         },
         "precharge_current_ma": {
           "label": "Precharge current (mA)",
@@ -165,7 +165,7 @@
     },
     "power_button": {
       "name": "Power button",
-      "description": "A button that shuts the box down cleanly and cuts the power afterwards, e.g. the Pimoroni OnOff SHIM.",
+      "description": "A button that shuts the box down cleanly and cuts the power afterwards, e.g. the Pimoroni OnOff SHIM. Experimental, hardly tested on real hardware.",
       "fields": {
         "preset": {
           "label": "Hardware",

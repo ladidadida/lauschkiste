@@ -55,3 +55,12 @@ test('the indicator shows the level, and is absent without readings', () => {
     BatteryIndicator);
   expect(screen.getByTestId('battery-indicator')).toHaveTextContent('42%');
 });
+
+test('the indicator turns red when the battery runs low, also with a colour of its own', () => {
+  const Styled = () => <BatteryIndicator sx={{ color: '#fff' }} />;
+  const { unmount } = show({ soc: 80, voltage_mv: 3950, warning: false, faults: [] }, Styled);
+  expect(screen.getByTestId('battery-indicator')).toHaveStyle({ color: 'rgb(255, 255, 255)' });
+  unmount();
+  show({ soc: 5, voltage_mv: 3200, warning: true, faults: [] }, Styled);
+  expect(screen.getByTestId('battery-indicator')).not.toHaveStyle({ color: 'rgb(255, 255, 255)' });
+});

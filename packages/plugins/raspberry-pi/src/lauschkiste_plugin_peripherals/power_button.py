@@ -92,6 +92,8 @@ class PowerButton(Plugin):
     name = 'power_button'
     setup_kind = 'peripheral'
     title = 'Power button'
+    caution = ('Experimental, hardly tested on real hardware. Test switching off with your board before you close the '
+               'box.')
     interface_version = '1.1'
     needs = ('gpio', 'poweroff')
     requires = {'hardware': '>=2.0,<3'}
@@ -166,8 +168,8 @@ class PowerButton(Plugin):
                 while button.is_active and not self._stopping.is_set():
                     time.sleep(0.02)
                 if time.monotonic() - start >= hold and not self._stopping.is_set():
-                    self._shutdown()
-                    return
+                    if self._shutdown():
+                        return
         except Exception as error:  # the button is closed while stopping
             if not self._stopping.is_set():
                 logger.error(f"Shutdown signal watcher failed: {error}")
@@ -178,9 +180,11 @@ class PowerButton(Plugin):
             self._button.close()
         return []
 
-    def _shutdown(self) -> None:
+    def _shutdown(self) -> bool:
         logger.info('Power button / shutdown signal: shutting down')
         try:
             self._ctx.modules.hardware.shutdown()
         except Exception as error:
             logger.error(f"Could not shut down: {error}")
+            return False
+        return True

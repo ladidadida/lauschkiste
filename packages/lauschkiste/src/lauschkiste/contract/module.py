@@ -151,6 +151,8 @@ class Plugin(Module):
     provides: ClassVar[Tuple[str, ...]] = ()
     #: 'peripheral': hardware attached to the machine, proposed by `lauschctl setup` once the device is known
     setup_kind: ClassVar[str] = ''
+    #: What to be careful about; `lauschctl setup` shows it with the question for the plugin
+    caution: ClassVar[str] = ''
 
     @classmethod
     def setup_steps(cls) -> list:

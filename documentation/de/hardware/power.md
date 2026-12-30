@@ -1,6 +1,8 @@
 # Ein-Aus-Taste und Akku
 
-> Beide Teile beschreiben Hardware, die in diesem Projekt **noch nicht an echter Hardware getestet** wurde.
+> **Mit Vorsicht benutzen.** Ein-Aus-Taste und Akku sind experimentell und kaum an echter Hardware getestet. Probiere
+> Ausschalten und Laden mit deinen Teilen aus, bevor du die Box zuschraubst, nimm einen Akku mit Schutzschaltung und lass
+> die ersten Ladevorgänge nicht unbeaufsichtigt.
 
 ## Ein-Aus-Taste (Pimoroni OnOff SHIM)
 
@@ -86,6 +88,9 @@ und kein Herunterfahren.
 | `min_system_voltage_mv` | Mindest-Systemspannung | 3500 | 3000 bis 3700, in Schritten von 100 |
 | `temperature_limit_c` | Über dieser Temperatur des Reglers verringert er den Strom | 80 | 60, 80, 100, 120 |
 | `safety_timer_h` | Nach dieser Zeit endet das Laden | 12 | 5, 8, 12, 20 |
+
+**Brandgefahr:** Eine normale LiPo- oder Li-Ion-Zelle darf nicht über 4,2 V geladen werden. Stelle `charge_voltage_mv` nur
+dann über 4200, wenn das Datenblatt der Zellen es erlaubt. Lauschkiste schreibt dann eine Warnung ins Log.
 
 Werte außerhalb der Grenzen werden abgelehnt. Hat der Regler seine Einstellungen verloren (nach einem Reset), werden sie wieder
 geschrieben; das wird bei jeder Messung geprüft. Fest und nicht einstellbar: der Watchdog des Reglers ist aus, es gibt keine

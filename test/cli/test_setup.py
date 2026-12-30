@@ -398,7 +398,10 @@ def test_peripherals_that_need_what_the_device_lacks_are_not_proposed(tmp_path, 
     assert ctx.device_name() == 'device_pc_test'
     assert PeripheralsStep().questions_for(ctx) == ()
     pi = Context(system=FakeSystem(tmp_path / 'pi', pi=True), config_path=home / 'settings' / 'lauschkiste.yaml')
-    assert {q.key for q in PeripheralsStep().questions_for(pi)} >= {'peripheral_battery', 'peripheral_phat_beat'}
+    questions = {q.key: q.help for q in PeripheralsStep().questions_for(pi)}
+    assert questions.keys() >= {'peripheral_battery', 'peripheral_phat_beat'}
+    assert 'CAUTION' in questions['peripheral_battery'] and 'CAUTION' in questions['peripheral_power_button']
+    assert 'CAUTION' not in questions['peripheral_phat_beat']
 
 
 def test_hardware_step_is_skipped_off_the_raspberry_pi(tmp_path, home, extras):

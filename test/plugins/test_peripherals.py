@@ -208,3 +208,17 @@ def test_signal_preset_rejects_pull_that_contradicts_the_level():
     with pytest.raises(ValidationError):
         PowerButtonSettings(preset='signal', pull='up', active_state='high')
     PowerButtonSettings(preset='signal', pull='up', active_state='low')
+
+
+def test_signal_preset_listens_again_after_a_shutdown_that_failed(mock_pins, monkeypatch):
+    shutdown = Mock(side_effect=[RuntimeError('busy'), None])
+    monkeypatch.setattr(board_plugin.RaspberryPiDevice, 'shutdown', lambda self: shutdown())
+    manager, _ = start({'power_button': {'preset': 'signal', 'hold_time': 0.1, 'settle_time': 0, 'bounce_time': 0}})
+    mock_pins.pin(4).drive_high()
+    time.sleep(0.3)
+    for calls in (1, 2):
+        mock_pins.pin(4).drive_low()
+        time.sleep(0.3)
+        mock_pins.pin(4).drive_high()
+        assert wait(lambda: shutdown.call_count == calls)
+    manager.stop()

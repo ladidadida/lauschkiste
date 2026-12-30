@@ -2,7 +2,7 @@
   "plugins": {
     "battery": {
       "name": "Akku",
-      "description": "Überwacht den Akku: zeigt den Ladestand, warnt bei niedrigem Stand und fährt die Box sauber herunter, bevor er leer ist.",
+      "description": "Überwacht den Akku: zeigt den Ladestand, warnt bei niedrigem Stand und fährt die Box sauber herunter, bevor er leer ist. Experimentell, kaum an echter Hardware getestet: Falsche Ladeeinstellungen können einen Akku überladen und in Brand setzen.",
       "fields": {
         "driver": {
           "label": "Sensor"
@@ -41,7 +41,7 @@
         },
         "charge_voltage_mv": {
           "label": "Ladespannung (mV)",
-          "help": "Nur BQ25895; 4192 für eine normale LiPo-/Li-Ion-Zelle"
+          "help": "Nur BQ25895; 4192 für eine normale LiPo-/Li-Ion-Zelle. Brandgefahr über 4200: nur für Zellen, die dafür gebaut sind"
         },
         "precharge_current_ma": {
           "label": "Vorladestrom (mA)",
@@ -165,7 +165,7 @@
     },
     "power_button": {
       "name": "Ein/Aus-Taster",
-      "description": "Ein Taster, der die Box sauber herunterfährt und danach den Strom trennt, z. B. das Pimoroni OnOff SHIM.",
+      "description": "Ein Taster, der die Box sauber herunterfährt und danach den Strom trennt, z. B. das Pimoroni OnOff SHIM. Experimentell, kaum an echter Hardware getestet.",
       "fields": {
         "preset": {
           "label": "Hardware",

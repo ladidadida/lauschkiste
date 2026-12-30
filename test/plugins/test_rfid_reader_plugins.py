@@ -1,4 +1,6 @@
 import importlib.util
+import sys
+from unittest.mock import Mock
 
 import pytest
 
@@ -66,3 +68,21 @@ def test_driver_with_missing_dependency_is_skipped(start):
     manager = start(['rfid_generic_usb', 'rfid_generic_nfcpy'])
     assert 'nfc' in manager.failed['rfid_generic_nfcpy']
     assert manager.instance('rfid').readers.names() == ['generic_usb']
+
+
+@pytest.mark.parametrize('given, bus, ce', [({}, 0, 0), ({'spi_bus': None, 'spi_ce': None}, 0, 0),
+                                            ({'spi_bus': 1, 'spi_ce': 1}, 1, 1)])
+def test_rc522_uses_the_usual_wiring_when_the_settings_name_none(monkeypatch, given, bus, ce):
+    monkeypatch.setitem(sys.modules, 'spidev', Mock())
+    from lauschkiste_plugin_rfid_readers.rc522_spi import rc522_spi
+    config = {'pin_irq': 24, **given}
+    monkeypatch.setattr(rc522_spi.pirc522, 'RFID', Mock())
+    readers = lauschkiste.common.cfghandler.get_handler('rfid')
+    readers.config_dict({'rfid': {'readers': {'one': {'config': config}}}})
+    try:
+        assert rc522_spi.claims(config)[0]['resource'] == f'spi{bus}'
+        rc522_spi.ReaderClass('one')
+        used = rc522_spi.pirc522.RFID.call_args.kwargs
+        assert (used['bus'], used['device']) == (bus, ce)
+    finally:
+        readers.config_dict({})

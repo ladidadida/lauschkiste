@@ -195,7 +195,8 @@ class BatterySettings(BaseModel):
     charge_current_ma: int = Field(512, ge=64, le=2048, multiple_of=64, title='Charge current (mA)',
                                    description='BQ25895 only')
     charge_voltage_mv: int = Field(4192, ge=3840, le=4400, multiple_of=16, title='Charge voltage (mV)',
-                                   description='BQ25895 only; 4192 for a normal LiPo/Li-ion cell')
+                                   description='BQ25895 only; 4192 for a normal LiPo/Li-ion cell. FIRE HAZARD above '
+                                               '4200: only for cells made for it')
     precharge_current_ma: int = Field(128, ge=64, le=1024, multiple_of=64, title='Precharge current (mA)',
                                       description='BQ25895 only; while the battery is deeply discharged')
     termination_current_ma: int = Field(128, ge=64, le=1024, multiple_of=64, title='Termination current (mA)',
@@ -230,6 +231,8 @@ class Battery(Plugin):
     name = 'battery'
     setup_kind = 'peripheral'
     title = 'Battery'
+    caution = ('Experimental, hardly tested on real hardware. Wrong charger settings can overcharge a battery, which can '
+               'catch fire: use a battery with a protection circuit and watch the first charges.')
     interface_version = '1.3'
     needs = ('i2c',)
     requires = {'hardware': '>=2.0,<3'}

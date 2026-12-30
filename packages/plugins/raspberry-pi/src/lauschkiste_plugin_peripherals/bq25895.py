@@ -40,6 +40,9 @@ REG_ID = 0x14
 #: Part number of the BQ25895 in REG14[5:3]
 PART_NUMBER = 0b111
 
+#: A normal LiPo/Li-ion cell must not be charged above this
+NORMAL_CELL_MV = 4200
+
 CHARGE_CURRENT_STEP = 64
 CHARGE_CURRENT_MAX = 3008
 PRECHARGE_STEP = 64
@@ -162,6 +165,9 @@ class Bq25895Reader:
         part = (self._read(REG_ID) >> 3) & 0b111
         if part != PART_NUMBER:
             raise RuntimeError(f"No BQ25895 at address {address:#04x} on I²C bus {bus} (part number {part:#05b})")
+        if settings.charge_voltage_mv > NORMAL_CELL_MV:
+            logger.warning(f"Charge voltage {settings.charge_voltage_mv} mV: a normal LiPo/Li-ion cell can catch fire above "
+                           f"{NORMAL_CELL_MV} mV. Only use it with cells made for it.")
         self.apply()
 
     def _retry(self, call: Callable[[], Any]) -> Any:

@@ -18,6 +18,8 @@ const BatteryIndicator = ({ sx }) => {
     return null;
   }
 
+  const alarm = battery.warning || battery.faults?.length > 0;
+
   return (
     <Box
       aria-label={t('settings.status.battery.indicator', { soc: battery.soc })}
@@ -25,11 +27,11 @@ const BatteryIndicator = ({ sx }) => {
       role="img"
       sx={{
         alignItems: 'center',
-        color: battery.warning || battery.faults?.length ? 'error.main' : 'inherit',
         display: 'inline-flex',
         fontSize: '0.9rem',
         gap: 0.5,
         ...sx,
+        ...(alarm && { color: 'error.main' }),
       }}
       title={t('settings.status.battery.indicator', { soc: battery.soc })}
     >

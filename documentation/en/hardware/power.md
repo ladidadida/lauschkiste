@@ -1,6 +1,8 @@
 # Power button and battery
 
-> Both pages below describe hardware that is **not yet tested on real hardware** in this project.
+> **Use with caution.** The power button and the battery are experimental and hardly tested on real hardware. Test
+> switching off and charging with your parts before you close the box, use a battery with a protection circuit, and do not
+> leave the first charges unattended.
 
 ## Power button (Pimoroni OnOff SHIM)
 
@@ -83,6 +85,9 @@ as discharge current. While external power is connected there is no low-battery 
 | `min_system_voltage_mv` | Minimum system voltage | 3500 | 3000 to 3700, steps of 100 |
 | `temperature_limit_c` | Above this temperature of the charger it reduces the current | 80 | 60, 80, 100, 120 |
 | `safety_timer_h` | Charging stops after this time | 12 | 5, 8, 12, 20 |
+
+**Fire hazard:** a normal LiPo or Li-ion cell must not be charged above 4.2 V. Set `charge_voltage_mv` above 4200 only for
+cells whose data sheet allows it. Lauschkiste then writes a warning to the log.
 
 Values outside the limits are rejected. The settings are written again when the charger has lost them (after a reset); this
 is checked with every reading. Fixed and not configurable: the watchdog of the charger is off, there is no high-voltage
