@@ -8,6 +8,7 @@ import PlayerActions from './actions';
 import PhoneNotice from './phone-notice';
 import UnknownCard from './unknown-card';
 import Display from './display';
+import BatteryIndicator from '../general/battery-indicator';
 import SetupNotice from '../general/setup-notice';
 import TimeLimitNotice from './time-limit-notice';
 import SeekBar from './seekbar';
@@ -46,6 +47,7 @@ const Player = () => {
           <Cover coverImage={coverImage} />
         </Grid>
         <Grid size={{ xs: 12, sm: 7 }}>
+          <BatteryIndicator sx={{ float: 'right' }} />
           <SetupNotice />
           <TimeLimitNotice />
           <PhoneNotice />

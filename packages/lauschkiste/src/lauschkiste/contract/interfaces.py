@@ -161,10 +161,26 @@ def _object_parts(schema):
     return schema.get('properties', {}), set(schema.get('required', []))
 
 
+def _without_null(schema):
+    """X of ``anyOf: [X, {type: null}]``, else None."""
+    if isinstance(schema, dict) and set(schema) == {'anyOf'} and len(schema['anyOf']) == 2:
+        variants = [v for v in schema['anyOf'] if v != {'type': 'null'}]
+        if len(variants) == 1:
+            return variants[0]
+    return None
+
+
 def _compare_schema(old, new, direction: str, where: str, notes: List[str]) -> str:
     """direction 'input': new must accept all old inputs. 'output': new must give all old guarantees."""
     if old == new:
         return EQUAL
+    old_inner, new_inner = _without_null(old), _without_null(new)
+    if old_inner is not None and new_inner is not None:  # both Optional[X]: compare the X
+        return _compare_schema(old_inner, new_inner, direction, where, notes)
+    return _compare_structure(old, new, direction, where, notes)
+
+
+def _compare_structure(old, new, direction: str, where: str, notes: List[str]) -> str:
     if isinstance(old, dict) and isinstance(new, dict) and old.get('type') == 'object' == new.get('type'):
         old_props, old_req = _object_parts(old)
         new_props, new_req = _object_parts(new)
