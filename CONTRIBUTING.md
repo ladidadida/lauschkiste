@@ -40,4 +40,9 @@ Keep a pull request to one topic and make sure the checks of the repository pass
 app tests, Markdown lint, installation tests). A maintainer reviews it; small fixes are quick, larger changes
 may need a discussion first.
 
+The check "Sensitive files" turns red if a pull request from a fork changes files that coding agents, git or CI follow by
+themselves (`AGENTS.md`, `.github/`, `ci/`, ...) or adds invisible characters. That is a reminder for the maintainer to
+read those lines closely, not a rejection. Please put such changes into a pull request of their own and say why they are
+needed.
+
 By contributing you agree that your work is published under the [MIT license](LICENSE).

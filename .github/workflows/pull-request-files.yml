@@ -1,0 +1,32 @@
+name: Sensitive files
+
+# pull_request_target takes this workflow and the script from main, so a pull request cannot change its own check.
+# Never check out or run anything of the pull request here.
+on:
+  pull_request_target:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Files that agents, git or CI follow, and invisible characters
+        env:
+          NUMBER: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git fetch --quiet --no-tags origin "refs/pull/$NUMBER/head"
+          python3 ci/check_pull_request.py "$BASE" "$HEAD"
