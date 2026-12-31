@@ -220,16 +220,66 @@ def test_single_step_and_irrelevant_steps(tmp_path, home, extras, capsys):
     assert not any('apt-get' in c for c in system.commands)
 
 
-def test_hotspot(tmp_path, home, extras):
+def nmcli(*args):
+    return ('env', 'LC_ALL=C.UTF-8', 'nmcli', *args)
+
+
+@pytest.fixture
+def wifi_box(tmp_path):
     system = FakeSystem(tmp_path / 'root', pi=True)
     system.enabled.add('NetworkManager.service')
-    system.outputs[('iw', 'dev')] = 'phy#0\n\tInterface wlan0\n'
-    failed, ctx = setup_run(system, home, answers={'autohotspot': True})
+    system.outputs[nmcli('-t', '-f', 'DEVICE,TYPE,STATE', 'device')] = 'eth0:ethernet:connected\nwlan0:wifi:connected'
+    return system
+
+
+def test_hotspot(wifi_box, home, extras):
+    interfaces = wifi_box.root / 'etc/network/interfaces'
+    interfaces.parent.mkdir(parents=True)
+    interfaces.write_text('iface eth0 inet dhcp\n')
+    failed, ctx = setup_run(wifi_box, home, answers={'autohotspot': True, 'autohotspot_password': 'ge heim\\1'})
     assert failed == 0
-    script = system.read('/usr/bin/autohotspot')
-    assert "ap_ssid='Lauschkiste_jukebox'" in script and "wdev0='wlan0'" in script
-    assert 'autohotspot.timer' in system.enabled
-    assert not system.exists('/etc/dhcpcd.conf')
+    profile = wifi_box.read('/etc/NetworkManager/system-connections/Lauschkiste_Hotspot.nmconnection')
+    assert 'ssid=Lauschkiste_jukebox\n' in profile and 'address1=10.0.0.1/24' in profile and '%%' not in profile
+    assert 'pmf=1\n' in profile
+    assert 'psk=ge heim\\\\1\n' in profile
+    assert '--device wlan0' in wifi_box.read('/etc/systemd/system/lauschkiste-hotspot.service')
+    assert wifi_box.path('/usr/local/sbin/lauschkiste-hotspot').stat().st_mode & 0o777 == 0o755
+    assert 'lauschkiste-hotspot.service' in wifi_box.enabled
+    assert interfaces.read_text() == 'iface eth0 inet dhcp\n'
+    assert not any('ge heim' in part for command in wifi_box.commands for part in command)
+    wifi_box.commands.clear()
+    assert setup_run(wifi_box, home, names=['autohotspot'])[0] == 0
+    assert wifi_box.commands == []
+
+
+def test_the_hotspot_of_an_earlier_version_is_replaced(wifi_box, home, extras):
+    for path in ('/usr/bin/autohotspot', '/etc/systemd/system/autohotspot.service',
+                 '/etc/systemd/system/autohotspot.timer'):
+        wifi_box.write(path, 'old')
+    wifi_box.enabled.add('autohotspot.timer')
+    wifi_box.outputs[nmcli('-g', 'connection.uuid', 'connection', 'show', 'Lauschkiste_Hotspot')] = 'old-uuid'
+    assert setup_run(wifi_box, home, answers={'autohotspot': True})[0] == 0
+    assert not wifi_box.exists('/usr/bin/autohotspot')
+    assert 'autohotspot.timer' not in wifi_box.enabled
+    assert ('nmcli', 'connection', 'delete', 'uuid', 'old-uuid') in wifi_box.commands
+
+
+@pytest.mark.parametrize('change', ['no-access-point', 'unmanaged'])
+def test_an_adapter_that_cannot_open_a_hotspot_is_named_and_nothing_is_changed(wifi_box, home, extras, change, capsys):
+    if change == 'unmanaged':
+        wifi_box.outputs[nmcli('-t', '-f', 'DEVICE,TYPE,STATE', 'device')] = 'wlan0:wifi:unmanaged'
+    else:
+        wifi_box.outputs[nmcli('-g', 'WIFI-PROPERTIES.AP', 'device', 'show', 'wlan0')] = 'no'
+    failed, _ = setup_run(wifi_box, home, names=['autohotspot'], answers={'autohotspot': True})
+    assert failed == 1
+    assert 'wlan0' in ''.join(capsys.readouterr())
+    assert not wifi_box.exists('/usr/local/sbin/lauschkiste-hotspot')
+
+
+def test_the_hotspot_is_not_offered_without_a_wifi_adapter(wifi_box, home, extras):
+    wifi_box.outputs[nmcli('-t', '-f', 'DEVICE,TYPE,STATE', 'device')] = 'eth0:ethernet:connected'
+    assert setup_run(wifi_box, home, answers={'autohotspot': True})[0] == 0
+    assert not wifi_box.exists('/usr/local/sbin/lauschkiste-hotspot')
 
 
 def test_audio_is_skipped_unattended_and_writes_outputs_interactively(tmp_path, home, extras, monkeypatch):

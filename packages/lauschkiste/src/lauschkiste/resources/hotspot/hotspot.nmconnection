@@ -1,0 +1,27 @@
+[connection]
+id=%%PROFILE%%
+uuid=%%UUID%%
+type=wifi
+autoconnect=false
+interface-name=%%DEVICE%%
+
+[wifi]
+mode=ap
+band=bg
+ssid=%%SSID%%
+
+[wifi-security]
+key-mgmt=wpa-psk
+proto=rsn
+pairwise=ccmp
+group=ccmp
+# Off: with it the hotspot does not start on a Pi Zero W
+pmf=1
+psk=%%PASSWORD%%
+
+[ipv4]
+method=shared
+address1=%%IP%%/24
+
+[ipv6]
+method=ignore

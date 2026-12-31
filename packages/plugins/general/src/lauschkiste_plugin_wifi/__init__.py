@@ -19,8 +19,8 @@ from lauschkiste.plugin_api import OperationError, Plugin, action, query
 
 logger = logging.getLogger('lauschkiste.wifi')
 
-#: Lauschkiste's hotspot timer (``lauschctl setup autohotspot``)
-HOTSPOT_TIMER = 'autohotspot.timer'
+#: Lauschkiste's hotspot service (``lauschctl setup autohotspot``)
+HOTSPOT_SERVICE = 'lauschkiste-hotspot.service'
 WIFI_TYPE = '802-11-wireless'
 #: Joining a network can take a while (DHCP); a wrong password fails sooner
 CONNECT_TIMEOUT = 60
@@ -39,7 +39,7 @@ class Hotspot(BaseModel):
     ssid: Optional[str] = None
     #: IP address of the box on the hotspot
     address: Optional[str] = None
-    #: Whether Lauschkiste's hotspot timer opens it by itself when no known WiFi is in range
+    #: Whether Lauschkiste's hotspot service opens it by itself when no known WiFi is in range
     automatic: bool = False
 
 
@@ -202,9 +202,9 @@ class Wifi(Plugin):
                 best[row[1]] = entry
         return list(best.values())
 
-    def _hotspot_timer(self) -> bool:
+    def _hotspot_service(self) -> bool:
         try:
-            result = self._run(['systemctl', 'is-enabled', HOTSPOT_TIMER], capture_output=True, text=True, timeout=5)
+            result = self._run(['systemctl', 'is-enabled', HOTSPOT_SERVICE], capture_output=True, text=True, timeout=5)
             return result.returncode == 0 and result.stdout.strip() == 'enabled'
         except (OSError, subprocess.SubprocessError):
             return False
@@ -226,7 +226,7 @@ class Wifi(Plugin):
         if hotspots:
             shown = active_hotspot or hotspots[0]
             hotspot = Hotspot(configured=True, active=active_hotspot is not None, profile=shown['name'],
-                              ssid=shown['ssid'], automatic=self._hotspot_timer(),
+                              ssid=shown['ssid'], automatic=self._hotspot_service(),
                               address=(self._address(device) if active_hotspot else shown['address']))
         connected = state.startswith('connected') and active_hotspot is None
         ssid = signal = address = None

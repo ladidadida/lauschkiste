@@ -46,7 +46,8 @@ Device plugins (one per kind of machine) say what the machine provides, describe
 power it off; peripheral plugins (buttons, battery, power button) are device-independent and get their pins
 through the core `hardware` module. Details in [Hardware](hardware.md).
 
-**Autohotspot** is network configuration, not runtime functionality, and is done by `lauschctl setup autohotspot`.
+**Autohotspot** is network configuration, not runtime functionality, and is done by `lauschctl setup autohotspot`
+and the program it installs (`resources/hotspot/hotspot.py`).
 
 ### Library
 

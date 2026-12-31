@@ -8,11 +8,13 @@ from lauschkiste_cli.setup.system import SetupError
 
 
 def _validate_ssid(value):
-    return None if 1 <= len(value) <= 32 else 'The SSID must have 1 to 32 characters.'
+    if not 1 <= len(value.encode()) <= 32:
+        return 'The SSID must have 1 to 32 characters.'
+    return 'The SSID must not contain ; or \\.' if re.search(r'[;\\]', value) else None
 
 
 def _validate_password(value):
-    return None if 8 <= len(value) <= 63 else 'The password must have 8 to 63 characters.'
+    return None if re.fullmatch(r'[ -~]{8,63}', value) else 'The password must have 8 to 63 letters, digits or signs.'
 
 
 def _validate_ip(value):
@@ -25,8 +27,8 @@ class AutohotspotStep(Step):
     needs = ('system_setup',)
     questions = (
         Question('autohotspot', 'Open a WiFi hotspot when no known WiFi is in range?', default=False,
-                 help='This changes how the box uses the network: if no known WiFi is found (also after a reboot, or when '
-                      'the WiFi is away) it opens its own network and is reachable only there.'),
+                 help='If no known WiFi is found (also after a reboot, or when the WiFi is away) and no network cable is '
+                      'connected, the box opens its own network and is reachable only there.'),
         Question('autohotspot_ssid', 'Hotspot name (SSID)', kind='text', validate=_validate_ssid,
                  default=lambda ctx: f"Lauschkiste_{ctx.system.output('hostname')}"[:32],
                  when=lambda a: a.get('autohotspot')),
@@ -36,67 +38,89 @@ class AutohotspotStep(Step):
                  validate=_validate_ip, when=lambda a: a.get('autohotspot')),
     )
     PROFILE = 'Lauschkiste_Hotspot'
-    SCRIPT = '/usr/bin/autohotspot'
-    SERVICE = 'autohotspot.service'
-    TIMER = 'autohotspot.timer'
-    INTERFACES = '/etc/network/interfaces'
+    UUID = '5b0f6c0e-6f0a-4d53-9f0e-1a7c3b1f5e21'
+    PROFILE_FILE = f'/etc/NetworkManager/system-connections/{PROFILE}.nmconnection'
+    PROGRAM = '/usr/local/sbin/lauschkiste-hotspot'
+    SERVICE = 'lauschkiste-hotspot.service'
+    #: The script and units of versions before 0.1.0
+    OLD_TIMER = 'autohotspot.timer'
+    OLD_FILES = ('/usr/bin/autohotspot', '/etc/systemd/system/autohotspot.service',
+                 '/etc/systemd/system/autohotspot.timer')
 
     def relevant(self, ctx):
-        return ctx.system.unit_enabled('NetworkManager.service')
+        return ctx.system.unit_enabled('NetworkManager.service') and self._device(ctx) is not None
 
     def wanted(self, ctx):
         return bool(ctx.answer('autohotspot'))
 
     def packages(self, ctx):
-        return ['iw']
+        return ['iw', 'dnsmasq-base']
 
-    def _interface(self, ctx) -> str:
-        match = re.search(r'Interface\s+(\S+)', ctx.system.output('iw', 'dev'))
-        return match.group(1) if match else 'wlan0'
+    @staticmethod
+    def _nmcli(ctx, *args) -> str:
+        return ctx.system.output('env', 'LC_ALL=C.UTF-8', 'nmcli', *args)
+
+    def _device(self, ctx):
+        """(name, state) of the first WiFi device, None without one."""
+        for line in self._nmcli(ctx, '-t', '-f', 'DEVICE,TYPE,STATE', 'device').splitlines():
+            device, kind, state = (line.split(':') + ['', ''])[:3]
+            if kind == 'wifi':
+                return device, state
+        return None
+
+    def _fill(self, ctx, name) -> str:
+        values = {
+            'PROGRAM': self.PROGRAM, 'PROFILE': self.PROFILE, 'UUID': self.UUID, 'DEVICE': self._device(ctx)[0],
+            'SSID': ctx.answer('autohotspot_ssid'), 'IP': ctx.answer('autohotspot_ip'),
+            'PASSWORD': re.sub(r'^ ', r'\\s', str(ctx.answer('autohotspot_password')).replace('\\', r'\\')),
+        }
+        text = lauschkiste.common.paths.resource('hotspot', name).read_text()
+        return re.sub(r'%%(\w+)%%', lambda m: str(values[m.group(1)]), text)
 
     def _files(self, ctx) -> dict:
-        def template(name):
-            return lauschkiste.common.paths.resource('autohotspot', 'NetworkManager', name).read_text()
-
-        ip = ctx.answer('autohotspot_ip')
-        values = {
-            'WIFI_INTERFACE': self._interface(ctx),
-            'AUTOHOTSPOT_PROFILE': self.PROFILE,
-            'AUTOHOTSPOT_SSID': ctx.answer('autohotspot_ssid'),
-            'AUTOHOTSPOT_PASSWORD': ctx.answer('autohotspot_password'),
-            'AUTOHOTSPOT_IP': ip,
-            'IP_WITHOUT_LAST_SEGMENT': ip.rsplit('.', 1)[0],
-            'AUTOHOTSPOT_TIMER_NAME': self.TIMER,
-            'AUTOHOTSPOT_SCRIPT': self.SCRIPT,
-            'AUTOHOTSPOT_SERVICE': self.SERVICE,
-        }
-
-        def fill(text):
-            return re.sub(r'%%(\w+)%%', lambda m: str(values[m.group(1)]), text)
-
         return {
-            self.SCRIPT: fill(template('autohotspot')),
-            f'/etc/systemd/system/{self.SERVICE}': fill(template('autohotspot.service')),
-            f'/etc/systemd/system/{self.TIMER}': fill(template('autohotspot.timer')),
+            self.PROGRAM: lauschkiste.common.paths.resource('hotspot', 'hotspot.py').read_text(),
+            f'/etc/systemd/system/{self.SERVICE}': self._fill(ctx, 'hotspot.service'),
         }
+
+    def _profile_problem(self, ctx):
+        """The profile holds the password: only root can read it."""
+        saved = ctx.system.read(self.PROFILE_FILE) or ctx.system.output('sudo', '-n', 'cat', self.PROFILE_FILE)
+        if saved:
+            return saved.strip() != self._fill(ctx, 'hotspot.nmconnection').strip()
+        return self._nmcli(ctx, '-g', 'connection.uuid', 'connection', 'show', self.UUID) != self.UUID
 
     def check(self, ctx):
         problems = [f'{path} is missing or outdated' for path, content in self._files(ctx).items()
                     if ctx.system.read(path) != content]
-        if not ctx.system.unit_enabled(self.TIMER):
-            problems.append(f'{self.TIMER} is not enabled')
+        if self._profile_problem(ctx):
+            problems.append('the hotspot is not saved in NetworkManager or has other settings')
+        problems += [f'{path} is from an earlier version' for path in self.OLD_FILES if ctx.system.exists(path)]
+        if not ctx.system.unit_enabled(self.SERVICE):
+            problems.append(f'{self.SERVICE} is not enabled')
         return problems
 
     def apply(self, ctx):
         system = ctx.system
-        if system.read(self.INTERFACES) and not system.exists(self.INTERFACES + '.orig'):
-            system.write(self.INTERFACES + '.orig', system.read(self.INTERFACES) or '', root=True)
-        system.write(self.INTERFACES, '', root=True)
+        device, state = self._device(ctx)
+        if state == 'unmanaged':
+            raise SetupError(f'NetworkManager does not manage {device} (is it in /etc/network/interfaces?)')
+        if self._nmcli(ctx, '-g', 'WIFI-PROPERTIES.AP', 'device', 'show', device) == 'no':
+            raise SetupError(f'the WiFi adapter {device} cannot open a network of its own')
+        if any(system.exists(path) for path in self.OLD_FILES):
+            system.run('systemctl', 'disable', '--now', self.OLD_TIMER, root=True, check=False)
+            for path in self.OLD_FILES:
+                system.remove(path, root=True)
+        old = self._nmcli(ctx, '-g', 'connection.uuid', 'connection', 'show', self.PROFILE)
+        if old and old != self.UUID:
+            system.run('nmcli', 'connection', 'delete', 'uuid', old, root=True, check=False)
         for path, content in self._files(ctx).items():
-            system.write(path, content, root=True, mode=0o755 if path == self.SCRIPT else 0o644)
+            system.write(path, content, root=True, mode=0o755 if path == self.PROGRAM else 0o644)
+        system.run('install', '-D', '-m', '600', '/dev/null', self.PROFILE_FILE, root=True)
+        system.write(self.PROFILE_FILE, self._fill(ctx, 'hotspot.nmconnection'), root=True, mode=0o600)
+        system.run('nmcli', 'connection', 'reload', root=True)
         system.run('systemctl', 'daemon-reload', root=True)
-        system.run('systemctl', 'unmask', self.SERVICE, self.TIMER, root=True)
-        system.run('systemctl', 'disable', self.SERVICE, root=True, check=False)
-        system.run('systemctl', 'enable', self.TIMER, root=True)
-        if not system.unit_enabled(self.TIMER):
-            raise SetupError(f'{self.TIMER} could not be enabled')
+        system.run('systemctl', 'enable', self.SERVICE, root=True)
+        system.run('systemctl', 'restart', self.SERVICE, root=True)
+        if not system.unit_enabled(self.SERVICE):
+            raise SetupError(f'{self.SERVICE} could not be enabled')

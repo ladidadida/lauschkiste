@@ -1,0 +1,12 @@
+[Unit]
+Description=Lauschkiste: own WiFi while no known network is in reach
+After=NetworkManager.service
+Wants=NetworkManager.service
+
+[Service]
+ExecStart=%%PROGRAM%% watch --profile %%PROFILE%% --device %%DEVICE%%
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

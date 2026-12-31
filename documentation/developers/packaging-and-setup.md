@@ -42,7 +42,7 @@ $LAUSCHKISTE_HOME/
 
 ## Package data
 
-- Default settings, sounds and the autohotspot templates are part of the `lauschkiste` package
+- Default settings, sounds and the hotspot program are part of the `lauschkiste` package
   (`lauschkiste/resources/`), read with `importlib.resources`. Source and package installs use the same files.
 - The web app build is included in the wheel (`lauschkiste/webapp/`). A source checkout serves
   `packages/webapp/build` instead; `api.webapp_dir` / `LAUSCHKISTE_WEBAPP_DIR` override both.
@@ -145,8 +145,10 @@ stays and is listed. It does not remember the state before the setup, so it cann
      `lauschkiste` executable and `LAUSCHKISTE_HOME`; `loginctl enable-linger` starts it at boot (default
      on a Pi) instead of relying on autologin.
    - Autologin is only set up for the kiosk mode, which needs it.
-   - Autohotspot supports NetworkManager only (Bookworm and later); dhcpcd systems don't offer
-     the step.
+   - `autohotspot` needs a WiFi adapter managed by NetworkManager. It installs `resources/hotspot/hotspot.py` as
+     `/usr/local/sbin/lauschkiste-hotspot` with a service: a single file without imports from Lauschkiste, so that
+     it works when Lauschkiste does not and can become a project of its own. The password is only in the
+     NetworkManager profile, which only root can read.
    - The Samba share is called `lauschkiste` and shares only the library; the password is
      asked for (no default), files keep normal permissions.
    - `rfid` runs the interactive reader configuration and is skipped with `--yes`.

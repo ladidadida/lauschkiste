@@ -4,10 +4,8 @@ Auf einer Reise, bei der Oma oder im Auto gibt es kein WLAN, das die Box kennt. 
 eigenes WLAN. Du verbindest dein Handy damit und öffnest die Webseite wie gewohnt.
 
 > [!IMPORTANT]
-> Der Hotspot ändert, wie die Box das Netzwerk benutzt. Geht etwas schief, verlierst du die Verbindung zur Box und musst die
-> SD-Karte in einen Computer stecken, um es zu reparieren. Stell erst sicher, dass sich die Box mit deinem Heim-WLAN
-> verbindet, und schalte den Hotspot nicht ein, solange du die Box nur über WLAN erreichst und keinen zweiten Zugang hast
-> (Bildschirm und Tastatur oder ein Kabel).
+> Solange ihr Hotspot offen ist, erreichst du die Box nur dort. Stell erst sicher, dass sich die Box mit deinem Heim-WLAN
+> verbindet, und halte für den ersten Versuch einen zweiten Zugang bereit (Bildschirm und Tastatur oder ein Kabel).
 
 ## Einschalten
 
@@ -15,8 +13,9 @@ eigenes WLAN. Du verbindest dein Handy damit und öffnest die Webseite wie gewoh
 lauschctl setup autohotspot
 ```
 
-Der Schritt braucht ein Raspberry Pi OS mit NetworkManager (die Versionen Bookworm und Trixie). Er fragt nach einem Namen,
-einem Passwort und einer Adresse für den Hotspot. Vorgaben:
+Der Schritt braucht NetworkManager (bei Raspberry Pi OS Bookworm und Trixie dabei) und einen WLAN-Adapter, der ein eigenes
+Netz öffnen kann. Auf einem normalen Computer wird er angeboten, wenn sich dort NetworkManager um das WLAN kümmert; kann
+der Adapter es nicht, sagt das die Einrichtung. Er fragt nach einem Namen, einem Passwort und einer Adresse für den Hotspot. Vorgaben:
 
 | | Vorgabe |
 | --- | --- |
@@ -26,8 +25,20 @@ einem Passwort und einer Adresse für den Hotspot. Vorgaben:
 
 ## Benutzen
 
-Findet die Box kein bekanntes WLAN (auch nach einem Neustart), öffnet sie nach kurzer Zeit den Hotspot. Verbinde dein Handy
-mit dem Passwort und öffne `http://10.0.0.1`. Zu Hause verbindet sich die Box wieder von selbst mit deinem WLAN.
+Findet die Box kein bekanntes WLAN (auch nach einem Neustart), öffnet sie nach etwa einer Minute den Hotspot, außer es
+steckt ein Netzwerkkabel. Verbinde dein Handy mit dem Passwort und öffne `http://10.0.0.1`.
+
+Zu Hause verbindet sich die Box wieder von selbst mit deinem WLAN: Sie sucht alle drei Minuten nach bekannten Netzen, aber
+nicht, solange ein Handy oder ein anderes Gerät auf dem Hotspot ist. Trenne es, wenn die Box zurück soll.
+
+So öffnest du den Hotspot, obwohl ein bekanntes WLAN da ist, zum Beispiel zum Ausprobieren:
+
+```bash
+sudo lauschkiste-hotspot open
+```
+
+Er bleibt dann offen, bis sich die Box über die WLAN-Seite mit einem Netz verbindet, neu startet oder du ihn mit
+`sudo lauschkiste-hotspot close` schließt.
 
 ## Ein neues WLAN hinzufügen
 
@@ -49,7 +60,7 @@ Ohne die Web-App meldest du dich per SSH an der Box an (`ssh <Benutzer>@10.0.0.1
 ## Ausschalten
 
 ```bash
-sudo systemctl disable --now autohotspot.timer
+sudo systemctl disable --now lauschkiste-hotspot.service
 ```
 
 Ohne ihn ist die Box nicht mehr erreichbar, wenn kein bekanntes WLAN in der Nähe ist.
@@ -57,8 +68,8 @@ Ohne ihn ist die Box nicht mehr erreichbar, wenn kein bekanntes WLAN in der Näh
 ## Wenn es nicht funktioniert
 
 ```bash
-sudo systemctl status autohotspot.service
-sudo journalctl -u autohotspot.service -n 50
+sudo lauschkiste-hotspot status
+sudo journalctl -u lauschkiste-hotspot.service -n 50
 ```
 
 Verbindet sich die Box nicht mit deinem Heim-WLAN, fällt sie auf den Hotspot zurück, damit du noch einen Zugang hast.

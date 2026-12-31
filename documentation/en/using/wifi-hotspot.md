@@ -4,9 +4,8 @@ On a trip, at grandma's or in the car, there is no WiFi the box knows. With the 
 its own. You connect your phone to it and open the web page as usual.
 
 > [!IMPORTANT]
-> The hotspot changes how the box uses the network. If something goes wrong you lose the connection to the box and have
-> to put the SD card into a computer to fix it. First make sure the box connects to your home WiFi, and do not switch the
-> hotspot on while you can only reach the box by WiFi and have no second way in (screen and keyboard, or a cable).
+> While its hotspot is open, you reach the box only there. First make sure the box connects to your home WiFi, and have a
+> second way in for the first try (screen and keyboard, or a cable).
 
 ## Switch it on
 
@@ -14,7 +13,9 @@ its own. You connect your phone to it and open the web page as usual.
 lauschctl setup autohotspot
 ```
 
-The step needs a Raspberry Pi OS with NetworkManager (the Bookworm and Trixie versions). It asks for a name, a password
+The step needs NetworkManager (Raspberry Pi OS Bookworm and Trixie have it) and a WiFi adapter that can open a network
+of its own. On an ordinary computer it is offered if NetworkManager looks after the WiFi there; setup says so if the
+adapter cannot do it. It asks for a name, a password
 and an address for the hotspot. Defaults:
 
 | | Default |
@@ -25,8 +26,20 @@ and an address for the hotspot. Defaults:
 
 ## Use it
 
-When the box finds no known WiFi (also after a restart), it opens the hotspot after a short time. Connect your phone to
-it with the password and open `http://10.0.0.1`. Back home it connects to your WiFi again by itself.
+When the box finds no known WiFi (also after a restart), it opens the hotspot after about a minute, unless a network
+cable is connected. Connect your phone to it with the password and open `http://10.0.0.1`.
+
+Back home it connects to your WiFi again by itself: it looks for known networks every three minutes, but not while a
+phone or another device is on the hotspot. Disconnect it if the box is to go back.
+
+To open the hotspot although a known WiFi is there, for example to try it out:
+
+```bash
+sudo lauschkiste-hotspot open
+```
+
+It then stays open until the box joins a network from the WiFi page, restarts, or you close it with
+`sudo lauschkiste-hotspot close`.
 
 ## Add a new WiFi
 
@@ -47,7 +60,7 @@ Without the web app, log in to the box with SSH (`ssh <user>@10.0.0.1`) and use 
 ## Switch it off
 
 ```bash
-sudo systemctl disable --now autohotspot.timer
+sudo systemctl disable --now lauschkiste-hotspot.service
 ```
 
 Without it, the box is no longer reachable when no known WiFi is around.
@@ -55,8 +68,8 @@ Without it, the box is no longer reachable when no known WiFi is around.
 ## If it does not work
 
 ```bash
-sudo systemctl status autohotspot.service
-sudo journalctl -u autohotspot.service -n 50
+sudo lauschkiste-hotspot status
+sudo journalctl -u lauschkiste-hotspot.service -n 50
 ```
 
 If the box does not connect to your home WiFi, it falls back to the hotspot so you still have a way in. Check the
