@@ -53,8 +53,8 @@ speichern. Die Box verbindet sich automatisch, sobald es verfügbar ist.
 Das geht auch, während du auf dem Hotspot bist. Die Box hat nur ein WLAN-Funkmodul und schließt deshalb den Hotspot, um
 sich mit dem neuen Netz zu verbinden; dein Handy verliert kurz die Verbindung. Klappt es, verbinde dein Handy mit deinem
 eigenen WLAN und öffne `http://<Name der Box>.local`. Klappt es nicht (falsches Passwort, außer Reichweite), öffnet die
-Box nach etwa einer Minute den Hotspot wieder; verbinde dich damit, und die WLAN-Seite nennt den Grund. Solange der
-Hotspot offen ist, kann die Box keine Netze suchen: Tippe den Netznamen ein.
+Box nach etwa einer Minute den Hotspot wieder; verbinde dich damit, und die WLAN-Seite nennt den Grund. Die Suche
+geht auch bei offenem Hotspot; findet dein WLAN-Adapter dabei nichts, tippe den Netznamen ein.
 
 Ohne die Web-App meldest du dich per SSH an der Box an (`ssh <Benutzer>@10.0.0.1`) und nutzt `sudo raspi-config`
 (*Systemoptionen → Wireless LAN*) oder `nmtui`.

@@ -53,8 +53,8 @@ automatically when it becomes available.
 You can do this while you are on the hotspot. The box has one WiFi radio, so it closes the hotspot to join the new
 network, and your phone loses the connection for a moment. If joining works, connect your phone to your own WiFi and
 open `http://<name of the box>.local`. If it fails (wrong password, out of range), the box opens the hotspot again after
-a minute; connect to it and the WiFi page tells you why. While the hotspot is open the box cannot search for networks:
-type the name of the network.
+a minute; connect to it and the WiFi page tells you why. Searching works while the hotspot is open, too;
+if your WiFi adapter finds nothing then, type the name of the network.
 
 Without the web app, log in to the box with SSH (`ssh <user>@10.0.0.1`) and use `sudo raspi-config`
 (*System options → Wireless LAN*) or `nmtui`.

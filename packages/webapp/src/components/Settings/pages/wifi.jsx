@@ -216,9 +216,8 @@ const WifiSettings = () => {
       <Button disabled={busy} onClick={scan} sx={{ alignSelf: 'flex-start' }} variant="outlined">
         {busy && visible === null ? <CircularProgress size={18} /> : t('settings.wifi.scan')}
       </Button>
-      {visible && status.hotspot.active && <Typography color="text.secondary" variant="body2">{t('settings.wifi.scan-old')}</Typography>}
       {visible && (visible.length === 0
-        ? <Typography variant="body2">{t('settings.wifi.none-found')}</Typography>
+        ? <Typography variant="body2">{t(status.hotspot.active ? 'settings.wifi.none-found-hotspot' : 'settings.wifi.none-found')}</Typography>
         : (
           <List dense disablePadding sx={{ maxHeight: 240, overflow: 'auto' }}>
             {visible.map((network) => (

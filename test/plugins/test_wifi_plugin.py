@@ -292,8 +292,25 @@ def test_a_second_switch_is_refused_while_one_runs(plugin):
         release.set()
 
 
-def test_the_scan_does_not_ask_the_hotspot_radio_to_rescan(plugin):
-    plugin._run.hotspot_active = True
-    plugin.scan(rescan=True)
-    scans = [args for _, args in plugin._run.calls if 'IN-USE,SSID,SIGNAL,SECURITY' in args]
+@pytest.mark.parametrize('able', [True, False])
+def test_a_scan_from_the_open_hotspot_leaves_out_the_hotspot(plugin, monkeypatch, able):
+    monkeypatch.setattr(wifi, 'LIST_DELAY', 0)
+    monkeypatch.setattr(wifi.time, 'sleep', lambda _: None)
+    fake = plugin._run
+    fake.hotspot_active = True
+    searches = []
+
+    def run(command, **kwargs):
+        if 'iw' in command:
+            searches.append(command)
+            return subprocess.CompletedProcess(command, 0 if able else 240, '', '')
+        result = fake(command, **kwargs)
+        if 'IN-USE,SSID,SIGNAL,SECURITY' in command:
+            result.stdout = '*:Phoniebox:0:WPA2\n' + (' :Betreuungsbuero:64:WPA2\n' if able else '')
+        return result
+
+    plugin._run = run
+    assert [n.ssid for n in plugin.scan(rescan=True)] == (['Betreuungsbuero'] if able else [])
+    assert searches == [['sudo', '-n', 'iw', 'dev', 'wlan0', 'scan', 'ap-force']]
+    scans = [args for _, args in fake.calls if 'IN-USE,SSID,SIGNAL,SECURITY' in args]
     assert scans and all(args[args.index('--rescan') + 1] == 'no' for args in scans)

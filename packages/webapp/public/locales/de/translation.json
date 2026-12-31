@@ -1193,7 +1193,7 @@
       "attempt-failed": "Die Verbindung mit „{{ssid}}“ hat nicht geklappt. Der Hotspot ist wieder offen.",
       "wrong-password": "Das Passwort fehlt oder ist falsch.",
       "hotspot-switch-warning": "Du bist auf dem Hotspot der Box. Beim Verbinden mit einem Netz wird er kurz geschlossen: Dein Handy verliert die Verbindung. Schlägt es fehl, öffnet sich der Hotspot wieder.",
-      "scan-old": "Die Box kann nicht suchen, solange ihr Hotspot offen ist: Diese Liste ist von vorher und möglicherweise veraltet. Du kannst den Namen auch eintippen."
+      "none-found-hotspot": "Keine Netze gefunden. Nicht jedes Gerät kann suchen, solange sein Hotspot offen ist: Tippe den Namen ein."
     }
   },
   "help": {

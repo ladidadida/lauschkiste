@@ -11,7 +11,8 @@ import shutil
 import socket
 import subprocess
 import threading
-from typing import Any, Callable, Dict, List, Literal, Optional, Tuple
+import time
+from typing import Any, Callable, Dict, List, Literal, Optional, Set, Tuple
 
 from pydantic import BaseModel
 
@@ -26,6 +27,8 @@ WIFI_TYPE = '802-11-wireless'
 CONNECT_TIMEOUT = 60
 QUERY_TIMEOUT = 15
 SCAN_TIMEOUT = 25
+#: Until NetworkManager lists what a search from the open hotspot found
+LIST_DELAY = 3
 UUID = re.compile(r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}')
 DENIED = re.compile(r'not authori[sz]ed|insufficient privileges|permission denied', re.IGNORECASE)
 
@@ -213,6 +216,24 @@ class Wifi(Plugin):
                 best[row[1]] = entry
         return list(best.values())
 
+    def _scan_from_hotspot(self, own: Set[str], rescan: bool) -> List[Dict[str, Any]]:
+        """NetworkManager does not search while the radio is an access point, but many adapters can."""
+        searched = False
+        if rescan:
+            device, _state = self._wifi_device()
+            try:
+                result = self._run(['sudo', '-n', 'iw', 'dev', str(device), 'scan', 'ap-force'], capture_output=True,
+                                   text=True, errors='replace', timeout=SCAN_TIMEOUT)
+                searched = result.returncode == 0
+            except (OSError, subprocess.SubprocessError) as error:
+                logger.debug(f'No search from the hotspot: {error}')
+        deadline = time.monotonic() + (LIST_DELAY if searched else 0)
+        while True:
+            found = [n for n in self._scan(False) if n['ssid'] not in own]
+            if found or time.monotonic() >= deadline:
+                return found
+            time.sleep(0.3)
+
     def _hotspot_service(self) -> bool:
         try:
             result = self._run(['systemctl', 'is-enabled', HOTSPOT_SERVICE], capture_output=True, text=True, timeout=5)
@@ -268,9 +289,9 @@ class Wifi(Plugin):
             return []
         profiles = self._profiles()
         known = {p['ssid'] for p in profiles if not p['hotspot']}
-        # A radio that is an access point cannot scan: the list is what it saw before
-        rescan = rescan and not any(p['hotspot'] and p['active'] for p in profiles)
-        found = sorted(self._scan(rescan), key=lambda n: (not n['in_use'], -n['signal']))
+        own = {p['ssid'] for p in profiles if p['hotspot'] and p['active']}
+        found = self._scan_from_hotspot(own, rescan) if own else self._scan(rescan)
+        found.sort(key=lambda n: (not n['in_use'], -n['signal']))
         return [VisibleNetwork(ssid=n['ssid'], signal=n['signal'], security=n['security'], known=n['ssid'] in known,
                                in_use=n['in_use']) for n in found]
 

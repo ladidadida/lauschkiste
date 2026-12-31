@@ -991,7 +991,7 @@
       "attempt-failed": "Joining \"{{ssid}}\" did not work. The hotspot is open again.",
       "wrong-password": "The password is missing or wrong.",
       "hotspot-switch-warning": "You are on the box's hotspot. Joining a network closes it for a moment: your phone loses the connection. If joining fails, the hotspot opens again.",
-      "scan-old": "The box cannot search while its hotspot is open: this list is from before and may be out of date. You can also type the name."
+      "none-found-hotspot": "No networks found. Not every device can search while its hotspot is open: type the name."
     }
   },
   "help": {
