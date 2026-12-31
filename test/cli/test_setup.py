@@ -264,6 +264,34 @@ def test_the_hotspot_of_an_earlier_version_is_replaced(wifi_box, home, extras):
     assert ('nmcli', 'connection', 'delete', 'uuid', 'old-uuid') in wifi_box.commands
 
 
+def test_no_removes_the_hotspot_but_not_unattended(wifi_box, home, extras, monkeypatch, capsys):
+    program = '/usr/local/sbin/lauschkiste-hotspot'
+    assert setup_run(wifi_box, home, answers={'autohotspot': True})[0] == 0
+    assert setup_run(wifi_box, home, names=['autohotspot'], answers={'autohotspot': False})[0] == 0
+    assert wifi_box.exists(program)
+
+    capsys.readouterr()
+    monkeypatch.setattr('typer.confirm', lambda text, default: default)
+    ctx = Context(system=wifi_box, config_path=home / 'settings' / 'lauschkiste.yaml')
+    assert run_setup(['autohotspot'], ctx, Answers(home / 'settings' / 'setup.yaml')) == 0
+    assert not wifi_box.exists(program)
+    assert 'lauschkiste-hotspot.service' not in wifi_box.enabled
+    assert 'Remove the WiFi hotspot' in capsys.readouterr().out
+
+
+def test_the_hotspot_password_is_random_and_kept(wifi_box, home, extras):
+    from lauschkiste_cli.setup.steps import autohotspot
+    first, second = autohotspot._random_password(), autohotspot._random_password()
+    assert first != second and autohotspot._validate_password(first) is None
+
+    store = Answers(home / 'settings' / 'setup.yaml')
+    setup_run(wifi_box, home, answers={'autohotspot': True})
+    password = store.load()['autohotspot_password']
+    setup_run(wifi_box, home, names=['autohotspot'])
+    assert store.load()['autohotspot_password'] == password
+    assert f'psk={password}\n' in wifi_box.read('/etc/NetworkManager/system-connections/Lauschkiste_Hotspot.nmconnection')
+
+
 @pytest.mark.parametrize('change', ['no-access-point', 'unmanaged'])
 def test_an_adapter_that_cannot_open_a_hotspot_is_named_and_nothing_is_changed(wifi_box, home, extras, change, capsys):
     if change == 'unmanaged':

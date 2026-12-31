@@ -21,8 +21,10 @@ and an address for the hotspot. Defaults:
 | | Default |
 | --- | --- |
 | Name (SSID) | `Lauschkiste_<name of the box>` |
-| Password | `PlayItLoud!` (change it) |
+| Password | a random one, for example `kr7m-w4tz-9hcp` |
 | Address of the box | `10.0.0.1` |
+
+Write the password down. If you forget it, run the command again: it suggests the current one.
 
 ## Use it
 
@@ -60,8 +62,10 @@ Without the web app, log in to the box with SSH (`ssh <user>@10.0.0.1`) and use 
 ## Switch it off
 
 ```bash
-sudo systemctl disable --now lauschkiste-hotspot.service
+lauschctl setup autohotspot
 ```
+
+Answer the first question with no and the hotspot is removed. If you are connected over it, the connection ends.
 
 Without it, the box is no longer reachable when no known WiFi is around.
 

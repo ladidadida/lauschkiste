@@ -87,15 +87,20 @@ const request = async (command, kwargs = {}) => {
 };
 
 // The message of an API error ({"error": {"message"}}) carried by a failed request, if any.
-const requestErrorMessage = (error) => {
+const errorBody = (error) => {
   const body = String(error?.message || '').split(': ').slice(1).join(': ');
   try {
-    return JSON.parse(body)?.error?.message || null;
+    return JSON.parse(body)?.error || null;
   }
   catch {
     return null;
   }
 };
 
-export { requestErrorMessage };
+const requestErrorMessage = (error) => errorBody(error)?.message || null;
+
+// The code of an error the box answered with, e.g. "wifi_password"
+const requestErrorCode = (error) => errorBody(error)?.code || null;
+
+export { requestErrorCode, requestErrorMessage };
 export default request;

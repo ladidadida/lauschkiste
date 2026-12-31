@@ -1156,6 +1156,7 @@
       "unavailable": "Kein WLAN gefunden: Es werden NetworkManager und ein WLAN-Adapter benötigt.",
       "connected-to": "Verbunden mit „{{ssid}}“",
       "signal": "Signal {{signal}} %",
+      "cable": "Per Netzwerkkabel verbunden ({{address}}). Solange das Kabel steckt, öffnet sich der Hotspot nicht von selbst.",
       "on-hotspot": "Die Box hat ihr eigenes WLAN (Hotspot) geöffnet und ist mit keinem Netz verbunden.",
       "not-connected": "Mit keinem WLAN verbunden.",
       "radio-off": "Das WLAN ist ausgeschaltet.",
@@ -1190,6 +1191,7 @@
       "error": "Das hat nicht geklappt.",
       "switching": "Verbinde mit „{{ssid}}“: Die Box schließt ihren Hotspot, diese Verbindung endet. Wenn es klappt, verbinde dein Handy mit deinem eigenen WLAN und öffne http://{{address}}. Wenn nicht, öffnet sich der Hotspot in etwa einer Minute wieder: Verbinde dich damit und sieh hier nach dem Grund.",
       "attempt-failed": "Die Verbindung mit „{{ssid}}“ hat nicht geklappt. Der Hotspot ist wieder offen.",
+      "wrong-password": "Das Passwort fehlt oder ist falsch.",
       "hotspot-switch-warning": "Du bist auf dem Hotspot der Box. Beim Verbinden mit einem Netz wird er kurz geschlossen: Dein Handy verliert die Verbindung. Schlägt es fehl, öffnet sich der Hotspot wieder.",
       "scan-old": "Die Box kann nicht suchen, solange ihr Hotspot offen ist: Diese Liste ist von vorher und möglicherweise veraltet. Du kannst den Namen auch eintippen."
     }

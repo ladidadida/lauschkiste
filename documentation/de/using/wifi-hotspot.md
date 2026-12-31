@@ -20,8 +20,10 @@ der Adapter es nicht, sagt das die Einrichtung. Er fragt nach einem Namen, einem
 | | Vorgabe |
 | --- | --- |
 | Name (SSID) | `Lauschkiste_<Name der Box>` |
-| Passwort | `PlayItLoud!` (ändere es) |
+| Passwort | ein zufälliges, zum Beispiel `kr7m-w4tz-9hcp` |
 | Adresse der Box | `10.0.0.1` |
+
+Notiere dir das Passwort. Hast du es vergessen, rufe den Befehl noch einmal auf: Er schlägt das bisherige vor.
 
 ## Benutzen
 
@@ -60,8 +62,11 @@ Ohne die Web-App meldest du dich per SSH an der Box an (`ssh <Benutzer>@10.0.0.1
 ## Ausschalten
 
 ```bash
-sudo systemctl disable --now lauschkiste-hotspot.service
+lauschctl setup autohotspot
 ```
+
+Antworte auf die erste Frage mit Nein, dann wird der Hotspot entfernt. Bist du gerade über ihn verbunden, endet die
+Verbindung.
 
 Ohne ihn ist die Box nicht mehr erreichbar, wenn kein bekanntes WLAN in der Nähe ist.
 

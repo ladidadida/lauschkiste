@@ -99,6 +99,23 @@ def test_status_while_the_hotspot_is_open_is_not_a_connection_to_a_network(plugi
     assert not status.connected and status.ssid is None
 
 
+def test_status_names_the_address_on_a_network_cable(plugin):
+    assert plugin.get_status().cable is None
+    answer = plugin._run
+
+    def wired(command, **kwargs):
+        if command[-1] == 'eth0':
+            return subprocess.CompletedProcess(command, 0, 'IP4.ADDRESS[1]:192.168.0.99/24\n', '')
+        result = answer(command, **kwargs)
+        if command[-1] == 'device':
+            result.stdout += 'eth0:ethernet:connected\n'
+        return result
+
+    plugin._run = wired
+    status = plugin.get_status()
+    assert (status.cable, status.address, status.connected) == ('192.168.0.99', '192.168.0.82', True)
+
+
 def test_status_without_networkmanager_or_wifi_device(monkeypatch, plugin):
     monkeypatch.setattr(wifi.Wifi, 'installed', staticmethod(lambda: False))
     assert plugin.get_status().available is False
@@ -204,7 +221,7 @@ def test_a_failed_switch_opens_the_hotspot_again_and_keeps_the_reason(plugin):
     plugin._run.fail = 'Error: Connection activation failed: Secrets were required, but not provided'
     plugin.connect('Bodensee', 'geheim1234')
     plugin._thread.join(2)
-    assert plugin._attempt.state == 'failed' and 'password' in plugin._attempt.message
+    assert plugin._attempt.state == 'failed' and plugin._attempt.code == 'wifi_password'
     assert (False, ['connection', 'up', 'uuid', HOTSPOT]) in plugin._run.calls
     assert plugin.get_status().attempt.state == 'failed'
 

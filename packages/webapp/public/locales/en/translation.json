@@ -954,6 +954,7 @@
       "unavailable": "No WiFi found: NetworkManager and a WiFi adapter are needed.",
       "connected-to": "Connected to \"{{ssid}}\"",
       "signal": "signal {{signal}} %",
+      "cable": "Connected by network cable ({{address}}). While the cable is in, the hotspot does not open by itself.",
       "on-hotspot": "The box has opened its own WiFi (hotspot) and is not connected to a network.",
       "not-connected": "Not connected to a WiFi network.",
       "radio-off": "WiFi is switched off.",
@@ -988,6 +989,7 @@
       "error": "That did not work.",
       "switching": "Joining \"{{ssid}}\": the box closes its hotspot, so this connection ends. If it works, connect your phone to your own WiFi and open http://{{address}}. If not, the hotspot opens again in a minute: connect to it and look here for the reason.",
       "attempt-failed": "Joining \"{{ssid}}\" did not work. The hotspot is open again.",
+      "wrong-password": "The password is missing or wrong.",
       "hotspot-switch-warning": "You are on the box's hotspot. Joining a network closes it for a moment: your phone loses the connection. If joining fails, the hotspot opens again.",
       "scan-old": "The box cannot search while its hotspot is open: this list is from before and may be out of date. You can also type the name."
     }

@@ -1,10 +1,16 @@
 """A WiFi hotspot of the box where no known network is in reach."""
 
 import re
+import secrets
 
 import lauschkiste.common.paths
 from lauschkiste_cli.setup.base import Question, Step
 from lauschkiste_cli.setup.system import SetupError
+
+
+def _random_password(ctx=None):
+    """Easy to type on a phone: no signs that look alike."""
+    return '-'.join(''.join(secrets.choice('abcdefghjkmnpqrstuvwxyz23456789') for _ in range(4)) for _ in range(3))
 
 
 def _validate_ssid(value):
@@ -28,11 +34,12 @@ class AutohotspotStep(Step):
     questions = (
         Question('autohotspot', 'Open a WiFi hotspot when no known WiFi is in range?', default=False,
                  help='If no known WiFi is found (also after a reboot, or when the WiFi is away) and no network cable is '
-                      'connected, the box opens its own network and is reachable only there.'),
+                      'connected, the box opens its own network and is reachable only there. '
+                      'No removes a hotspot set up earlier.'),
         Question('autohotspot_ssid', 'Hotspot name (SSID)', kind='text', validate=_validate_ssid,
                  default=lambda ctx: f"Lauschkiste_{ctx.system.output('hostname')}"[:32],
                  when=lambda a: a.get('autohotspot')),
-        Question('autohotspot_password', 'Hotspot password', kind='text', default='PlayItLoud!',
+        Question('autohotspot_password', 'Hotspot password', kind='text', default=_random_password,
                  validate=_validate_password, when=lambda a: a.get('autohotspot')),
         Question('autohotspot_ip', 'Hotspot IP address', kind='text', default='10.0.0.1',
                  validate=_validate_ip, when=lambda a: a.get('autohotspot')),
@@ -42,19 +49,41 @@ class AutohotspotStep(Step):
     PROFILE_FILE = f'/etc/NetworkManager/system-connections/{PROFILE}.nmconnection'
     PROGRAM = '/usr/local/sbin/lauschkiste-hotspot'
     SERVICE = 'lauschkiste-hotspot.service'
+    SERVICE_FILE = f'/etc/systemd/system/{SERVICE}'
     #: The script and units of versions before 0.1.0
     OLD_TIMER = 'autohotspot.timer'
     OLD_FILES = ('/usr/bin/autohotspot', '/etc/systemd/system/autohotspot.service',
                  '/etc/systemd/system/autohotspot.timer')
 
+    @classmethod
+    def installed(cls, system) -> bool:
+        return any(system.exists(path) for path in (cls.PROGRAM, cls.SERVICE_FILE, *cls.OLD_FILES))
+
+    @classmethod
+    def uninstall(cls, system) -> None:
+        """Whoever is on the hotspot loses the connection."""
+        for unit in (cls.SERVICE, cls.OLD_TIMER):
+            system.run('systemctl', 'disable', '--now', unit, root=True, check=False)
+        for path in (cls.PROGRAM, cls.SERVICE_FILE, *cls.OLD_FILES):
+            system.remove(path, root=True)
+        system.run('systemctl', 'daemon-reload', root=True, check=False)
+        system.run('nmcli', 'connection', 'delete', 'id', cls.PROFILE, root=True, check=False)
+
     def relevant(self, ctx):
         return ctx.system.unit_enabled('NetworkManager.service') and self._device(ctx) is not None
 
     def wanted(self, ctx):
-        return bool(ctx.answer('autohotspot'))
+        return bool(ctx.answer('autohotspot')) or self._to_remove(ctx)
+
+    def _to_remove(self, ctx):
+        """Never with ``--yes``: an update must not take away the way into the box."""
+        return not ctx.answer('autohotspot') and not ctx.assume_yes and self.installed(ctx.system)
+
+    def title_for(self, ctx):
+        return 'Remove the WiFi hotspot (a connection over it ends)' if self._to_remove(ctx) else self.title
 
     def packages(self, ctx):
-        return ['iw', 'dnsmasq-base']
+        return ['iw', 'dnsmasq-base'] if ctx.answer('autohotspot') else []
 
     @staticmethod
     def _nmcli(ctx, *args) -> str:
@@ -80,7 +109,7 @@ class AutohotspotStep(Step):
     def _files(self, ctx) -> dict:
         return {
             self.PROGRAM: lauschkiste.common.paths.resource('hotspot', 'hotspot.py').read_text(),
-            f'/etc/systemd/system/{self.SERVICE}': self._fill(ctx, 'hotspot.service'),
+            self.SERVICE_FILE: self._fill(ctx, 'hotspot.service'),
         }
 
     def _profile_problem(self, ctx):
@@ -91,6 +120,8 @@ class AutohotspotStep(Step):
         return self._nmcli(ctx, '-g', 'connection.uuid', 'connection', 'show', self.UUID) != self.UUID
 
     def check(self, ctx):
+        if not ctx.answer('autohotspot'):
+            return ['the hotspot is still installed'] if self._to_remove(ctx) else []
         problems = [f'{path} is missing or outdated' for path, content in self._files(ctx).items()
                     if ctx.system.read(path) != content]
         if self._profile_problem(ctx):
@@ -102,6 +133,9 @@ class AutohotspotStep(Step):
 
     def apply(self, ctx):
         system = ctx.system
+        if not ctx.answer('autohotspot'):
+            self.uninstall(system)
+            return
         device, state = self._device(ctx)
         if state == 'unmanaged':
             raise SetupError(f'NetworkManager does not manage {device} (is it in /etc/network/interfaces?)')

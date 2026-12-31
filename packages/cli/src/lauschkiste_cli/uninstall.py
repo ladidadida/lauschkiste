@@ -20,6 +20,7 @@ from lauschkiste.framework.plugins import find_uv
 from lauschkiste_cli.environment import checkout
 from lauschkiste_cli.setup import samba
 from lauschkiste_cli.setup.steps import lauschkiste as lauschkiste_steps, system as system_steps
+from lauschkiste_cli.setup.steps.autohotspot import AutohotspotStep
 from lauschkiste_cli.setup.steps.bluetooth import BluetoothStep
 from lauschkiste_cli.setup.steps.kiosk import KioskStep
 from lauschkiste_cli.setup.system import System
@@ -159,7 +160,12 @@ def plan(system: System, remove_data: bool) -> Tuple[List[Action], List[Action],
     if remove_data and home.exists():
         actions.append(Action(f'DELETE the data in {home} (settings, cards, library, logs, cache)',
                               lambda: shutil.rmtree(home)))
-    return actions, _removal_of_the_installation(), _stays(system, remove_data)
+    itself = _removal_of_the_installation()
+    if AutohotspotStep.installed(system):
+        # Last: it cuts the connection of whoever runs this over the hotspot
+        itself.append(Action('remove the WiFi hotspot (a connection over it ends)',
+                             lambda: AutohotspotStep.uninstall(system)))
+    return actions, itself, _stays(system, remove_data)
 
 
 def _removal_of_the_installation() -> List[Action]:
@@ -185,7 +191,7 @@ def _stays(system: System, remove_data: bool) -> List[str]:
         'sudo apt remove <package> and sudo apt autoremove',
         'boot settings: the sound card, I2C/SPI and power-off lines in config.txt (a backup is config.txt.backup), '
         'quiet boot in cmdline.txt, Bluetooth switched on or off (an older setup also switched off IPv6 and the apt timers)',
-        'network settings: the WiFi hotspot, a static IP address (set by an older setup), the console autologin '
+        'network settings: a static IP address (set by an older setup), the console autologin '
         'of the kiosk mode',
         'the Samba user and its password: sudo smbpasswd -x <user>',
         'lingering of the user service: sudo loginctl disable-linger <user>',

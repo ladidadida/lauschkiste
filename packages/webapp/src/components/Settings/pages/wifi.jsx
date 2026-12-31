@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -24,7 +24,7 @@ import {
 
 import LockIcon from '@mui/icons-material/Lock';
 
-import request, { requestErrorMessage } from '../../../api/request';
+import request, { requestErrorCode, requestErrorMessage } from '../../../api/request';
 import CliHint from '../cli-hint';
 
 // The WiFi of the box (connection, hotspot, saved and visible networks), managed through the wifi plugin.
@@ -39,6 +39,9 @@ const WifiSettings = () => {
   const [forgetting, setForgetting] = useState(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
+  // The network that was tried from this page: the result is shown at the form then, not at the top
+  const [tried, setTried] = useState(null);
+  const outcome = useRef(null);
 
   const load = useCallback(async () => {
     const { result } = await request('wifiStatus');
@@ -59,13 +62,22 @@ const WifiSettings = () => {
     return () => clearInterval(timer);
   }, [switching, load]);
 
+  const failed = tried !== null && status?.attempt?.state === 'failed';
+  useEffect(() => {
+    if (!failed) return;
+    setSsid((current) => current || tried);
+    outcome.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+  }, [failed, tried]);
+
+  const reason = (error) => (error.code === 'wifi_password' ? t('settings.wifi.wrong-password') : error.message);
+
   const run = async (command, args, success) => {
     setBusy(true);
     setMessage(null);
     const { result, error } = await request(command, args);
     setBusy(false);
     if (error) {
-      setMessage({ severity: 'error', text: requestErrorMessage(error) || t('settings.wifi.error') });
+      setMessage({ severity: 'error', text: reason({ code: requestErrorCode(error), message: requestErrorMessage(error) }) || t('settings.wifi.error') });
       return false;
     }
     setMessage(success ? { severity: 'success', text: success } : null);
@@ -81,11 +93,8 @@ const WifiSettings = () => {
     const result = await run('wifiConnect', { ssid, password: password || undefined, hidden });
     if (result) {
       const leaving = result.attempt?.state === 'connecting';
-      setMessage({
-        severity: leaving ? 'info' : 'success',
-        text: leaving ? t('settings.wifi.switching', { ssid, address: `${result.hostname}.local` })
-          : t('settings.wifi.connected-to', { ssid }),
-      });
+      setTried(leaving ? ssid : null);
+      setMessage(leaving ? null : { severity: 'success', text: t('settings.wifi.connected-to', { ssid }) });
       setStatus(result);
       setPassword('');
       setSsid('');
@@ -114,7 +123,7 @@ const WifiSettings = () => {
     if (result) setNetworks(result);
   };
 
-  const connection = () => {
+  const attemptResult = () => {
     const { attempt } = status;
     if (attempt?.state === 'connecting') {
       return <Alert severity="info">{t('settings.wifi.switching', { ssid: attempt.ssid, address: `${status.hostname}.local` })}</Alert>;
@@ -123,10 +132,16 @@ const WifiSettings = () => {
       return (
         <Alert severity="error">
           <Typography variant="body2">{t('settings.wifi.attempt-failed', { ssid: attempt.ssid })}</Typography>
-          {attempt.message && <Typography variant="body2">{attempt.message}</Typography>}
+          {attempt.message && <Typography variant="body2">{reason(attempt)}</Typography>}
         </Alert>
       );
     }
+    return null;
+  };
+
+  const connection = () => {
+    const result = tried === null && attemptResult();
+    if (result) return result;
     if (status.hotspot.active) {
       return <Alert severity="info">{t('settings.wifi.on-hotspot')}</Alert>;
     }
@@ -240,7 +255,7 @@ const WifiSettings = () => {
       <Alert severity={status.hotspot.active ? 'info' : 'warning'}>
         {status.hotspot.active ? t('settings.wifi.hotspot-switch-warning') : t('settings.wifi.switch-warning')}
       </Alert>
-      <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }}>
+      <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }} useFlexGap>
         <Button
           disabled={busy || switching || !ssid.trim() || (password.length > 0 && password.length < 8)}
           onClick={saveNetwork}
@@ -274,6 +289,8 @@ const WifiSettings = () => {
     if (!status.available) return <Alert severity="info">{t('settings.wifi.unavailable')}</Alert>;
     return (
       <Stack spacing={2}>
+        {status.cable &&
+          <Alert icon={false} severity="info">{t('settings.wifi.cable', { address: status.cable })}</Alert>}
         {connection()}
         <Typography sx={{ fontWeight: 600 }} variant="subtitle2">{t('settings.wifi.hotspot')}</Typography>
         {hotspot()}
@@ -283,6 +300,13 @@ const WifiSettings = () => {
         <Divider />
         <Typography sx={{ fontWeight: 600 }} variant="subtitle2">{t('settings.wifi.add')}</Typography>
         {add()}
+        {tried !== null && (
+          <div ref={outcome}>
+            {status.attempt?.state === 'connected'
+              ? <Alert severity="success">{t('settings.wifi.connected-to', { ssid: status.attempt.ssid })}</Alert>
+              : attemptResult()}
+          </div>
+        )}
         {message && <Alert severity={message.severity}>{message.text}</Alert>}
       </Stack>
     );

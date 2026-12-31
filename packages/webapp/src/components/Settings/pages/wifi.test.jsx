@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, expect, test, vi } from 'vitest';
@@ -6,7 +6,7 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import request from '../../../api/request';
 import WifiSettings from './wifi';
 
-vi.mock('../../../api/request', () => ({ default: vi.fn(), requestErrorMessage: (error) => error?.message || null }));
+vi.mock('../../../api/request', async (original) => ({ ...await original(), default: vi.fn() }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key, options = {}) => [key, options.ssid, options.address, options.name].filter(Boolean).join(' '),
@@ -41,6 +41,13 @@ test('shows the connection, the hotspot and the saved networks without the hotsp
   expect(screen.getAllByRole('button', { name: 'settings.wifi.forget' })).toHaveLength(1);
 });
 
+test('names the connection by cable next to the WiFi', async () => {
+  answer({ ...STATUS, cable: '192.168.0.99' });
+  show();
+  expect(await screen.findByText('settings.wifi.cable 192.168.0.99')).toBeInTheDocument();
+  expect(screen.getByText('settings.wifi.connected-to FRITZ!Box 7490')).toBeInTheDocument();
+});
+
 test('tells how to reach the box while its hotspot is open', async () => {
   answer({ ...STATUS, connected: false, ssid: null, hotspot: { ...HOTSPOT, active: true } });
   show();
@@ -69,6 +76,15 @@ test('connects with the name and password that were entered', async () => {
   await userEvent.type(screen.getByLabelText('settings.wifi.password'), '12345');
   await userEvent.click(connect);
   expect(request).toHaveBeenCalledWith('wifiConnect', { ssid: 'Bodensee', password: 'short12345', hidden: false });
+});
+
+test('names a wrong password in the language of the page', async () => {
+  answer(STATUS);
+  show();
+  await userEvent.type(await screen.findByLabelText('settings.wifi.ssid'), 'Bodensee');
+  request.mockResolvedValue({ error: new Error('400: {"error":{"code":"wifi_password","message":"in English"}}') });
+  await userEvent.click(screen.getByRole('button', { name: 'settings.wifi.connect' }));
+  expect(await screen.findByText('settings.wifi.wrong-password')).toBeInTheDocument();
 });
 
 test('saves a manually entered network for later without connecting', async () => {
@@ -103,15 +119,34 @@ test('on the hotspot it warns that joining closes it and says where the box will
   answer({ ...STATUS, connected: false, ssid: null, hostname: 'lauschkiste', hotspot: { ...HOTSPOT, active: true } });
   show();
   expect(await screen.findByText('settings.wifi.hotspot-switch-warning')).toBeInTheDocument();
-  request.mockImplementation(async (command) => ({
-    result: command === 'wifiConnect'
-      ? { ...STATUS, connected: false, hostname: 'lauschkiste', hotspot: { ...HOTSPOT, active: true },
-        attempt: { ssid: 'Bodensee', state: 'connecting' } }
-      : command === 'wifiStatus' ? STATUS : NETWORKS,
-  }));
+  answer({ ...STATUS, connected: false, hostname: 'lauschkiste', hotspot: { ...HOTSPOT, active: true },
+    attempt: { ssid: 'Bodensee', state: 'connecting' } });
+  const others = request.getMockImplementation();
+  request.mockImplementation((command) => others(command === 'wifiConnect' ? 'wifiStatus' : command));
   await userEvent.type(screen.getByLabelText('settings.wifi.ssid'), 'Bodensee');
   await userEvent.click(screen.getByRole('button', { name: 'settings.wifi.connect' }));
   expect(await screen.findAllByText('settings.wifi.switching Bodensee lauschkiste.local')).not.toHaveLength(0);
+});
+
+test('after a try from this page the reason is shown at the form, with the name filled in again', async () => {
+  const onHotspot = { ...STATUS, connected: false, ssid: null, hotspot: { ...HOTSPOT, active: true } };
+  let attempt;
+  request.mockImplementation(async (command) => {
+    if (command === 'wifiConnect') attempt = { ssid: 'Bodensee', state: 'connecting' };
+    return { result: command === 'wifiNetworks' ? NETWORKS : { ...onHotspot, attempt } };
+  });
+  window.HTMLElement.prototype.scrollIntoView = vi.fn();
+  show();
+  await userEvent.type(await screen.findByLabelText('settings.wifi.ssid'), 'Bodensee');
+  const connect = screen.getByRole('button', { name: 'settings.wifi.connect' });
+  await userEvent.click(connect);
+  await screen.findByText('settings.wifi.switching Bodensee lauschkiste.local');
+  attempt = { ssid: 'Bodensee', state: 'failed', code: 'wifi_password', message: 'in English' };
+  const reason = await screen.findByText('settings.wifi.wrong-password', {}, { timeout: 4000 });
+  expect(connect.compareDocumentPosition(reason) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(screen.queryByText('settings.wifi.switching Bodensee lauschkiste.local')).not.toBeInTheDocument();
+  await waitFor(() => expect(screen.getByLabelText('settings.wifi.ssid')).toHaveValue('Bodensee'));
+  expect(window.HTMLElement.prototype.scrollIntoView).toHaveBeenCalled();
 });
 
 test('shows why joining failed once the hotspot is back', async () => {

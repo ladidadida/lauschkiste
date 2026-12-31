@@ -31,9 +31,9 @@ lauschctl uninstall --check   # what would be removed, and what stays
 lauschctl uninstall           # remove it; asks before it deletes your data
 ```
 
-It removes what Lauschkiste itself created: its services, the forwarding of port 80, the login message, the kiosk and
-Samba entries, the lines the installer added to your shell profile, and finally Lauschkiste with its commands. Your data
+It removes what Lauschkiste itself created: its services, the forwarding of port 80, the WiFi hotspot, the login
+message, the kiosk and Samba entries, the lines the installer added to your shell profile, and finally Lauschkiste with its commands. Your data
 (music, settings, cards) stays unless you answer *yes* or pass `--remove-data`. A source checkout is not deleted.
 
 What belongs to the system stays, and the command lists it with how to undo it by hand: system packages (`apt remove`),
-boot settings (sound card lines, quiet boot), network settings (hotspot, console login) and the Samba user.
+boot settings (sound card lines, quiet boot), network settings (console login) and the Samba user.

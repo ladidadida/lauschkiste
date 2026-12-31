@@ -93,6 +93,10 @@ class Step:
         """The questions to ask; most steps have fixed ones, a few depend on the machine and earlier answers."""
         return self.questions
 
+    def title_for(self, ctx: Context) -> str:
+        """What the step is going to do, if that depends on the answers."""
+        return self.title
+
     def relevant(self, ctx: Context) -> bool:
         """Does the step make sense on this machine at all?"""
         return True

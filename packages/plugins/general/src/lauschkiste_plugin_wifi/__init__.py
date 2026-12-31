@@ -47,6 +47,8 @@ class Attempt(BaseModel):
     """The last try to join a network from the hotspot; the connection to the box is gone while it runs."""
     ssid: str
     state: Literal['connecting', 'connected', 'failed']
+    #: Why it failed, as in the errors of the API (``wifi_password``)
+    code: Optional[str] = None
     message: Optional[str] = None
 
 
@@ -61,6 +63,8 @@ class WifiStatus(BaseModel):
     ssid: Optional[str] = None
     signal: Optional[int] = None
     address: Optional[str] = None
+    #: IP address on a connected network cable, None without one
+    cable: Optional[str] = None
     #: Name of the box on the network (reachable as <hostname>.local)
     hostname: str = ''
     hotspot: Hotspot = Hotspot()
@@ -114,7 +118,7 @@ class Wifi(Plugin):
 
     name = 'wifi'
     title = 'WiFi'
-    interface_version = '1.1'
+    interface_version = '1.0'
     concurrency = 'threadsafe'
 
     def __init__(self):
@@ -161,6 +165,13 @@ class Wifi(Plugin):
             if kind == 'wifi':
                 return device, state
         return None, 'unavailable'
+
+    def _cable(self) -> Optional[str]:
+        """The address of the box on a network cable, None without one."""
+        for device, kind, state, *_ in terse(self._nmcli('-t', '-f', 'DEVICE,TYPE,STATE', 'device')):
+            if kind == 'ethernet' and state == 'connected':
+                return self._address(device)
+        return None
 
     def _address(self, device: str) -> Optional[str]:
         for key, value, *_ in terse(self._nmcli('-t', '-f', 'IP4.ADDRESS', 'device', 'show', device)):
@@ -237,7 +248,8 @@ class Wifi(Plugin):
             address = self._address(device)
         enabled = self._nmcli('radio', 'wifi').strip() == 'enabled'
         return WifiStatus(available=True, device=device, enabled=enabled, connected=connected, ssid=ssid, signal=signal,
-                          address=address, hostname=socket.gethostname(), hotspot=hotspot, attempt=self._attempt)
+                          address=address, cable=self._cable(), hostname=socket.gethostname(), hotspot=hotspot,
+                          attempt=self._attempt)
 
     @query(path='/networks')
     def get_networks(self) -> List[SavedNetwork]:
@@ -353,7 +365,7 @@ class Wifi(Plugin):
         except OperationError as error:
             logger.warning(f"Could not join WiFi '{ssid}' from the hotspot: {error.message}")
             self._recover(before, hotspot)
-            self._attempt = Attempt(ssid=ssid, state='failed', message=error.message)
+            self._attempt = Attempt(ssid=ssid, state='failed', code=error.code, message=error.message)
         except Exception as error:  # the thread must not end with the hotspot closed
             logger.exception(f"Switching to WiFi '{ssid}' failed")
             self._recover(before, hotspot)

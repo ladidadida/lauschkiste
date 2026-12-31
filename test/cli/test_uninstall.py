@@ -68,6 +68,23 @@ def test_services_files_blocks_and_data_are_removed(system):
     assert not any('the data in' in text for text in stays)
 
 
+@pytest.mark.parametrize('files', [
+    ('/usr/local/sbin/lauschkiste-hotspot', '/etc/systemd/system/lauschkiste-hotspot.service'),
+    ('/usr/bin/autohotspot', '/etc/systemd/system/autohotspot.service', '/etc/systemd/system/autohotspot.timer')])
+def test_the_hotspot_is_removed_at_the_very_end(system, monkeypatch, files):
+    monkeypatch.setattr(uninstall_module, '_removal_of_the_installation',
+                        lambda: [uninstall_module.Action('the installation', lambda: None)])
+    for path in files:
+        system.write(path, 'x')
+    actions, itself, stays = plan(system, remove_data=False)
+    assert not any('WiFi hotspot' in text for text in [*(action.text for action in actions), *stays])
+    assert 'hotspot' in itself[-1].text and len(itself) == 2
+    itself[-1].run()
+    assert not any(system.exists(path) for path in files)
+    assert ('systemctl', 'disable', '--now', 'lauschkiste-hotspot.service') in system.commands
+    assert system.commands[-1] == ('nmcli', 'connection', 'delete', 'id', 'Lauschkiste_Hotspot')
+
+
 def test_the_data_stays_unless_asked(system):
     (lauschkiste.common.paths.home() / 'settings').mkdir(parents=True)
     actions, _, stays = plan(system, remove_data=False)

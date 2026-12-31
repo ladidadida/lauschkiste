@@ -1,7 +1,7 @@
 {
   "events": {},
   "extension_points": {},
-  "interface_version": "1.1",
+  "interface_version": "1.0",
   "kind": "plugin",
   "name": "wifi",
   "operations": {
@@ -53,6 +53,17 @@
             "anyOf": [
               {
                 "properties": {
+                  "code": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
                   "message": {
                     "anyOf": [
                       {
@@ -90,6 +101,17 @@
           },
           "available": {
             "type": "boolean"
+          },
+          "cable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "connected": {
             "default": false,
@@ -322,6 +344,17 @@
             "anyOf": [
               {
                 "properties": {
+                  "code": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
                   "message": {
                     "anyOf": [
                       {
@@ -359,6 +392,17 @@
           },
           "available": {
             "type": "boolean"
+          },
+          "cable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "connected": {
             "default": false,

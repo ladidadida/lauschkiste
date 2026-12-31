@@ -52,7 +52,7 @@ def _confirm(steps: List[Step], ctx: Context) -> None:
         return
     typer.echo(typer.style("\n== Everything is asked. Now this machine is set up:", bold=True))
     for step in todo:
-        typer.echo(f"  - {step.title}")
+        typer.echo(f"  - {step.title_for(ctx)}")
     if any(step.interactive for step in todo):
         typer.echo("  (at the end a few questions come back that need what was installed before: "
                    f"{', '.join(step.title for step in todo if step.interactive)})")
@@ -78,15 +78,16 @@ def _install_packages(steps: List[Step], ctx: Context) -> None:
 
 def _run_step(step: Step, ctx: Context, check_only: bool, force: bool) -> bool:
     """True if the step is complete afterwards (or was skipped)."""
+    title = step.title_for(ctx)
     missing = ctx.system.missing_packages(step.packages(ctx)) if step.packages(ctx) else []
     problems = [f'package {package} is not installed' for package in missing] + step.check(ctx)
     if check_only or (not problems and not force):
         status = typer.style('ok', fg='green') if not problems else typer.style('to do', fg='yellow')
-        typer.echo(f"[{status}] {step.name}: {step.title}")
+        typer.echo(f"[{status}] {step.name}: {title}")
         for problem in problems:
             typer.echo(f"         - {problem}")
         return not problems
-    typer.echo(typer.style(f"==> {step.name}: {step.title}", bold=True))
+    typer.echo(typer.style(f"==> {step.name}: {title}", bold=True))
     try:
         step.apply(ctx)
         remaining = step.check(ctx)

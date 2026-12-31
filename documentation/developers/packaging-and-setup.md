@@ -147,8 +147,10 @@ stays and is listed. It does not remember the state before the setup, so it cann
    - Autologin is only set up for the kiosk mode, which needs it.
    - `autohotspot` needs a WiFi adapter managed by NetworkManager. It installs `resources/hotspot/hotspot.py` as
      `/usr/local/sbin/lauschkiste-hotspot` with a service: a single file without imports from Lauschkiste, so that
-     it works when Lauschkiste does not and can become a project of its own. The password is only in the
-     NetworkManager profile, which only root can read.
+     it works when Lauschkiste does not and can become a project of its own. The program and the service do not
+     contain the password; it is in the NetworkManager profile (readable by root) and in the answers of setup. Answering
+     no removes a hotspot that is installed, but never with `--yes`: `lauschctl update` runs that and must not take away
+     the way into the box.
    - The Samba share is called `lauschkiste` and shares only the library; the password is
      asked for (no default), files keep normal permissions.
    - `rfid` runs the interactive reader configuration and is skipped with `--yes`.

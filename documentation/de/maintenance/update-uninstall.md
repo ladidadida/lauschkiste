@@ -33,11 +33,11 @@ lauschctl uninstall --check   # was würde entfernt, und was bleibt
 lauschctl uninstall           # entfernen; fragt, bevor es deine Daten löscht
 ```
 
-Es entfernt, was Lauschkiste selbst angelegt hat: seine Dienste, die Weiterleitung von Port 80, die Anmeldemeldung, die
-Kiosk- und Samba-Einträge, die Zeilen, die der Installer in dein Shell-Profil geschrieben hat, und zuletzt Lauschkiste mit
+Es entfernt, was Lauschkiste selbst angelegt hat: seine Dienste, die Weiterleitung von Port 80, den WLAN-Hotspot, die
+Anmeldemeldung, die Kiosk- und Samba-Einträge, die Zeilen, die der Installer in dein Shell-Profil geschrieben hat, und zuletzt Lauschkiste mit
 seinen Befehlen. Deine Daten (Musik, Einstellungen, Karten) bleiben, außer du antwortest *ja* oder gibst `--remove-data` an.
 Ein Quell-Checkout wird nicht gelöscht.
 
 Was zum System gehört, bleibt, und der Befehl listet es auf, mit dem Hinweis, wie du es von Hand zurücknimmst:
-Systempakete (`apt remove`), Starteinstellungen (Soundkarten-Zeilen, ruhiger Start), Netzwerkeinstellungen (Hotspot,
-Konsolen-Anmeldung) und der Samba-Benutzer.
+Systempakete (`apt remove`), Starteinstellungen (Soundkarten-Zeilen, ruhiger Start), Netzwerkeinstellungen
+(Konsolen-Anmeldung) und der Samba-Benutzer.
