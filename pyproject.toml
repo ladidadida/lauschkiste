@@ -5,6 +5,12 @@ members = ["packages/*", "packages/plugins/*"]
 # Python packages.
 exclude = ["packages/webapp", "packages/plugins"]
 
+# Without this, uv builds av 13 from source (needs FFmpeg) to lock with a Python that has no wheel of it
+[[tool.uv.dependency-metadata]]
+name = "av"
+version = "13.0.0"
+requires-python = ">=3.9"
+
 [dependency-groups]
 dev = [
   "pytest>=8",

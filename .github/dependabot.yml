@@ -5,9 +5,9 @@ updates:
     schedule:
       interval: "monthly"
     ignore:
-      # av 19 needs Python 3.12; Raspberry Pi OS Bookworm has 3.11
+      # Locked in two versions, which Dependabot cannot update; by hand: uv lock --upgrade-package "av<19"
+      # (av 19 needs Python 3.12; Raspberry Pi OS Bookworm has 3.11)
       - dependency-name: "av"
-        versions: [">=19"]
 
   - package-ecosystem: "npm"
     directory: "/packages/webapp"

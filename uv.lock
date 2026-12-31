@@ -30,6 +30,11 @@ dev = [
     { name = "ruff", specifier = ">=0.16.10" },
 ]
 
+[[manifest.dependency-metadata]]
+name = "av"
+version = "13.0.0"
+requires-python = ">=3.9"
+
 [[package]]
 name = "adafruit-gpio"
 version = "1.0.3"
