@@ -5,6 +5,7 @@ as the user Lauschkiste runs as; where NetworkManager refuses that, they are tri
 """
 
 import logging
+import os
 import re
 import shutil
 import socket
@@ -25,6 +26,7 @@ WIFI_TYPE = '802-11-wireless'
 CONNECT_TIMEOUT = 60
 QUERY_TIMEOUT = 15
 SCAN_TIMEOUT = 25
+UUID = re.compile(r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}')
 DENIED = re.compile(r'not authori[sz]ed|insufficient privileges|permission denied', re.IGNORECASE)
 
 
@@ -133,17 +135,21 @@ class Wifi(Plugin):
         attempts = [['sudo', '-n']] if self._sudo else [[], ['sudo', '-n']]
         for number, prefix in enumerate(attempts):
             try:
-                result = self._run([*prefix, 'nmcli', *args], capture_output=True, text=True, timeout=timeout)
+                result = self._run([*prefix, 'nmcli', *args], capture_output=True, text=True, timeout=timeout,
+                                   env={**os.environ, 'LC_ALL': 'C.UTF-8'})  # its texts are translated
             except FileNotFoundError:
                 raise OperationError(409, 'wifi_unavailable', 'NetworkManager (nmcli) is not installed') from None
             except subprocess.TimeoutExpired:
                 raise OperationError(504, 'wifi_timeout', 'NetworkManager did not answer in time') from None
-            message = (result.stderr or result.stdout or '').strip()
+            message = '\n'.join(line for line in (result.stderr or result.stdout or '').splitlines()
+                                if not line.startswith(('Hint:', 'Warning:'))).strip()
             if result.returncode == 0:
                 self._sudo = bool(prefix)
                 return result.stdout
             if number == 0 and len(attempts) == 2 and DENIED.search(message):
                 continue  # not allowed as this user: try again as root
+            if 'Secrets were required' in message:
+                raise OperationError(400, 'wifi_password', 'The WiFi password is missing or wrong')
             if secret:
                 message = message.replace(secret, '***')
             raise OperationError(400, 'wifi_failed', message or f'nmcli {args[0]} failed')
@@ -164,16 +170,20 @@ class Wifi(Plugin):
 
     def _profiles(self) -> List[Dict[str, Any]]:
         """The saved WiFi profiles with their SSID, mode and state."""
-        rows = terse(self._nmcli('-t', '-f', 'NAME,TYPE,AUTOCONNECT,AUTOCONNECT-PRIORITY,ACTIVE', 'connection', 'show'))
+        rows = terse(self._nmcli('-t', '-f', 'NAME,UUID,TYPE,AUTOCONNECT,AUTOCONNECT-PRIORITY,ACTIVE',
+                                  'connection', 'show'))
         profiles = []
-        for name, kind, autoconnect, priority, active in (row[:5] for row in rows if len(row) >= 5):
+        for name, uuid, kind, autoconnect, priority, active in (row[:6] for row in rows if len(row) >= 6):
             if kind != WIFI_TYPE:
                 continue
-            details = dict(row[:2] for row in terse(self._nmcli(
-                '-t', '-f', '802-11-wireless.ssid,802-11-wireless.mode,ipv4.addresses', 'connection', 'show', 'id', name))
-                if len(row) >= 2)
+            try:
+                output = self._nmcli('-t', '-f', '802-11-wireless.ssid,802-11-wireless.mode,ipv4.addresses',
+                                     'connection', 'show', 'uuid', uuid)
+            except OperationError:
+                continue  # deleted in the meantime
+            details = dict(row[:2] for row in terse(output) if len(row) >= 2)
             profiles.append({
-                'name': name, 'ssid': details.get('802-11-wireless.ssid', ''),
+                'name': name, 'uuid': uuid, 'ssid': details.get('802-11-wireless.ssid', ''),
                 'hotspot': details.get('802-11-wireless.mode') == 'ap',
                 'address': (details.get('ipv4.addresses') or '').split('/')[0] or None,
                 'autoconnect': autoconnect == 'yes', 'priority': int(priority or 0), 'active': active == 'yes'})
@@ -277,7 +287,7 @@ class Wifi(Plugin):
                 try:
                     self._join(ssid, password, hidden, profiles)
                 except OperationError:
-                    self._recover({p['name'] for p in profiles}, next((p for p in profiles if p['active']), None))
+                    self._recover({p['uuid'] for p in profiles}, next((p for p in profiles if p['active']), None))
                     raise
             else:
                 # One radio: the hotspot has to close first, and whoever is on it loses the connection. The switch runs
@@ -300,62 +310,68 @@ class Wifi(Plugin):
             profiles = self._profiles()
             if any(p['ssid'] == ssid and not p['hotspot'] for p in profiles):
                 raise OperationError(409, 'wifi_network_exists', f"WiFi '{ssid}' is already saved")
-            device, _state = self._wifi_device()
-            if device is None:
-                raise OperationError(409, 'wifi_unavailable', 'No WiFi device is available')
-            args = ['connection', 'add', 'type', 'wifi', 'ifname', device, 'con-name', ssid, 'ssid', ssid,
-                    'connection.autoconnect', 'yes']
-            if password:
-                args += ['wifi-sec.key-mgmt', 'wpa-psk', 'wifi-sec.psk', password]
-            if hidden:
-                args += ['802-11-wireless.hidden', 'yes']
-            self._nmcli(*args, secret=password)
+            self._add(ssid, password, hidden)
             logger.info(f"Saved WiFi '{ssid}' for later")
         return self.get_networks()
 
+    def _add(self, ssid: str, password: Optional[str], hidden: bool) -> str:
+        """Save a network, return the UUID of its profile."""
+        device, _state = self._wifi_device()
+        if device is None:
+            raise OperationError(409, 'wifi_unavailable', 'No WiFi device is available')
+        args = ['connection', 'add', 'type', 'wifi', 'ifname', device, 'con-name', ssid, 'ssid', ssid,
+                'connection.autoconnect', 'yes']
+        if password:
+            # On the command line for the moment nmcli needs it; the box has no other users
+            args += ['wifi-sec.key-mgmt', 'wpa-psk', 'wifi-sec.psk', password]
+        if hidden:
+            args += ['802-11-wireless.hidden', 'yes']
+        added = UUID.search(self._nmcli(*args, secret=password))
+        if added is None:
+            raise OperationError(500, 'wifi_failed', 'NetworkManager did not name the network it saved')
+        return added.group()
+
     def _join(self, ssid: str, password: Optional[str], hidden: bool, profiles: List[Dict[str, Any]]) -> None:
-        saved = next((p for p in profiles if p['ssid'] == ssid and not p['hotspot']), None)
+        saved = [p for p in profiles if p['ssid'] == ssid and not p['hotspot']]
         if saved and not password:
-            self._nmcli('connection', 'up', 'id', saved['name'], timeout=CONNECT_TIMEOUT)
+            self._nmcli('connection', 'up', 'uuid', saved[0]['uuid'], timeout=CONNECT_TIMEOUT)
         else:
-            args = ['device', 'wifi', 'connect', ssid]
-            if password:
-                # On the command line for the moment nmcli needs it; the box has no other users
-                args += ['password', password]
-            if hidden:
-                args += ['hidden', 'yes']
-            self._nmcli(*args, timeout=CONNECT_TIMEOUT, secret=password)
+            # Not "device wifi connect": it fails on a network that is saved already or not in the last scan
+            uuid = self._add(ssid, password, hidden)
+            self._nmcli('connection', 'up', 'uuid', uuid, timeout=CONNECT_TIMEOUT, secret=password)
+            for old in saved:
+                self._nmcli('connection', 'delete', 'uuid', old['uuid'])
         logger.info(f"Connected to WiFi '{ssid}'")
 
     def _switch(self, ssid: str, password: Optional[str], hidden: bool, hotspot: Dict[str, Any]) -> None:
         """Close the hotspot, join the network; open the hotspot again if that fails."""
-        before = {p['name'] for p in self._profiles()}
+        before = {p['uuid'] for p in self._profiles()}
         try:
-            self._nmcli('connection', 'down', 'id', hotspot['name'])
+            self._nmcli('connection', 'down', 'uuid', hotspot['uuid'])
             self._join(ssid, password, hidden, self._profiles())
             self._attempt = Attempt(ssid=ssid, state='connected')
         except OperationError as error:
             logger.warning(f"Could not join WiFi '{ssid}' from the hotspot: {error.message}")
-            self._attempt = Attempt(ssid=ssid, state='failed', message=error.message)
             self._recover(before, hotspot)
+            self._attempt = Attempt(ssid=ssid, state='failed', message=error.message)
         except Exception as error:  # the thread must not end with the hotspot closed
             logger.exception(f"Switching to WiFi '{ssid}' failed")
-            self._attempt = Attempt(ssid=ssid, state='failed', message=str(error))
             self._recover(before, hotspot)
+            self._attempt = Attempt(ssid=ssid, state='failed', message=str(error))
 
     def _recover(self, before: set, previous: Optional[Dict[str, Any]]) -> None:
         """Forget the profile the failed try left behind and go back to the network or hotspot used before."""
         try:
             for profile in self._profiles():
-                if profile['name'] not in before and not profile['hotspot']:
-                    self._nmcli('connection', 'delete', 'id', profile['name'])
+                if profile['uuid'] not in before and not profile['hotspot']:
+                    self._nmcli('connection', 'delete', 'uuid', profile['uuid'])
         except Exception as error:
             logger.error(f"Could not remove the network that failed: {error}")
         if previous is None:
             return
         try:
-            if not any(p['name'] == previous['name'] and p['active'] for p in self._profiles()):
-                self._nmcli('connection', 'up', 'id', previous['name'], timeout=CONNECT_TIMEOUT)
+            if not any(p['uuid'] == previous['uuid'] and p['active'] for p in self._profiles()):
+                self._nmcli('connection', 'up', 'uuid', previous['uuid'], timeout=CONNECT_TIMEOUT)
         except Exception as error:
             logger.error(f"Could not go back to '{previous['name']}': {error}")
 
@@ -368,6 +384,6 @@ class Wifi(Plugin):
                 raise OperationError(404, 'unknown_network', f"No saved network '{name}'")
             if profile['hotspot']:
                 raise OperationError(409, 'hotspot', 'The hotspot is not a network to forget; see "Away from home"')
-            self._nmcli('connection', 'delete', 'id', name)
+            self._nmcli('connection', 'delete', 'uuid', profile['uuid'])
             logger.info(f"Forgot WiFi '{name}'")
         return self.get_networks()

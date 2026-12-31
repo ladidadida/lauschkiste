@@ -6,11 +6,12 @@ import lauschkiste_plugin_wifi as wifi
 from lauschkiste.plugin_api import OperationError
 
 DEVICES = 'wlan0:wifi:connected\ntailscale0:tun:connected (externally)\np2p-dev-wlan0:wifi-p2p:disconnected\n'
-CONNECTIONS = ('preconfigured:802-11-wireless:yes:0:yes\ntailscale0:tun:no:0:yes\n'
-               'phoniebox-hotspot:802-11-wireless:yes:-100:no\n')
+HOME, TUNNEL, HOTSPOT = (f'0000000{n}-0000-0000-0000-000000000000' for n in (1, 2, 3))
+CONNECTIONS = (f'preconfigured:{HOME}:802-11-wireless:yes:0:yes\ntailscale0:{TUNNEL}:tun:no:0:yes\n'
+               f'phoniebox-hotspot:{HOTSPOT}:802-11-wireless:yes:-100:no\n')
 DETAILS = {
-    'preconfigured': '802-11-wireless.ssid:FRITZ!Box 7490\n802-11-wireless.mode:infrastructure\nipv4.addresses:\n',
-    'phoniebox-hotspot': '802-11-wireless.ssid:Phoniebox\n802-11-wireless.mode:ap\nipv4.addresses:10.42.0.1/24\n',
+    HOME: '802-11-wireless.ssid:FRITZ!Box 7490\n802-11-wireless.mode:infrastructure\nipv4.addresses:\n',
+    HOTSPOT: '802-11-wireless.ssid:Phoniebox\n802-11-wireless.mode:ap\nipv4.addresses:10.42.0.1/24\n',
 }
 SCAN = (' :Betreuungsbuero:64:WPA2 WPA3\n :Betreuungsbuero:60:WPA2\n*:FRITZ!Box 7490:50:WPA2\n'
         ' :Cafe\\: Free:30:\n ::20:WPA2\n')
@@ -25,7 +26,6 @@ class Nmcli:
         self.denied = False
         self.fail = None
         self.added_profiles = {}
-        self.leaves_profile = False
         self.dropped = False
 
     def __call__(self, command, **kwargs):
@@ -40,12 +40,12 @@ class Nmcli:
             self.hotspot_active = False
         if args[:2] == ['connection', 'delete']:
             self.added_profiles.pop(args[-1], None)
-        if self.leaves_profile and args[:3] == ['device', 'wifi', 'connect']:
-            self.added_profiles[args[3]] = args[3]
         if self.fail and ('connect' in args or 'up' in args):
             return subprocess.CompletedProcess(command, 4, '', self.fail)
         if args[:3] == ['connection', 'add', 'type']:
-            self.added_profiles[args[args.index('con-name') + 1]] = args[args.index('ssid') + 1]
+            uuid = f'{len(self.calls):08x}-0000-0000-0000-000000000000'
+            self.added_profiles[uuid] = args[args.index('ssid') + 1]
+            return subprocess.CompletedProcess(command, 0, f"Connection 'x' ({uuid}) successfully added.\n", '')
         return subprocess.CompletedProcess(command, 0, self.answer(args), '')
 
     def answer(self, args):
@@ -53,15 +53,16 @@ class Nmcli:
             return DEVICES
         if 'IP4.ADDRESS' in args:
             return 'IP4.ADDRESS[1]:' + ('10.42.0.1/24' if self.hotspot_active else '192.168.0.82/24') + '\n'
-        if args[-3:-1] == ['connection', 'show'] or args[:1] == ['-t'] and 'NAME,TYPE' in args[2]:
+        if args[-3:-1] == ['connection', 'show'] or args[:1] == ['-t'] and 'NAME,UUID' in args[2]:
             connections = CONNECTIONS.replace('no\n', 'yes\n') if self.hotspot_active else CONNECTIONS
             if self.dropped:
                 connections = connections.replace('yes:0:yes', 'yes:0:no')
-            return connections + ''.join(f'{name}:802-11-wireless:yes:0:no\n' for name in self.added_profiles)
-        if 'id' in args and args[-2] == 'id' and args[-1] in self.added_profiles:
+            return connections + ''.join(
+                f'{ssid}:{uuid}:802-11-wireless:yes:0:no\n' for uuid, ssid in self.added_profiles.items())
+        if args[-2] == 'uuid' and args[-1] in self.added_profiles:
             return (f'802-11-wireless.ssid:{self.added_profiles[args[-1]]}\n'
                     '802-11-wireless.mode:infrastructure\nipv4.addresses:\n')
-        if args[-3:-1] == ['connection', 'show'] or 'id' in args and args[-2] == 'id':
+        if args[-3:-1] == ['connection', 'show'] or args[-2] == 'uuid':
             return DETAILS[args[-1]]
         if args[:2] == ['device', 'wifi'] and args[2] == 'list' or 'IN-USE,SSID,SIGNAL,SECURITY' in args:
             return SCAN
@@ -122,7 +123,9 @@ def test_scan_lists_each_network_once_strongest_first_and_marks_known_ones(plugi
 
 def test_connecting_to_a_new_network_passes_the_password_and_hides_it_in_errors(plugin):
     plugin.connect('Bodensee', 'geheim1234')
-    assert (False, ['device', 'wifi', 'connect', 'Bodensee', 'password', 'geheim1234']) in plugin._run.calls
+    added = next(args for _, args in plugin._run.calls if args[:2] == ['connection', 'add'])
+    assert added[-4:] == ['wifi-sec.key-mgmt', 'wpa-psk', 'wifi-sec.psk', 'geheim1234']
+    assert any(args[:3] == ['connection', 'up', 'uuid'] for _, args in plugin._run.calls)
     plugin._run.fail = 'Error: Connection activation failed: secret geheim1234 rejected'
     with pytest.raises(OperationError) as error:
         plugin.connect('Bodensee', 'geheim1234')
@@ -137,7 +140,7 @@ def test_saving_an_unavailable_network_creates_an_autoconnect_profile_without_co
         'connection.autoconnect', 'yes', 'wifi-sec.key-mgmt', 'wpa-psk', 'wifi-sec.psk', 'geheim1234',
         '802-11-wireless.hidden', 'yes',
     ]
-    assert not any(args[:3] == ['device', 'wifi', 'connect'] for _, args in plugin._run.calls)
+    assert not any(args[:2] == ['connection', 'up'] for _, args in plugin._run.calls)
     assert any(network.ssid == 'Bodensee' and network.autoconnect for network in networks)
 
 
@@ -156,7 +159,7 @@ def test_saving_a_network_that_is_already_saved_is_refused(plugin):
 
 def test_a_saved_network_is_joined_again_without_a_password(plugin):
     plugin.connect('FRITZ!Box 7490')
-    assert (False, ['connection', 'up', 'id', 'preconfigured']) in plugin._run.calls
+    assert (False, ['connection', 'up', 'uuid', HOME]) in plugin._run.calls
 
 
 @pytest.mark.parametrize('ssid,password', [('', None), ('x' * 33, None), ('Bodensee', 'short')])
@@ -168,7 +171,7 @@ def test_invalid_input_is_refused_before_nmcli_is_called(plugin, ssid, password)
 
 def test_forgetting_deletes_a_network_but_not_the_hotspot(plugin):
     plugin.forget('preconfigured')
-    assert (False, ['connection', 'delete', 'id', 'preconfigured']) in plugin._run.calls
+    assert (False, ['connection', 'delete', 'uuid', HOME]) in plugin._run.calls
     with pytest.raises(OperationError) as error:
         plugin.forget('phoniebox-hotspot')
     assert error.value.code == 'hotspot'
@@ -180,7 +183,7 @@ def test_forgetting_deletes_a_network_but_not_the_hotspot(plugin):
 def test_a_change_that_is_not_allowed_is_tried_again_through_sudo(plugin):
     plugin._run.denied = True
     plugin.forget('preconfigured')
-    assert (True, ['connection', 'delete', 'id', 'preconfigured']) in plugin._run.calls
+    assert (True, ['connection', 'delete', 'uuid', HOME]) in plugin._run.calls
 
 
 def test_from_the_hotspot_it_is_closed_first_then_the_network_is_joined(plugin):
@@ -190,10 +193,10 @@ def test_from_the_hotspot_it_is_closed_first_then_the_network_is_joined(plugin):
     plugin._thread.join(2)
     assert plugin._attempt.state == 'connected'
     commands = [args for _, args in plugin._run.calls if args[:1] in (['connection'], ['device'])]
-    down = commands.index(['connection', 'down', 'id', 'phoniebox-hotspot'])
-    join = commands.index(['device', 'wifi', 'connect', 'Bodensee', 'password', 'geheim1234'])
+    down = commands.index(['connection', 'down', 'uuid', HOTSPOT])
+    join = next(n for n, args in enumerate(commands) if args[:2] == ['connection', 'up'])
     assert down < join
-    assert ['connection', 'up', 'id', 'phoniebox-hotspot'] not in commands
+    assert ['connection', 'up', 'uuid', HOTSPOT] not in commands
 
 
 def test_a_failed_switch_opens_the_hotspot_again_and_keeps_the_reason(plugin):
@@ -201,26 +204,62 @@ def test_a_failed_switch_opens_the_hotspot_again_and_keeps_the_reason(plugin):
     plugin._run.fail = 'Error: Connection activation failed: Secrets were required, but not provided'
     plugin.connect('Bodensee', 'geheim1234')
     plugin._thread.join(2)
-    assert plugin._attempt.state == 'failed' and 'Secrets were required' in plugin._attempt.message
-    assert (False, ['connection', 'up', 'id', 'phoniebox-hotspot']) in plugin._run.calls
+    assert plugin._attempt.state == 'failed' and 'password' in plugin._attempt.message
+    assert (False, ['connection', 'up', 'uuid', HOTSPOT]) in plugin._run.calls
     assert plugin.get_status().attempt.state == 'failed'
 
 
 def test_a_failed_try_at_home_leaves_no_network_behind_and_keeps_the_connection(plugin):
-    plugin._run.fail, plugin._run.leaves_profile = 'Error: Secrets were required, but not provided', True
-    with pytest.raises(OperationError):
+    plugin._run.fail = 'Error: Secrets were required, but not provided\nHint: use journalctl'
+    with pytest.raises(OperationError) as error:
         plugin.connect('Bodensee', 'falsch1234')
+    assert error.value.code == 'wifi_password'
+    assert plugin._run.added_profiles == {}
     commands = [args for _, args in plugin._run.calls]
-    assert ['connection', 'delete', 'id', 'Bodensee'] in commands
-    assert not any(args[:2] == ['connection', 'up'] for args in commands)
-    assert ['connection', 'delete', 'id', 'preconfigured'] not in commands
+    assert len([args for args in commands if args[:2] == ['connection', 'up']]) == 1
+    assert ['connection', 'delete', 'uuid', HOME] not in commands
+
+
+def test_a_new_password_replaces_the_saved_network_only_when_it_works(plugin):
+    plugin._run.fail = 'Error: Secrets were required, but not provided'
+    with pytest.raises(OperationError):
+        plugin.connect('FRITZ!Box 7490', 'falsch1234')
+    assert (False, ['connection', 'delete', 'uuid', HOME]) not in plugin._run.calls
+    plugin._run.fail = None
+    plugin.connect('FRITZ!Box 7490', 'richtig1234')
+    assert (False, ['connection', 'delete', 'uuid', HOME]) in plugin._run.calls
+    assert list(plugin._run.added_profiles.values()) == ['FRITZ!Box 7490']
 
 
 def test_a_failed_try_at_home_goes_back_to_the_network_used_before(plugin):
     profiles = plugin._profiles()
     plugin._run.dropped = True
-    plugin._recover({p['name'] for p in profiles}, profiles[0])
-    assert (False, ['connection', 'up', 'id', 'preconfigured']) in plugin._run.calls
+    plugin._recover({p['uuid'] for p in profiles}, profiles[0])
+    assert (False, ['connection', 'up', 'uuid', HOME]) in plugin._run.calls
+
+
+def test_a_network_that_is_deleted_during_the_status_request_is_left_out(plugin):
+    answer = plugin._run
+
+    def gone(command, **kwargs):
+        if command[-1] == HOTSPOT:
+            return subprocess.CompletedProcess(command, 10, '', 'Error: no such connection profile.')
+        return answer(command, **kwargs)
+
+    plugin._run = gone
+    assert plugin.get_status().connected
+    assert [n.name for n in plugin.get_networks()] == ['preconfigured']
+
+
+def test_a_failed_switch_is_reported_only_when_the_hotspot_is_open_again(plugin):
+    plugin._run.hotspot_active = True
+    plugin._run.fail = 'Error: Secrets were required, but not provided'
+    states = []
+    recover = plugin._recover
+    plugin._recover = lambda *args: (states.append(plugin._attempt.state), recover(*args))
+    plugin.connect('Bodensee', 'geheim1234')
+    plugin._thread.join(2)
+    assert states == ['connecting'] and plugin._attempt.state == 'failed'
 
 
 def test_a_second_switch_is_refused_while_one_runs(plugin):

@@ -217,7 +217,7 @@ start_ap()
     is_active_ap
     if [ "$active_ap" = true ]; then
         echo "Access Point started"
-        local curip="$(nmcli -t con show $active | grep IP4.ADDRESS)"
+        local curip="$(nmcli -t con show "$active" | grep IP4.ADDRESS)"
         readarray -d ':' -t ipid < <(printf "%s" "$curip")
         local showip="$(echo "${ipid[1]}" | sed 's/[[:blank:]]//g')"
         if [ ! -z $showip ]; then
@@ -240,7 +240,7 @@ start_nw()
     for i in "${nw_profile[@]}"
     do
         echo "Checking: $i"
-        con="$(nmcli con up $i)"
+        con="$(nmcli con up "$i")"
         if ( echo "$con" | grep 'Connection successfully activated' ) >/dev/null 2>&1; then
             echo "Connection was good"
             active_wifi
