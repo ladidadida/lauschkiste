@@ -13,6 +13,12 @@ updates:
     directory: "/packages/webapp"
     schedule:
       interval: "monthly"
+    ignore:
+      # eslint-plugin-react does not support ESLint 10
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@eslint/js"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "npm"
     directory: "/site"
