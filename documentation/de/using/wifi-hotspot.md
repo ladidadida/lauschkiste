@@ -19,7 +19,7 @@ der Adapter es nicht, sagt das die Einrichtung. Er fragt nach einem Namen, einem
 
 | | Vorgabe |
 | --- | --- |
-| Name (SSID) | `Lauschkiste_<Name der Box>` |
+| Name (SSID) | `<Name der Box>` |
 | Passwort | ein zufälliges, zum Beispiel `kr7m-w4tz-9hcp` |
 | Adresse der Box | `10.0.0.1` |
 
@@ -50,11 +50,27 @@ eingeben und dich damit verbinden.
 Du kannst auch den Namen und das Passwort eines Netzes eingeben, das gerade außer Reichweite ist, und es für später
 speichern. Die Box verbindet sich automatisch, sobald es verfügbar ist.
 
-Das geht auch, während du auf dem Hotspot bist. Die Box hat nur ein WLAN-Funkmodul und schließt deshalb den Hotspot, um
-sich mit dem neuen Netz zu verbinden; dein Handy verliert kurz die Verbindung. Klappt es, verbinde dein Handy mit deinem
-eigenen WLAN und öffne `http://<Name der Box>.local`. Klappt es nicht (falsches Passwort, außer Reichweite), öffnet die
-Box nach etwa einer Minute den Hotspot wieder; verbinde dich damit, und die WLAN-Seite nennt den Grund. Die Suche
-geht auch bei offenem Hotspot; findet dein WLAN-Adapter dabei nichts, tippe den Netznamen ein.
+Das geht auch, während du auf dem Hotspot bist:
+
+1. Der Hotspot startet kurz neu, weil er auf den Funkkanal des neuen Netzes wechselt. Verbindet sich dein Handy danach
+   nicht von selbst, verbinde es wieder mit dem Hotspot.
+2. Stimmt das Passwort nicht, steht das nach wenigen Sekunden auf der Seite, und der Hotspot bleibt offen.
+3. Klappt es, zeigt die Seite die neue Adresse der Box und ob dein Handy sie auch unter `http://<Name der Box>.local`
+   findet. Der Hotspot bleibt noch offen.
+4. Verbinde dein Handy jetzt mit demselben Netz wie die Box und geh zurück auf die Seite. Oder tippe auf *Hotspot jetzt
+   schließen*: Viele Handys wechseln dann von allein.
+5. Erreicht die Seite die Box im neuen Netz, lädt sie sich von dort neu und schließt den Hotspot. Lass sie so lange offen.
+
+Schließt du die Seite vorher, bleibt der Hotspot offen, und die Box ist in beiden Netzen erreichbar. Öffne die WLAN-Seite
+wieder, um ihn zu schließen. Nach einem Neustart ist die Box nur noch im neuen Netz.
+
+Nicht jeder WLAN-Adapter kann Hotspot und Netz zugleich, und der Hotspot kann nur in ein Netz mit 2,4 GHz wechseln.
+Sonst fragt die Seite, ob die Box den Hotspot vorher schließen darf, und sagt dir, wie du sie danach erreichst: Klappt es,
+verbinde dein Handy mit demselben Netz und öffne `http://<Name der Box>.local`. Klappt es nicht, öffnet sie nach etwa
+einer Minute den Hotspot wieder; verbinde dich damit, und die WLAN-Seite nennt den Grund. Die Frage kommt auch, wenn du
+ein abgelehntes Passwort noch einmal eingibst.
+
+Die Suche geht auch bei offenem Hotspot; findet dein WLAN-Adapter dabei nichts, tippe den Netznamen ein.
 
 Ohne die Web-App meldest du dich per SSH an der Box an (`ssh <Benutzer>@10.0.0.1`) und nutzt `sudo raspi-config`
 (*Systemoptionen → Wireless LAN*) oder `nmtui`.

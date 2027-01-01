@@ -27,6 +27,7 @@ class Machine:
         self.near = set()
         self.wrong_password = set()
         self.scans_as_access_point = True
+        self.second_interface = False
 
     def clock(self):
         return self.now
@@ -46,7 +47,8 @@ class Machine:
         args = [a for a in command[1:] if a != '-t']
         if args[-1] == 'device':
             cable = 'connected' if self.wired else 'unavailable'
-            return f'eth0:ethernet:{cable}:\nwlan0:wifi:{self.state}:{self.connection}\n'
+            second = 'join0:wifi:connecting:\n' if self.second_interface else ''
+            return f'eth0:ethernet:{cable}:\nwlan0:wifi:{self.state}:{self.connection}\n{second}'
         if args[-2:] == ['connection', 'show']:
             return 'u-box:802-11-wireless:no:0\n' + ''.join(
                 f'{uuid}:802-11-wireless:yes:{priority}\n' for uuid, (_, _, priority) in self.saved.items())
@@ -124,6 +126,17 @@ def test_nobody_is_thrown_off_the_hotspot(box):
     assert box.connection == PROFILE
     assert not any('scan' in command for command in box.commands)
     box.clients = 0
+    box.wait(program.LOOK)
+    assert box.connection == 'Zu Hause'
+
+
+def test_it_keeps_out_while_a_network_is_joined_on_a_second_interface(box, monkeypatch):
+    monkeypatch.setattr(program, 'radio', lambda device: 'phy0')
+    box.wait(120)
+    box.near, box.second_interface = {'Zu Hause'}, True
+    box.wait(1200)
+    assert box.connection == PROFILE
+    box.second_interface = False
     box.wait(program.LOOK)
     assert box.connection == 'Zu Hause'
 

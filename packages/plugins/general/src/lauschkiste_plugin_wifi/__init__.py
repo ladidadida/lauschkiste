@@ -4,6 +4,7 @@ Everything goes through ``nmcli`` (NetworkManager, the default of Raspberry Pi O
 as the user Lauschkiste runs as; where NetworkManager refuses that, they are tried again through ``sudo -n``.
 """
 
+import json
 import logging
 import os
 import re
@@ -12,6 +13,7 @@ import socket
 import subprocess
 import threading
 import time
+from pathlib import Path
 from typing import Any, Callable, Dict, List, Literal, Optional, Set, Tuple
 
 from pydantic import BaseModel
@@ -29,6 +31,15 @@ QUERY_TIMEOUT = 15
 SCAN_TIMEOUT = 25
 #: Until NetworkManager lists what a search from the open hotspot found
 LIST_DELAY = 3
+#: Until the answer to the web app has left the box, before the hotspot is touched
+ANSWER_DELAY = 1
+#: Seconds between two looks at the connections while the hotspot waits for the word to close
+LEAVING_POLL = 15
+#: A second WiFi interface and a copy of the network's profile, to join a network next to the open hotspot
+TRIAL_DEVICE = 'lkjoin'
+TRIAL_PROFILE = 'lauschkiste-join'
+#: The WiFi channels of the 2.4 GHz band, where the hotspot is
+HOTSPOT_CHANNELS = range(1, 14)
 UUID = re.compile(r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}')
 DENIED = re.compile(r'not authori[sz]ed|insufficient privileges|permission denied', re.IGNORECASE)
 
@@ -47,12 +58,20 @@ class Hotspot(BaseModel):
 
 
 class Attempt(BaseModel):
-    """The last try to join a network from the hotspot; the connection to the box is gone while it runs."""
+    """The last try to join a network; the connection to the box can be gone while it runs."""
     ssid: str
     state: Literal['connecting', 'connected', 'failed']
     #: Why it failed, as in the errors of the API (``wifi_password``)
     code: Optional[str] = None
     message: Optional[str] = None
+
+
+class Leaving(BaseModel):
+    """The hotspot is open and waits for ``leave_hotspot`` to close it for a network."""
+    ssid: str
+    #: IP address of the box on the network, which it has joined already and keeps afterwards. None if the box can only
+    #: join it with the hotspot closed.
+    address: Optional[str] = None
 
 
 class WifiStatus(BaseModel):
@@ -72,6 +91,7 @@ class WifiStatus(BaseModel):
     hostname: str = ''
     hotspot: Hotspot = Hotspot()
     attempt: Optional[Attempt] = None
+    leaving: Optional[Leaving] = None
 
 
 class SavedNetwork(BaseModel):
@@ -121,7 +141,7 @@ class Wifi(Plugin):
 
     name = 'wifi'
     title = 'WiFi'
-    interface_version = '1.0'
+    interface_version = '1.1'
     concurrency = 'threadsafe'
 
     def __init__(self):
@@ -130,6 +150,22 @@ class Wifi(Plugin):
         self._sudo = False
         self._attempt: Optional[Attempt] = None
         self._thread: Optional[threading.Thread] = None
+        self._leaving: Optional[Leaving] = None
+        self._answered = threading.Event()
+        self._leave = True
+        #: The input a try next to the hotspot refused; entered again, it is tried with the hotspot closed
+        self._refused: Optional[Tuple[str, Optional[str]]] = None
+
+    def ready(self) -> None:
+        if Path('/sys/class/net', TRIAL_DEVICE).exists():  # left behind when the service ended during a try
+            self._end_trial()
+            try:
+                hotspots = [p for p in self._profiles() if p['hotspot']]
+            except OperationError as error:
+                logger.warning(f'Could not look for the hotspot: {error.message}')
+                return
+            for hotspot in hotspots:
+                self._reset_hotspot(hotspot)
 
     # -- nmcli ---------------------------------------------------------------------------------
 
@@ -137,9 +173,10 @@ class Wifi(Plugin):
     def installed() -> bool:
         return shutil.which('nmcli') is not None
 
-    def _nmcli(self, *args: str, timeout: float = QUERY_TIMEOUT, secret: Optional[str] = None) -> str:
+    def _nmcli(self, *args: str, timeout: float = QUERY_TIMEOUT, secret: Optional[str] = None,
+               root: bool = False) -> str:
         """Output of ``nmcli``; an OperationError with its message if it fails. ``secret`` is hidden in messages."""
-        attempts = [['sudo', '-n']] if self._sudo else [[], ['sudo', '-n']]
+        attempts = [['sudo', '-n']] if self._sudo or root else [[], ['sudo', '-n']]
         for number, prefix in enumerate(attempts):
             try:
                 result = self._run([*prefix, 'nmcli', *args], capture_output=True, text=True, timeout=timeout,
@@ -151,7 +188,7 @@ class Wifi(Plugin):
             message = '\n'.join(line for line in (result.stderr or result.stdout or '').splitlines()
                                 if not line.startswith(('Hint:', 'Warning:'))).strip()
             if result.returncode == 0:
-                self._sudo = bool(prefix)
+                self._sudo = self._sudo or (bool(prefix) and not root)
                 return result.stdout
             if number == 0 and len(attempts) == 2 and DENIED.search(message):
                 continue  # not allowed as this user: try again as root
@@ -165,7 +202,7 @@ class Wifi(Plugin):
     def _wifi_device(self) -> Tuple[Optional[str], str]:
         """(name of the first WiFi device, its state)"""
         for device, kind, state, *_ in terse(self._nmcli('-t', '-f', 'DEVICE,TYPE,STATE', 'device')):
-            if kind == 'wifi':
+            if kind == 'wifi' and device != TRIAL_DEVICE:
                 return device, state
         return None, 'unavailable'
 
@@ -188,7 +225,7 @@ class Wifi(Plugin):
                                   'connection', 'show'))
         profiles = []
         for name, uuid, kind, autoconnect, priority, active in (row[:6] for row in rows if len(row) >= 6):
-            if kind != WIFI_TYPE:
+            if kind != WIFI_TYPE or name == TRIAL_PROFILE:
                 continue
             try:
                 output = self._nmcli('-t', '-f', '802-11-wireless.ssid,802-11-wireless.mode,ipv4.addresses',
@@ -216,17 +253,18 @@ class Wifi(Plugin):
                 best[row[1]] = entry
         return list(best.values())
 
-    def _scan_from_hotspot(self, own: Set[str], rescan: bool) -> List[Dict[str, Any]]:
+    def _search_from_hotspot(self, device: Optional[str]) -> bool:
         """NetworkManager does not search while the radio is an access point, but many adapters can."""
-        searched = False
-        if rescan:
-            device, _state = self._wifi_device()
-            try:
-                result = self._run(['sudo', '-n', 'iw', 'dev', str(device), 'scan', 'ap-force'], capture_output=True,
-                                   text=True, errors='replace', timeout=SCAN_TIMEOUT)
-                searched = result.returncode == 0
-            except (OSError, subprocess.SubprocessError) as error:
-                logger.debug(f'No search from the hotspot: {error}')
+        try:
+            result = self._run(['sudo', '-n', 'iw', 'dev', str(device), 'scan', 'ap-force'], capture_output=True,
+                               text=True, errors='replace', timeout=SCAN_TIMEOUT)
+        except (OSError, subprocess.SubprocessError) as error:
+            logger.debug(f'No search from the hotspot: {error}')
+            return False
+        return result.returncode == 0
+
+    def _scan_from_hotspot(self, own: Set[str], rescan: bool) -> List[Dict[str, Any]]:
+        searched = rescan and self._search_from_hotspot(self._wifi_device()[0])
         deadline = time.monotonic() + (LIST_DELAY if searched else 0)
         while True:
             found = [n for n in self._scan(False) if n['ssid'] not in own]
@@ -270,7 +308,7 @@ class Wifi(Plugin):
         enabled = self._nmcli('radio', 'wifi').strip() == 'enabled'
         return WifiStatus(available=True, device=device, enabled=enabled, connected=connected, ssid=ssid, signal=signal,
                           address=address, cable=self._cable(), hostname=socket.gethostname(), hotspot=hotspot,
-                          attempt=self._attempt)
+                          attempt=self._attempt, leaving=self._leaving)
 
     @query(path='/networks')
     def get_networks(self) -> List[SavedNetwork]:
@@ -316,20 +354,35 @@ class Wifi(Plugin):
             profiles = self._profiles()
             hotspot = next((p for p in profiles if p['hotspot'] and p['active']), None)
             if hotspot is None:
-                self._attempt = None
+                # The answer does not arrive if this changes the network the web app uses: it reads the attempt then
+                self._attempt = Attempt(ssid=ssid, state='connecting')
                 try:
                     self._join(ssid, password, hidden, profiles)
-                except OperationError:
+                except OperationError as error:
                     self._recover({p['uuid'] for p in profiles}, next((p for p in profiles if p['active']), None))
+                    self._attempt = Attempt(ssid=ssid, state='failed', code=error.code, message=error.message)
                     raise
+                self._attempt = Attempt(ssid=ssid, state='connected')
             else:
-                # One radio: the hotspot has to close first, and whoever is on it loses the connection. The switch runs
-                # on its own; the result is kept for when the hotspot is back or the box is reached on the new network.
+                # Whoever is on the hotspot can lose the connection. The switch runs on its own; the result is kept for
+                # when the hotspot is back or the box is reached on the new network.
                 self._attempt = Attempt(ssid=ssid, state='connecting')
+                status = self.get_status()
                 self._thread = threading.Thread(target=self._switch, args=(ssid, password, hidden, hotspot),
                                                 name='wifi.switch', daemon=True)
                 self._thread.start()
+                return status
         return self.get_status()
+
+    @action(path='/leave_hotspot')
+    def leave_hotspot(self, leave: bool = True) -> WifiStatus:
+        """Close the hotspot for the network in ``leaving``, or give that network up and stay on the hotspot."""
+        if self._leaving is None:
+            raise OperationError(409, 'not_leaving', 'The hotspot does not wait to be closed for a network')
+        status = self.get_status()
+        self._leave = leave
+        self._answered.set()
+        return status
 
     @action(path='/save')
     def save_network(self, ssid: str, password: Optional[str] = None, hidden: bool = False) -> List[SavedNetwork]:
@@ -364,24 +417,45 @@ class Wifi(Plugin):
             raise OperationError(500, 'wifi_failed', 'NetworkManager did not name the network it saved')
         return added.group()
 
-    def _join(self, ssid: str, password: Optional[str], hidden: bool, profiles: List[Dict[str, Any]]) -> None:
-        saved = [p for p in profiles if p['ssid'] == ssid and not p['hotspot']]
+    def _prepare(self, ssid: str, password: Optional[str], hidden: bool,
+                 profiles: List[Dict[str, Any]]) -> Tuple[str, List[str]]:
+        """(UUID of the profile to join with, UUIDs of those it replaces when that works)"""
+        saved = [p['uuid'] for p in profiles if p['ssid'] == ssid and not p['hotspot']]
         if saved and not password:
-            self._nmcli('connection', 'up', 'uuid', saved[0]['uuid'], timeout=CONNECT_TIMEOUT)
-        else:
-            # Not "device wifi connect": it fails on a network that is saved already or not in the last scan
-            uuid = self._add(ssid, password, hidden)
-            self._nmcli('connection', 'up', 'uuid', uuid, timeout=CONNECT_TIMEOUT, secret=password)
-            for old in saved:
-                self._nmcli('connection', 'delete', 'uuid', old['uuid'])
+            return saved[0], []
+        # Not "device wifi connect": it fails on a network that is saved already or not in the last scan
+        return self._add(ssid, password, hidden), saved
+
+    def _activate(self, ssid: str, password: Optional[str], uuid: str, replaced: List[str]) -> None:
+        self._nmcli('connection', 'up', 'uuid', uuid, timeout=CONNECT_TIMEOUT, secret=password)
+        for old in replaced:
+            self._nmcli('connection', 'delete', 'uuid', old)
         logger.info(f"Connected to WiFi '{ssid}'")
 
+    def _join(self, ssid: str, password: Optional[str], hidden: bool, profiles: List[Dict[str, Any]]) -> None:
+        self._activate(ssid, password, *self._prepare(ssid, password, hidden, profiles))
+
     def _switch(self, ssid: str, password: Optional[str], hidden: bool, hotspot: Dict[str, Any]) -> None:
-        """Close the hotspot, join the network; open the hotspot again if that fails."""
-        before = {p['uuid'] for p in self._profiles()}
+        """Join the network, next to the hotspot if possible, and close that when told to; open it again on failure."""
+        time.sleep(ANSWER_DELAY)
+        profiles = self._profiles()
+        before = {p['uuid'] for p in profiles}
         try:
+            uuid, replaced = self._prepare(ssid, password, hidden, profiles)
+            try:
+                address = self._join_beside(ssid, password, uuid, hotspot)
+                leave = self._wait_to_leave(Leaving(ssid=ssid, address=address), hotspot)
+            finally:
+                self._end_trial()
+                self._reset_hotspot(hotspot)
+            if not leave:
+                self._recover(before, hotspot)
+                self._attempt = None
+                return
+            time.sleep(ANSWER_DELAY)
             self._nmcli('connection', 'down', 'uuid', hotspot['uuid'])
-            self._join(ssid, password, hidden, self._profiles())
+            self._activate(ssid, password, uuid, replaced)
+            self._refused = None
             self._attempt = Attempt(ssid=ssid, state='connected')
         except OperationError as error:
             logger.warning(f"Could not join WiFi '{ssid}' from the hotspot: {error.message}")
@@ -391,6 +465,120 @@ class Wifi(Plugin):
             logger.exception(f"Switching to WiFi '{ssid}' failed")
             self._recover(before, hotspot)
             self._attempt = Attempt(ssid=ssid, state='failed', message=str(error))
+        finally:
+            self._leaving = None
+
+    def _wait_to_leave(self, leaving: Leaving, hotspot: Dict[str, Any]) -> bool:
+        """Keep the hotspot open until ``leave_hotspot`` is called; whether to close it."""
+        self._leave = True
+        self._answered.clear()
+        self._leaving = leaving
+        while not self._answered.wait(LEAVING_POLL):
+            try:
+                if not any(p['uuid'] == hotspot['uuid'] and p['active'] for p in self._profiles()):
+                    return True  # closed by someone else
+                if leaving.address:
+                    address = self._address(TRIAL_DEVICE)
+                    if address is None:
+                        self._nmcli('connection', 'up', 'id', TRIAL_PROFILE, timeout=CONNECT_TIMEOUT, root=True)
+                        address = self._address(TRIAL_DEVICE)
+                    self._leaving = leaving = Leaving(ssid=leaving.ssid, address=address or leaving.address)
+            except OperationError as error:
+                logger.info(f"Waiting to close the hotspot for WiFi '{leaving.ssid}': {error.message}")
+        return self._leave
+
+    # -- joining next to the open hotspot ------------------------------------------------------
+
+    def _root(self, *command: str) -> Optional[str]:
+        """Output of a command run as root, None if it fails."""
+        try:
+            result = self._run(['sudo', '-n', *command], capture_output=True, text=True, errors='replace',
+                               timeout=QUERY_TIMEOUT)
+        except (OSError, subprocess.SubprocessError) as error:
+            logger.debug(f'{command[0]}: {error}')
+            return None
+        return result.stdout if result.returncode == 0 else None
+
+    def _strongest(self, ssid: str) -> Optional[Tuple[str, str]]:
+        """(BSSID, channel) of the network where the hotspot can be too, None if it is not seen there"""
+        found = [(int(row[3] or 0), row[1], row[2]) for row in terse(self._nmcli(
+            '-t', '-f', 'SSID,BSSID,CHAN,SIGNAL', 'device', 'wifi', 'list', '--rescan', 'no'))
+            if len(row) >= 4 and row[0] == ssid and row[2].isdigit() and int(row[2]) in HOTSPOT_CHANNELS]
+        return max(found)[1:] if found else None
+
+    def _own_mac(self, device: str) -> Optional[str]:
+        """The hardware address of the adapter, also while it uses another one."""
+        try:
+            link = json.loads(self._root('ip', '-j', 'link', 'show', device) or '[]')
+        except ValueError:
+            return None
+        return (link[0].get('permaddr') or link[0].get('address')) if link else None
+
+    def _join_beside(self, ssid: str, password: Optional[str], uuid: str, hotspot: Dict[str, Any]) -> Optional[str]:
+        """Join the network on a second interface while the hotspot stays open; the address of the box there.
+
+        None if that is not possible here. Adapters that can do it need both on one channel, and the second interface
+        gets the adapter's hardware address, so that the address from the router stays the same afterwards.
+        """
+        if (ssid, password) == self._refused:
+            return None
+        self._end_trial()
+        device, _state = self._wifi_device()
+        target = self._strongest(ssid)
+        if target is None and self._search_from_hotspot(device):
+            deadline = time.monotonic() + LIST_DELAY
+            while (target := self._strongest(ssid)) is None and time.monotonic() < deadline:
+                time.sleep(0.3)
+        mac = self._own_mac(device) if device else None
+        if target is None or mac is None:
+            return None
+        bssid, channel = target
+        first = int(mac[:2], 16)
+        other = f'{first ^ (0x04 if first & 0x02 else 0x02):02x}{mac[2:]}'
+        # Before the hotspot restarts: its service leaves the WiFi alone as long as the second interface is there
+        if self._root('iw', 'dev', device, 'interface', 'add', TRIAL_DEVICE, 'type', 'managed') is None:
+            return None
+        try:
+            self._nmcli('connection', 'modify', '--temporary', 'uuid', hotspot['uuid'], f'{WIFI_TYPE}.channel', channel,
+                        f'{WIFI_TYPE}.cloned-mac-address', other)
+            self._nmcli('connection', 'up', 'uuid', hotspot['uuid'], timeout=CONNECT_TIMEOUT)
+            self._nmcli('device', 'set', TRIAL_DEVICE, 'autoconnect', 'no')
+            # As root: another user would copy the profile without its password
+            self._nmcli('connection', 'clone', '--temporary', 'uuid', uuid, TRIAL_PROFILE, root=True)
+            self._nmcli('connection', 'modify', '--temporary', 'id', TRIAL_PROFILE, 'connection.interface-name',
+                        TRIAL_DEVICE, 'connection.autoconnect', 'no', f'{WIFI_TYPE}.cloned-mac-address', mac,
+                        f'{WIFI_TYPE}.bssid', bssid, root=True)
+            self._nmcli('connection', 'up', 'id', TRIAL_PROFILE, timeout=CONNECT_TIMEOUT, root=True)
+            return self._address(TRIAL_DEVICE)
+        except OperationError as error:
+            if error.code == 'wifi_password':
+                self._refused = (ssid, password)
+                raise
+            logger.info(f"Could not join WiFi '{ssid}' next to the hotspot: {error.message}")
+            return None
+
+    def _end_trial(self) -> None:
+        if self._root('iw', 'dev', TRIAL_DEVICE, 'info') is None:
+            return
+        self._root('nmcli', 'connection', 'delete', 'id', TRIAL_PROFILE)
+        self._root('iw', 'dev', TRIAL_DEVICE, 'del')
+
+    def _reset_hotspot(self, hotspot: Dict[str, Any]) -> None:
+        """Undo the temporary changes of a try. NetworkManager keeps them in a copy that hides the saved profile."""
+        try:
+            files = dict(row[:2] for row in terse(self._nmcli('-t', '-f', 'UUID,FILENAME', 'connection', 'show'))
+                         if len(row) >= 2)
+            path = files.get(hotspot['uuid'], '')
+            if not path.startswith('/run/'):
+                return
+            if self._root('grep', '-q', '^shadowed-storage=', path) is not None:
+                self._root('rm', '-f', path)
+                self._nmcli('connection', 'reload', root=True)
+            else:  # it was never saved
+                self._nmcli('connection', 'modify', '--temporary', 'uuid', hotspot['uuid'], f'{WIFI_TYPE}.channel', '',
+                            f'{WIFI_TYPE}.cloned-mac-address', '')
+        except OperationError as error:
+            logger.warning(f'The hotspot keeps its channel until NetworkManager restarts: {error.message}')
 
     def _recover(self, before: set, previous: Optional[Dict[str, Any]]) -> None:
         """Forget the profile the failed try left behind and go back to the network or hotspot used before."""

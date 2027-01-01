@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, expect, test, vi } from 'vitest';
@@ -78,13 +78,34 @@ test('connects with the name and password that were entered', async () => {
   expect(request).toHaveBeenCalledWith('wifiConnect', { ssid: 'Bodensee', password: 'short12345', hidden: false });
 });
 
-test('names a wrong password in the language of the page', async () => {
+test('a refused password is named in the dialog, and the form keeps what was entered', async () => {
   answer(STATUS);
   show();
   await userEvent.type(await screen.findByLabelText('settings.wifi.ssid'), 'Bodensee');
-  request.mockResolvedValue({ error: new Error('400: {"error":{"code":"wifi_password","message":"in English"}}') });
+  await userEvent.type(screen.getByLabelText('settings.wifi.password'), 'falsch1234');
+  const others = request.getMockImplementation();
+  request.mockImplementation(async (command) => (command === 'wifiConnect'
+    ? { error: new Error('400: {"error":{"code":"wifi_password","message":"in English"}}') } : others(command)));
   await userEvent.click(screen.getByRole('button', { name: 'settings.wifi.connect' }));
-  expect(await screen.findByText('settings.wifi.wrong-password')).toBeInTheDocument();
+  const dialog = within(await screen.findByRole('dialog'));
+  expect(await dialog.findByText('settings.wifi.attempt-failed Bodensee')).toBeInTheDocument();
+  expect(dialog.getByText('settings.wifi.wrong-password')).toBeInTheDocument();
+  await userEvent.click(dialog.getByRole('button', { name: 'settings.wifi.dialog.back' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  expect(screen.getByLabelText('settings.wifi.ssid')).toHaveValue('Bodensee');
+  expect(screen.getByLabelText('settings.wifi.password')).toHaveValue('falsch1234');
+});
+
+test('a page that is opened during or after a try shows how it goes', async () => {
+  const onHotspot = { ...STATUS, connected: false, ssid: null, hotspot: { ...HOTSPOT, active: true } };
+  answer({ ...onHotspot, attempt: { ssid: 'Bodensee', state: 'connecting' } });
+  const { unmount } = show();
+  expect(await screen.findByText('settings.wifi.dialog.connecting Bodensee')).toBeInTheDocument();
+  unmount();
+  answer({ ...onHotspot, attempt: { ssid: 'Bodensee', state: 'failed', code: 'wifi_password' } });
+  show();
+  expect(await screen.findByText('settings.wifi.attempt-failed Bodensee')).toBeInTheDocument();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 
 test('saves a manually entered network for later without connecting', async () => {
@@ -115,53 +136,8 @@ test('asks twice before forgetting a network', async () => {
   expect(request).toHaveBeenCalledWith('wifiForget', { name: 'preconfigured' });
 });
 
-test('on the hotspot it warns that joining closes it and says where the box will be', async () => {
-  answer({ ...STATUS, connected: false, ssid: null, hostname: 'lauschkiste', hotspot: { ...HOTSPOT, active: true } });
+test('on the hotspot it warns that joining can interrupt it', async () => {
+  answer({ ...STATUS, connected: false, ssid: null, hotspot: { ...HOTSPOT, active: true } });
   show();
   expect(await screen.findByText('settings.wifi.hotspot-switch-warning')).toBeInTheDocument();
-  answer({ ...STATUS, connected: false, hostname: 'lauschkiste', hotspot: { ...HOTSPOT, active: true },
-    attempt: { ssid: 'Bodensee', state: 'connecting' } });
-  const others = request.getMockImplementation();
-  request.mockImplementation((command) => others(command === 'wifiConnect' ? 'wifiStatus' : command));
-  await userEvent.type(screen.getByLabelText('settings.wifi.ssid'), 'Bodensee');
-  await userEvent.click(screen.getByRole('button', { name: 'settings.wifi.connect' }));
-  expect(await screen.findAllByText('settings.wifi.switching Bodensee lauschkiste.local')).not.toHaveLength(0);
-});
-
-test('after a try from this page the reason is shown at the form, with the name filled in again', async () => {
-  const onHotspot = { ...STATUS, connected: false, ssid: null, hotspot: { ...HOTSPOT, active: true } };
-  let attempt;
-  request.mockImplementation(async (command) => {
-    if (command === 'wifiConnect') attempt = { ssid: 'Bodensee', state: 'connecting' };
-    return { result: command === 'wifiNetworks' ? NETWORKS : { ...onHotspot, attempt } };
-  });
-  window.HTMLElement.prototype.scrollIntoView = vi.fn();
-  show();
-  await userEvent.type(await screen.findByLabelText('settings.wifi.ssid'), 'Bodensee');
-  const connect = screen.getByRole('button', { name: 'settings.wifi.connect' });
-  await userEvent.click(connect);
-  await screen.findByText('settings.wifi.switching Bodensee lauschkiste.local');
-  attempt = { ssid: 'Bodensee', state: 'failed', code: 'wifi_password', message: 'in English' };
-  const reason = await screen.findByText('settings.wifi.wrong-password', {}, { timeout: 4000 });
-  expect(connect.compareDocumentPosition(reason) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  expect(screen.queryByText('settings.wifi.switching Bodensee lauschkiste.local')).not.toBeInTheDocument();
-  await waitFor(() => expect(screen.getByLabelText('settings.wifi.ssid')).toHaveValue('Bodensee'));
-  expect(window.HTMLElement.prototype.scrollIntoView).toHaveBeenCalled();
-});
-
-test('shows why joining failed once the hotspot is back', async () => {
-  answer({ ...STATUS, connected: false, hotspot: { ...HOTSPOT, active: true },
-    attempt: { ssid: 'Bodensee', state: 'failed', message: 'Secrets were required' } });
-  show();
-  expect(await screen.findByText('settings.wifi.attempt-failed Bodensee')).toBeInTheDocument();
-  expect(screen.getByText('Secrets were required')).toBeInTheDocument();
-});
-
-test('a failing status request while switching does not turn the page into "plugin off"', async () => {
-  answer({ ...STATUS, attempt: { ssid: 'Bodensee', state: 'connecting' } });
-  show();
-  await screen.findByText('settings.wifi.switching Bodensee lauschkiste.local');
-  request.mockResolvedValue({ error: { message: 'network' } });
-  await new Promise((resolve) => setTimeout(resolve, 3200));
-  expect(screen.queryByText('settings.wifi.plugin-off')).not.toBeInTheDocument();
 });

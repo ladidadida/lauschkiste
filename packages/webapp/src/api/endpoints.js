@@ -464,6 +464,10 @@ const commands = {
     rest: { method: 'POST', path: '/api/v1/wifi/save' },
     argKeys: ['ssid', 'password', 'hidden'],
   },
+  wifiLeaveHotspot: {
+    rest: { method: 'POST', path: '/api/v1/wifi/leave_hotspot' },
+    argKeys: ['leave'],
+  },
   wifiForget: {
     rest: { method: 'POST', path: '/api/v1/wifi/forget' },
     argKeys: ['name'],

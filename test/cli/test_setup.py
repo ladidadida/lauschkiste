@@ -239,8 +239,10 @@ def test_hotspot(wifi_box, home, extras):
     failed, ctx = setup_run(wifi_box, home, answers={'autohotspot': True, 'autohotspot_password': 'ge heim\\1'})
     assert failed == 0
     profile = wifi_box.read('/etc/NetworkManager/system-connections/Lauschkiste_Hotspot.nmconnection')
-    assert 'ssid=Lauschkiste_jukebox\n' in profile and 'address1=10.0.0.1/24' in profile and '%%' not in profile
+    assert 'ssid=jukebox\n' in profile and 'address1=10.0.0.1/24' in profile and '%%' not in profile
     assert 'pmf=1\n' in profile
+    copy = ('rm', '-f', '/run/NetworkManager/system-connections/Lauschkiste_Hotspot.nmconnection')
+    assert wifi_box.commands.index(copy) < wifi_box.commands.index(('nmcli', 'connection', 'reload'))
     assert 'psk=ge heim\\\\1\n' in profile
     assert '--device wlan0' in wifi_box.read('/etc/systemd/system/lauschkiste-hotspot.service')
     assert wifi_box.path('/usr/local/sbin/lauschkiste-hotspot').stat().st_mode & 0o777 == 0o755

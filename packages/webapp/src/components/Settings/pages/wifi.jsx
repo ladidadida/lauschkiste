@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -26,6 +26,7 @@ import LockIcon from '@mui/icons-material/Lock';
 
 import request, { requestErrorCode, requestErrorMessage } from '../../../api/request';
 import CliHint from '../cli-hint';
+import WifiConnectDialog from './wifi-connect-dialog';
 
 // The WiFi of the box (connection, hotspot, saved and visible networks), managed through the wifi plugin.
 const WifiSettings = () => {
@@ -39,14 +40,14 @@ const WifiSettings = () => {
   const [forgetting, setForgetting] = useState(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
-  // The network that was tried from this page: the result is shown at the form then, not at the top
-  const [tried, setTried] = useState(null);
-  const outcome = useRef(null);
+  // What the dialog joins: a network from the form, or {} for a try that runs already
+  const [joining, setJoining] = useState(null);
 
   const load = useCallback(async () => {
     const { result } = await request('wifiStatus');
     // While the box switches networks it is out of reach: keep what is shown instead of calling the plugin off
     setStatus((previous) => result || (previous === undefined ? null : previous));
+    if (result?.attempt?.state === 'connecting') setJoining((current) => current || {});
     if (result?.available) {
       const saved = await request('wifiNetworks');
       setNetworks(saved.result || []);
@@ -54,20 +55,6 @@ const WifiSettings = () => {
   }, []);
 
   useEffect(() => { load(); }, [load]);
-
-  const switching = status?.attempt?.state === 'connecting';
-  useEffect(() => {
-    if (!switching) return undefined;
-    const timer = setInterval(load, 3000);
-    return () => clearInterval(timer);
-  }, [switching, load]);
-
-  const failed = tried !== null && status?.attempt?.state === 'failed';
-  useEffect(() => {
-    if (!failed) return;
-    setSsid((current) => current || tried);
-    outcome.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
-  }, [failed, tried]);
 
   const reason = (error) => (error.code === 'wifi_password' ? t('settings.wifi.wrong-password') : error.message);
 
@@ -89,18 +76,19 @@ const WifiSettings = () => {
     if (result) setVisible(result);
   };
 
-  const connect = async () => {
-    const result = await run('wifiConnect', { ssid, password: password || undefined, hidden });
-    if (result) {
-      const leaving = result.attempt?.state === 'connecting';
-      setTried(leaving ? ssid : null);
-      setMessage(leaving ? null : { severity: 'success', text: t('settings.wifi.connected-to', { ssid }) });
-      setStatus(result);
+  const connect = () => {
+    setMessage(null);
+    setJoining({ network: { ssid, password: password || undefined, hidden } });
+  };
+
+  const joined = (success) => {
+    setJoining(null);
+    if (success) {
       setPassword('');
       setSsid('');
       setHidden(false);
-      load();
     }
+    load();
   };
 
   const saveNetwork = async () => {
@@ -123,25 +111,7 @@ const WifiSettings = () => {
     if (result) setNetworks(result);
   };
 
-  const attemptResult = () => {
-    const { attempt } = status;
-    if (attempt?.state === 'connecting') {
-      return <Alert severity="info">{t('settings.wifi.switching', { ssid: attempt.ssid, address: `${status.hostname}.local` })}</Alert>;
-    }
-    if (attempt?.state === 'failed') {
-      return (
-        <Alert severity="error">
-          <Typography variant="body2">{t('settings.wifi.attempt-failed', { ssid: attempt.ssid })}</Typography>
-          {attempt.message && <Typography variant="body2">{reason(attempt)}</Typography>}
-        </Alert>
-      );
-    }
-    return null;
-  };
-
   const connection = () => {
-    const result = tried === null && attemptResult();
-    if (result) return result;
     if (status.hotspot.active) {
       return <Alert severity="info">{t('settings.wifi.on-hotspot')}</Alert>;
     }
@@ -256,14 +226,14 @@ const WifiSettings = () => {
       </Alert>
       <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }} useFlexGap>
         <Button
-          disabled={busy || switching || !ssid.trim() || (password.length > 0 && password.length < 8)}
+          disabled={busy || !ssid.trim() || (password.length > 0 && password.length < 8)}
           onClick={saveNetwork}
           variant="outlined"
         >
           {t('settings.wifi.save-for-later')}
         </Button>
         <Button
-          disabled={busy || switching || !ssid.trim() || (password.length > 0 && password.length < 8)}
+          disabled={busy || !ssid.trim() || (password.length > 0 && password.length < 8)}
           onClick={connect}
           variant="contained"
         >
@@ -291,6 +261,12 @@ const WifiSettings = () => {
         {status.cable &&
           <Alert icon={false} severity="info">{t('settings.wifi.cable', { address: status.cable })}</Alert>}
         {connection()}
+        {status.attempt?.state === 'failed' && (
+          <Alert severity="error">
+            <Typography variant="body2">{t('settings.wifi.attempt-failed', { ssid: status.attempt.ssid })}</Typography>
+            <Typography variant="body2">{reason(status.attempt) || t('settings.wifi.attempt-help')}</Typography>
+          </Alert>
+        )}
         <Typography sx={{ fontWeight: 600 }} variant="subtitle2">{t('settings.wifi.hotspot')}</Typography>
         {hotspot()}
         <Divider />
@@ -299,13 +275,6 @@ const WifiSettings = () => {
         <Divider />
         <Typography sx={{ fontWeight: 600 }} variant="subtitle2">{t('settings.wifi.add')}</Typography>
         {add()}
-        {tried !== null && (
-          <div ref={outcome}>
-            {status.attempt?.state === 'connected'
-              ? <Alert severity="success">{t('settings.wifi.connected-to', { ssid: status.attempt.ssid })}</Alert>
-              : attemptResult()}
-          </div>
-        )}
         {message && <Alert severity={message.severity}>{message.text}</Alert>}
       </Stack>
     );
@@ -316,6 +285,7 @@ const WifiSettings = () => {
       <CardHeader title={t('settings.wifi.title')} />
       <Divider />
       <CardContent>{body()}</CardContent>
+      {joining && <WifiConnectDialog network={joining.network} onClose={joined} status={status} />}
     </Card>
   );
 };

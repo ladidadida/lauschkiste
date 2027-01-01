@@ -20,7 +20,7 @@ and an address for the hotspot. Defaults:
 
 | | Default |
 | --- | --- |
-| Name (SSID) | `Lauschkiste_<name of the box>` |
+| Name (SSID) | `<name of the box>` |
 | Password | a random one, for example `kr7m-w4tz-9hcp` |
 | Address of the box | `10.0.0.1` |
 
@@ -50,11 +50,28 @@ connection and the hotspot, lists the saved networks and lets you search for a n
 You can also type the name and password of a network that is out of range and save it for later; the box connects
 automatically when it becomes available.
 
-You can do this while you are on the hotspot. The box has one WiFi radio, so it closes the hotspot to join the new
-network, and your phone loses the connection for a moment. If joining works, connect your phone to your own WiFi and
-open `http://<name of the box>.local`. If it fails (wrong password, out of range), the box opens the hotspot again after
-a minute; connect to it and the WiFi page tells you why. Searching works while the hotspot is open, too;
-if your WiFi adapter finds nothing then, type the name of the network.
+It also works while you are on the hotspot:
+
+1. The hotspot restarts briefly, because it moves to the radio channel of the new network. If your phone does not
+   connect again by itself, connect it to the hotspot once more.
+2. If the password is wrong, the page says so after a few seconds, and the hotspot stays open.
+3. If it works, the page shows the new address of the box and whether your phone also finds it at
+   `http://<name of the box>.local`. The hotspot is still open.
+4. Now connect your phone to the same network as the box and go back to the page. Or tap *Close hotspot now*: many phones
+   then change by themselves.
+5. When the page reaches the box in the new network, it loads again from there and closes the hotspot. Keep it open until
+   then.
+
+If you close the page before that, the hotspot stays open, and the box can be reached in both networks. Open the WiFi page
+again to close it. After a restart, the box is only in the new network.
+
+Not every WiFi adapter can do hotspot and network at once, and the hotspot can only move to a 2.4 GHz network. Otherwise
+the page asks whether the box may close the hotspot first, and tells you how to reach it afterwards: if it works, connect
+your phone to the same network and open `http://<name of the box>.local`. If it does not, the box opens the hotspot again
+after about a minute; connect to it, and the WiFi page names the reason. The question also comes when you enter a refused
+password again.
+
+Searching works while the hotspot is open, too; if your WiFi adapter finds nothing then, type the network name.
 
 Without the web app, log in to the box with SSH (`ssh <user>@10.0.0.1`) and use `sudo raspi-config`
 (*System options → Wireless LAN*) or `nmtui`.

@@ -49,6 +49,11 @@ def scanned_ssids(output):
     return names
 
 
+def radio(device):
+    """The adapter a WiFi interface belongs to."""
+    return os.path.realpath(f'/sys/class/net/{device}/phy80211')
+
+
 class Hotspot:
     def __init__(self, profile, device, run=subprocess.run, clock=time.monotonic, keep_open=KEEP_OPEN):
         self.profile = profile
@@ -87,6 +92,11 @@ class Hotspot:
             elif row[1] == 'ethernet' and row[2] == 'connected':
                 wired = True
         return state, connection, wired
+
+    def joining(self):
+        """Whether another program joins a network on a second interface of this adapter, next to the hotspot."""
+        return any(len(row) > 1 and row[1] == 'wifi' and row[0] != self.device and radio(row[0]) == radio(self.device)
+                   for row in self._rows('-f', 'DEVICE,TYPE', 'device'))
 
     def clients(self):
         """How many devices are on the hotspot."""
@@ -159,7 +169,8 @@ class Hotspot:
         now = self._clock()
         if connection == self.profile:
             self._offline_since = None
-            if now >= self._next_look and not self.keep_open.exists() and self.clients() == 0:
+            if (now >= self._next_look and not self.keep_open.exists() and self.clients() == 0
+                    and not self.joining()):
                 self.look_for_networks()
         elif state.startswith('connected'):
             self._offline_since = None

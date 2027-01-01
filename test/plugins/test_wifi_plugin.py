@@ -1,4 +1,5 @@
 import subprocess
+import time
 
 import pytest
 
@@ -74,6 +75,8 @@ class Nmcli:
 @pytest.fixture
 def plugin(monkeypatch):
     monkeypatch.setattr(wifi.Wifi, 'installed', staticmethod(lambda: True))
+    monkeypatch.setattr(wifi, 'ANSWER_DELAY', 0)
+    monkeypatch.setattr(wifi, 'LIST_DELAY', 0)
     instance = wifi.Wifi()
     instance._run = Nmcli()
     return instance
@@ -203,11 +206,27 @@ def test_a_change_that_is_not_allowed_is_tried_again_through_sudo(plugin):
     assert (True, ['connection', 'delete', 'uuid', HOME]) in plugin._run.calls
 
 
+def wait_to_leave(plugin):
+    for _ in range(200):
+        if plugin._leaving:
+            return plugin._leaving
+        time.sleep(0.01)
+    raise AssertionError('the hotspot does not wait to be closed')
+
+
+def switch(plugin, leave=True):
+    wait_to_leave(plugin)
+    plugin.leave_hotspot(leave)
+    plugin._thread.join(2)
+    assert not plugin._thread.is_alive() and plugin._leaving is None
+
+
 def test_from_the_hotspot_it_is_closed_first_then_the_network_is_joined(plugin):
     plugin._run.hotspot_active = True
     status = plugin.connect('Bodensee', 'geheim1234')
-    assert status.attempt.state in ('connecting', 'connected') and status.attempt.ssid == 'Bodensee'
-    plugin._thread.join(2)
+    assert status.attempt.state == 'connecting' and status.attempt.ssid == 'Bodensee'
+    assert wait_to_leave(plugin).address is None and plugin._run.hotspot_active
+    switch(plugin)
     assert plugin._attempt.state == 'connected'
     commands = [args for _, args in plugin._run.calls if args[:1] in (['connection'], ['device'])]
     down = commands.index(['connection', 'down', 'uuid', HOTSPOT])
@@ -220,7 +239,7 @@ def test_a_failed_switch_opens_the_hotspot_again_and_keeps_the_reason(plugin):
     plugin._run.hotspot_active = True
     plugin._run.fail = 'Error: Connection activation failed: Secrets were required, but not provided'
     plugin.connect('Bodensee', 'geheim1234')
-    plugin._thread.join(2)
+    switch(plugin)
     assert plugin._attempt.state == 'failed' and plugin._attempt.code == 'wifi_password'
     assert (False, ['connection', 'up', 'uuid', HOTSPOT]) in plugin._run.calls
     assert plugin.get_status().attempt.state == 'failed'
@@ -275,7 +294,7 @@ def test_a_failed_switch_is_reported_only_when_the_hotspot_is_open_again(plugin)
     recover = plugin._recover
     plugin._recover = lambda *args: (states.append(plugin._attempt.state), recover(*args))
     plugin.connect('Bodensee', 'geheim1234')
-    plugin._thread.join(2)
+    switch(plugin)
     assert states == ['connecting'] and plugin._attempt.state == 'failed'
 
 
@@ -314,3 +333,201 @@ def test_a_scan_from_the_open_hotspot_leaves_out_the_hotspot(plugin, monkeypatch
     assert searches == [['sudo', '-n', 'iw', 'dev', 'wlan0', 'scan', 'ap-force']]
     scans = [args for _, args in fake.calls if 'IN-USE,SSID,SIGNAL,SECURITY' in args]
     assert scans and all(args[args.index('--rescan') + 1] == 'no' for args in scans)
+
+
+class TwoInterfaces(Nmcli):
+    """An adapter that can join a network while its hotspot is open."""
+
+    def __init__(self, seen='Bodensee:AA\\:BB\\:CC\\:DD\\:EE\\:02:6:70\nBodensee:AA\\:BB\\:CC\\:DD\\:EE\\:01:44:90\n'):
+        super().__init__()
+        self.hotspot_active = True
+        self.seen = seen
+        self.second = False
+        self.refuse = None
+        self.roots = []
+        self.copy = None
+        self.saved = True
+
+    def __call__(self, command, **kwargs):
+        args = command[2:] if command[:2] == ['sudo', '-n'] else command
+        if args[0] in ('iw', 'ip'):
+            self.roots.append(args)
+            if args[0] == 'ip':
+                return subprocess.CompletedProcess(
+                    command, 0, '[{"address": "ba:27:eb:00:00:01", "permaddr": "b8:27:eb:00:00:01"}]', '')
+            if 'add' in args:
+                self.second = True
+            ok = self.second
+            if 'del' in args:
+                self.second = False
+            return subprocess.CompletedProcess(command, 0 if ok else 237, '', '')
+        if args[0] == 'grep':
+            return subprocess.CompletedProcess(command, 0 if self.saved else 1, '', '')
+        if args[0] == 'rm':
+            assert args[-1] == self.copy
+            self.copy = None
+            return subprocess.CompletedProcess(command, 0, '', '')
+        if 'UUID,FILENAME' in args:
+            path = self.copy or '/etc/NetworkManager/system-connections/h.nmconnection'
+            return subprocess.CompletedProcess(command, 0, f'{HOTSPOT}:{path}\n', '')
+        if args[1:5] == ['connection', 'modify', '--temporary', 'uuid']:
+            self.copy = '/run/NetworkManager/system-connections/h.nmconnection'
+        if 'SSID,BSSID,CHAN,SIGNAL' in args:
+            return subprocess.CompletedProcess(command, 0, self.seen, '')
+        if args[-1] == wifi.TRIAL_PROFILE and 'up' in args and self.refuse:
+            self.calls.append((True, args[1:]))
+            return subprocess.CompletedProcess(command, 4, '', self.refuse)
+        if args[-1] == wifi.TRIAL_DEVICE and 'IP4.ADDRESS' in args:
+            return subprocess.CompletedProcess(command, 0, 'IP4.ADDRESS[1]:192.168.0.82/24\n', '')
+        return super().__call__(command, **kwargs)
+
+    def commands(self):
+        return [args for _, args in self.calls if args[:1] == ['connection']]
+
+
+@pytest.fixture
+def beside(plugin):
+    plugin._run = TwoInterfaces()
+    return plugin
+
+
+def test_a_hotspot_that_waits_for_nothing_cannot_be_left(plugin):
+    with pytest.raises(OperationError) as error:
+        plugin.leave_hotspot()
+    assert error.value.code == 'not_leaving'
+
+
+def test_a_try_without_the_hotspot_can_be_read_from_the_status(plugin):
+    assert plugin.connect('Bodensee', 'geheim1234').attempt.state == 'connected'
+    plugin._run.fail = 'Error: Secrets were required, but not provided'
+    with pytest.raises(OperationError):
+        plugin.connect('Bodensee', 'falsch1234')
+    attempt = plugin.get_status().attempt
+    assert (attempt.ssid, attempt.state, attempt.code) == ('Bodensee', 'failed', 'wifi_password')
+
+
+def test_the_hotspot_stays_open_until_it_is_left(beside, monkeypatch):
+    monkeypatch.setattr(wifi, 'LEAVING_POLL', 0.01)
+    beside.connect('Bodensee', 'geheim1234')
+    wait_to_leave(beside)
+    time.sleep(0.1)
+    leaving = beside.get_status().leaving
+    assert (leaving.ssid, leaving.address) == ('Bodensee', '192.168.0.82')
+    assert beside._run.hotspot_active and beside._run.second and beside._attempt.state == 'connecting'
+    switch(beside)
+    assert not beside._run.hotspot_active and not beside._run.second
+    assert beside._attempt.state == 'connected'
+    commands = beside._run.commands()
+    trial = next(args for args in commands if args[:4] == ['connection', 'modify', '--temporary', 'id'])
+    assert 'AA:BB:CC:DD:EE:02' in trial and 'b8:27:eb:00:00:01' in trial  # in the hotspot's band, not the strongest
+    before = next(args for args in commands if args[:4] == ['connection', 'modify', '--temporary', 'uuid'])
+    assert before[-3:] == ['6', '802-11-wireless.cloned-mac-address', 'ba:27:eb:00:00:01']
+    assert ['connection', 'reload'] in commands and beside._run.copy is None
+    assert commands[-1][:3] == ['connection', 'up', 'uuid']
+
+
+@pytest.mark.parametrize('seen, address', [(None, '192.168.0.82'), ('', None)])
+def test_the_network_can_be_given_up_for_the_hotspot(beside, seen, address):
+    if seen is not None:
+        beside._run.seen = seen
+    beside.connect('Bodensee', 'geheim1234')
+    assert wait_to_leave(beside).address == address
+    switch(beside, leave=False)
+    assert beside._run.hotspot_active and not beside._run.second
+    assert beside._run.added_profiles == {} and beside.get_status().attempt is None
+    assert beside._run.copy is None
+
+
+def test_a_hotspot_that_was_never_saved_gets_its_settings_back(beside):
+    beside._run.saved = False
+    beside.connect('Bodensee', 'geheim1234')
+    switch(beside)
+    resets = [args for args in beside._run.commands() if args[-4:] == [
+        '802-11-wireless.channel', '', '802-11-wireless.cloned-mac-address', '']]
+    assert len(resets) == 1 and ['connection', 'reload'] not in beside._run.commands()
+
+
+def test_a_hotspot_closed_by_hand_ends_the_wait(beside, monkeypatch):
+    monkeypatch.setattr(wifi, 'LEAVING_POLL', 0.01)
+    beside.connect('Bodensee', 'geheim1234')
+    wait_to_leave(beside)
+    beside._run.hotspot_active = False
+    beside._thread.join(2)
+    assert beside._attempt.state == 'connected'
+
+
+def test_a_lost_network_is_joined_again_while_the_hotspot_waits(beside, monkeypatch):
+    monkeypatch.setattr(wifi, 'LEAVING_POLL', 0.01)
+    beside.connect('Bodensee', 'geheim1234')
+    wait_to_leave(beside)
+    up = ['connection', 'up', 'id', wifi.TRIAL_PROFILE]
+    tries = beside._run.commands().count(up)
+    monkeypatch.setattr(beside, '_address', lambda device: None)
+    for _ in range(200):
+        if beside._run.commands().count(up) > tries:
+            break
+        time.sleep(0.01)
+    assert beside._run.commands().count(up) > tries
+    assert beside._leaving.address == '192.168.0.82' and beside._run.hotspot_active
+    switch(beside)
+
+
+def test_a_wrong_password_is_noticed_without_closing_the_hotspot(beside):
+    beside._run.refuse = 'Error: Secrets were required, but not provided'
+    beside.connect('Bodensee', 'falsch1234')
+    beside._thread.join(2)
+    assert (beside._attempt.state, beside._attempt.code) == ('failed', 'wifi_password')
+    assert ['connection', 'down', 'uuid', HOTSPOT] not in beside._run.commands()
+    assert beside._run.added_profiles == {} and not beside._run.second and beside._run.copy is None
+
+
+def test_the_same_input_again_is_tried_with_the_hotspot_closed(beside):
+    beside._run.refuse = 'Error: Secrets were required, but not provided'
+    beside.connect('Bodensee', 'geheim1234')
+    beside._thread.join(2)
+    beside.connect('Bodensee', 'geheim1234')
+    switch(beside)
+    assert beside._attempt.state == 'connected'
+    assert ['connection', 'down', 'uuid', HOTSPOT] in beside._run.commands()
+
+
+@pytest.mark.parametrize('seen, refuse', [
+    ('Bodensee:AA\\:BB:44:90\n', None), ('', None), (None, 'Error: Timeout expired')])
+def test_where_both_at_once_do_not_work_the_hotspot_closes_first(beside, seen, refuse):
+    if seen is not None:
+        beside._run.seen = seen
+    beside._run.refuse = refuse
+    beside.connect('Bodensee', 'geheim1234')
+    assert wait_to_leave(beside).address is None and beside._run.hotspot_active
+    switch(beside)
+    assert beside._attempt.state == 'connected'
+    assert ['connection', 'down', 'uuid', HOTSPOT] in beside._run.commands()
+    assert not beside._run.second
+
+
+def test_a_network_nobody_searched_for_is_searched_before_the_hotspot_has_to_close(beside):
+    fake, seen = beside._run, beside._run.seen
+    fake.seen = ''
+
+    def run(command, **kwargs):
+        if 'scan' in command:
+            fake.seen = seen
+            return subprocess.CompletedProcess(command, 0, '', '')
+        return fake(command, **kwargs)
+
+    beside._run = run
+    beside.connect('Bodensee', 'geheim1234')
+    assert wait_to_leave(beside).address == '192.168.0.82'
+    beside.leave_hotspot()
+    beside._thread.join(2)
+    assert beside._attempt.state == 'connected'
+
+
+def test_the_second_interface_is_neither_the_wifi_device_nor_a_saved_network(plugin):
+    answer = plugin._run.answer
+    plugin._run.answer = lambda args: (
+        f'{wifi.TRIAL_DEVICE}:wifi:connected\n' + DEVICES if 'DEVICE,TYPE,STATE' in args
+        else f'{wifi.TRIAL_PROFILE}:{HOME}:802-11-wireless:no:0:yes\n' + answer(args)
+        if args[:1] == ['-t'] and 'NAME,UUID' in args[2] else answer(args))
+    assert plugin._wifi_device()[0] == 'wlan0'
+    assert [p['name'] for p in plugin._profiles()] == ['preconfigured', 'phoniebox-hotspot']

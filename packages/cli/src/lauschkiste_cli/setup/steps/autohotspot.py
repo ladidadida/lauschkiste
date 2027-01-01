@@ -37,7 +37,7 @@ class AutohotspotStep(Step):
                       'connected, the box opens its own network and is reachable only there. '
                       'No removes a hotspot set up earlier.'),
         Question('autohotspot_ssid', 'Hotspot name (SSID)', kind='text', validate=_validate_ssid,
-                 default=lambda ctx: f"Lauschkiste_{ctx.system.output('hostname')}"[:32],
+                 default=lambda ctx: ctx.system.output('hostname')[:32],
                  when=lambda a: a.get('autohotspot')),
         Question('autohotspot_password', 'Hotspot password', kind='text', default=_random_password,
                  validate=_validate_password, when=lambda a: a.get('autohotspot')),
@@ -47,6 +47,8 @@ class AutohotspotStep(Step):
     PROFILE = 'Lauschkiste_Hotspot'
     UUID = '5b0f6c0e-6f0a-4d53-9f0e-1a7c3b1f5e21'
     PROFILE_FILE = f'/etc/NetworkManager/system-connections/{PROFILE}.nmconnection'
+    #: A temporary copy of NetworkManager, which would hide the saved profile
+    PROFILE_COPY = f'/run/NetworkManager/system-connections/{PROFILE}.nmconnection'
     PROGRAM = '/usr/local/sbin/lauschkiste-hotspot'
     SERVICE = 'lauschkiste-hotspot.service'
     SERVICE_FILE = f'/etc/systemd/system/{SERVICE}'
@@ -152,6 +154,7 @@ class AutohotspotStep(Step):
             system.write(path, content, root=True, mode=0o755 if path == self.PROGRAM else 0o644)
         system.run('install', '-D', '-m', '600', '/dev/null', self.PROFILE_FILE, root=True)
         system.write(self.PROFILE_FILE, self._fill(ctx, 'hotspot.nmconnection'), root=True, mode=0o600)
+        system.run('rm', '-f', self.PROFILE_COPY, root=True)
         system.run('nmcli', 'connection', 'reload', root=True)
         system.run('systemctl', 'daemon-reload', root=True)
         system.run('systemctl', 'enable', self.SERVICE, root=True)
