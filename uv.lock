@@ -1,10 +1,10 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.11"
 resolution-markers = [
     "python_full_version >= '3.13'",
     "python_full_version == '3.12.*'",
-    "python_full_version < '3.12' and (platform_machine == 'armv6l' or platform_machine == 'armv7l')",
+    "(python_full_version < '3.12' and platform_machine == 'armv6l') or (python_full_version < '3.12' and platform_machine == 'armv7l')",
     "python_full_version < '3.12' and platform_machine != 'armv6l' and platform_machine != 'armv7l'",
 ]
 
@@ -155,7 +155,7 @@ name = "av"
 version = "13.0.0"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "python_full_version < '3.12' and (platform_machine == 'armv6l' or platform_machine == 'armv7l')",
+    "(python_full_version < '3.12' and platform_machine == 'armv6l') or (python_full_version < '3.12' and platform_machine == 'armv7l')",
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/e1/df/4f77aa98b998e1a19622b7a45da07884a053826e9038138d8023208e31e5/av-13.0.0.tar.gz", hash = "sha256:7fb1a5588cd8ce4d0564ddf82221f886541ea2d5152f15e63ab890430dcd3c31", size = 3884902, upload-time = "2024-09-04T08:30:48.971Z" }
 
@@ -855,7 +855,7 @@ wheels = [
 
 [[package]]
 name = "lauschkiste"
-version = "0.1.0a18"
+version = "0.1.0a19"
 source = { editable = "packages/cli" }
 dependencies = [
     { name = "lauschkiste-core" },
@@ -872,12 +872,12 @@ requires-dist = [
 
 [[package]]
 name = "lauschkiste-core"
-version = "0.1.0a18"
+version = "0.1.0a19"
 source = { editable = "packages/lauschkiste" }
 dependencies = [
     { name = "audioop-lts", marker = "python_full_version >= '3.13'" },
-    { name = "av", version = "13.0.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' and (platform_machine == 'armv6l' or platform_machine == 'armv7l')" },
-    { name = "av", version = "18.1.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or (platform_machine != 'armv6l' and platform_machine != 'armv7l')" },
+    { name = "av", version = "13.0.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and platform_machine == 'armv6l') or (python_full_version < '3.12' and platform_machine == 'armv7l')" },
+    { name = "av", version = "18.1.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' and platform_machine == 'armv6l') or (python_full_version >= '3.12' and platform_machine == 'armv7l') or (platform_machine != 'armv6l' and platform_machine != 'armv7l')" },
     { name = "evdev" },
     { name = "fastapi" },
     { name = "mutagen" },
@@ -894,7 +894,7 @@ dependencies = [
 requires-dist = [
     { name = "audioop-lts", marker = "python_full_version >= '3.13'" },
     { name = "av" },
-    { name = "av", marker = "python_full_version < '3.12' and (platform_machine == 'armv6l' or platform_machine == 'armv7l')", specifier = "<13.1" },
+    { name = "av", marker = "(python_full_version < '3.12' and platform_machine == 'armv6l') or (python_full_version < '3.12' and platform_machine == 'armv7l')", specifier = "<13.1" },
     { name = "evdev" },
     { name = "fastapi" },
     { name = "mutagen" },
@@ -909,7 +909,7 @@ requires-dist = [
 
 [[package]]
 name = "lauschkiste-plugins"
-version = "0.1.0a18"
+version = "0.1.0a19"
 source = { editable = "packages/plugins/general" }
 dependencies = [
     { name = "jeepney" },
@@ -943,7 +943,7 @@ requires-dist = [
     { name = "jeepney" },
     { name = "lauschkiste", editable = "packages/cli" },
     { name = "lauschkiste-core", editable = "packages/lauschkiste" },
-    { name = "lgpio", marker = "(platform_machine == 'aarch64' or platform_machine == 'armv6l' or platform_machine == 'armv7l') and extra == 'rc522-spi'" },
+    { name = "lgpio", marker = "(platform_machine == 'aarch64' and extra == 'rc522-spi') or (platform_machine == 'armv6l' and extra == 'rc522-spi') or (platform_machine == 'armv7l' and extra == 'rc522-spi')" },
     { name = "mfrc522-i2c", marker = "extra == 'mfrc522-i2c'" },
     { name = "nfcpy", marker = "extra == 'generic-nfcpy'" },
     { name = "py532lib", marker = "extra == 'pn532-i2c-py532'" },
@@ -955,7 +955,7 @@ provides-extras = ["rc522-spi", "mfrc522-i2c", "pn532-i2c-py532", "rdm6300-seria
 
 [[package]]
 name = "lauschkiste-plugins-raspberry-pi"
-version = "0.1.0a18"
+version = "0.1.0a19"
 source = { editable = "packages/plugins/raspberry-pi" }
 dependencies = [
     { name = "lauschkiste-core" },
@@ -975,7 +975,7 @@ gpio = [
 requires-dist = [
     { name = "gpiozero", marker = "extra == 'gpio'" },
     { name = "lauschkiste-core", editable = "packages/lauschkiste" },
-    { name = "lgpio", marker = "(platform_machine == 'aarch64' or platform_machine == 'armv6l' or platform_machine == 'armv7l') and extra == 'gpio'" },
+    { name = "lgpio", marker = "(platform_machine == 'aarch64' and extra == 'gpio') or (platform_machine == 'armv6l' and extra == 'gpio') or (platform_machine == 'armv7l' and extra == 'gpio')" },
     { name = "pi-ina219", marker = "extra == 'battery'" },
     { name = "smbus2", marker = "extra == 'battery'" },
 ]

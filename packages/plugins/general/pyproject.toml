@@ -1,6 +1,6 @@
 [project]
 name = "lauschkiste-plugins"
-version = "0.1.0a18"
+version = "0.1.0a19"
 description = "Lauschkiste plugins: computers as devices, RFID readers, Samba, Audiobookshelf, OpenSubsonic, Jellyfin, ARD Sounds, Bluetooth phones, podcast and radio directories"
 license = "MIT"
 requires-python = ">=3.11"
@@ -28,8 +28,8 @@ classifiers = [
 ]
 license-files = ["LICENSE"]
 dependencies = [
-  "lauschkiste-core==0.1.0a18",
-  "lauschkiste==0.1.0a18",
+  "lauschkiste-core==0.1.0a19",
+  "lauschkiste==0.1.0a19",
   "requests",
   "jeepney",
 ]
