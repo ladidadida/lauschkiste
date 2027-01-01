@@ -23,6 +23,7 @@ const i18nReady = i18n
     debug: import.meta.env.DEV,
     // lng: 'en',
     fallbackLng: 'en',
+    returnEmptyString: true, // some texts are empty on purpose
     interpolation: {
       escapeValue: false, // not needed for react as it escapes by default
     },
