@@ -190,6 +190,7 @@ def test_invalid_input_is_refused_before_nmcli_is_called(plugin, ssid, password)
 
 
 def test_forgetting_deletes_a_network_but_not_the_hotspot(plugin):
+    plugin._run.dropped = True  # not in use
     plugin.forget('preconfigured')
     assert (False, ['connection', 'delete', 'uuid', HOME]) in plugin._run.calls
     with pytest.raises(OperationError) as error:
@@ -202,8 +203,85 @@ def test_forgetting_deletes_a_network_but_not_the_hotspot(plugin):
 
 def test_a_change_that_is_not_allowed_is_tried_again_through_sudo(plugin):
     plugin._run.denied = True
+    plugin._run.dropped = True
     plugin.forget('preconfigured')
     assert (True, ['connection', 'delete', 'uuid', HOME]) in plugin._run.calls
+
+
+class OnlyNetwork(Nmcli):
+    """Without its only network the box opens its hotspot; ``neighbours`` are the devices that talk to it there."""
+
+    neighbours = ''
+
+    def __call__(self, command, **kwargs):
+        if command[:2] == ['ip', '-4']:
+            return subprocess.CompletedProcess(command, 0, self.neighbours, '')
+        args = command[3:] if command[:2] == ['sudo', '-n'] else command[1:]
+        result = super().__call__(command, **kwargs)
+        if args == ['connection', 'down', 'uuid', HOME]:
+            self.dropped = self.hotspot_active = True
+        if args == ['connection', 'up', 'uuid', HOME]:
+            self.dropped = self.hotspot_active = False
+        return result
+
+
+@pytest.fixture
+def only(plugin, monkeypatch):
+    monkeypatch.setattr(wifi, 'FORGET_POLL', 0.01)
+    monkeypatch.setattr(wifi, 'FORGET_TIMEOUT', 0.3)
+    plugin._run = OnlyNetwork()
+    return plugin
+
+
+DELETE = ['connection', 'delete', 'uuid', HOME]
+
+
+def test_the_only_network_is_deleted_when_a_device_reached_the_box_on_its_hotspot(only):
+    only._run.neighbours = '10.42.0.17 lladdr aa:bb:cc:dd:ee:ff REACHABLE\n'
+    assert 'preconfigured' in [n.name for n in only.forget('preconfigured')]
+    only._thread.join(2)
+    assert DELETE in [args for _, args in only._run.calls] and only.get_status().kept is None
+
+
+@pytest.mark.parametrize('neighbours', ['', '10.42.0.17 lladdr aa:bb:cc:dd:ee:ff STALE\n10.42.0.18 FAILED\n',
+                                        '192.168.0.1 lladdr aa:bb:cc:dd:ee:ff REACHABLE\n'])
+def test_the_only_network_is_kept_when_nobody_reached_the_box_without_it(only, neighbours):
+    only._run.neighbours = neighbours
+    only.forget('preconfigured')
+    with pytest.raises(OperationError) as error:
+        only.connect('Bodensee', 'geheim1234')
+    assert error.value.code == 'wifi_busy'
+    only._thread.join(3)
+    commands = [args for _, args in only._run.calls]
+    assert DELETE not in commands and ['connection', 'up', 'uuid', HOME] in commands
+    assert only.get_status().kept == 'FRITZ!Box 7490'
+
+
+def test_the_hotspot_service_may_go_back_to_a_network_that_waits_to_be_forgotten(only, monkeypatch):
+    monkeypatch.setattr(wifi, 'FORGET_TIMEOUT', 60)
+    only.forget('preconfigured')
+    time.sleep(0.05)
+    only._run.dropped = only._run.hotspot_active = False
+    only._thread.join(2)
+    assert not only._thread.is_alive() and DELETE not in [args for _, args in only._run.calls]
+
+
+@pytest.mark.parametrize('answer, faulty', [('faulty: too old\n', True), ('ok\n', False), (None, False)])
+def test_a_hotspot_nobody_can_log_in_to_is_reported(plugin, answer, faulty):
+    fake, checks = plugin._run, []
+
+    def run(command, **kwargs):
+        if command[0] == wifi.HOTSPOT_PROGRAM:
+            checks.append(command)
+            if answer is None:
+                raise FileNotFoundError(command[0])
+            return subprocess.CompletedProcess(command, 0, answer, '')
+        return fake(command, **kwargs)
+
+    plugin._run = run
+    assert plugin.get_status().hotspot_faulty is faulty
+    plugin.get_status()
+    assert len(checks) == 1
 
 
 def wait_to_leave(plugin):

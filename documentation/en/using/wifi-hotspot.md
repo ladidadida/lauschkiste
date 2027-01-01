@@ -24,7 +24,20 @@ and an address for the hotspot. Defaults:
 | Password | a random one, for example `kr7m-w4tz-9hcp` |
 | Address of the box | `10.0.0.1` |
 
+On a Raspberry Pi 3B or Zero W, the hotspot needs a WiFi firmware from the end of November 2026 or later; with an older one,
+no device can log in (phones report a wrong password). Setup checks that and does not set up the hotspot then. To update
+the firmware:
+
+```bash
+sudo apt update && sudo apt install --only-upgrade firmware-brcm80211
+```
+
+Then restart the box and set up the hotspot again. Raspberry Pi OS Bookworm does not have this firmware: on these two
+models you need Trixie.
+
 Write the password down. If you forget it, run the command again: it suggests the current one.
+
+Try the hotspot once at home before you rely on it elsewhere (see below, `lauschkiste-hotspot open`).
 
 ## Use it
 
@@ -50,7 +63,10 @@ connection and the hotspot, lists the saved networks and lets you search for a n
 You can also type the name and password of a network that is out of range and save it for later; the box connects
 automatically when it becomes available.
 
-It also works while you are on the hotspot:
+If you forget the network the box is connected through, it only disconnects at first. The network is deleted as soon as you
+reach the box over its hotspot, a cable or another network. Otherwise the box goes back to it after a few minutes.
+
+You can also join a new network while you are on the hotspot:
 
 1. The hotspot restarts briefly, because it moves to the radio channel of the new network. If your phone does not
    connect again by itself, connect it to the hotspot once more.

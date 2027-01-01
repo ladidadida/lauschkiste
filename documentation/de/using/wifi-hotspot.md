@@ -23,7 +23,20 @@ der Adapter es nicht, sagt das die Einrichtung. Er fragt nach einem Namen, einem
 | Passwort | ein zufälliges, zum Beispiel `kr7m-w4tz-9hcp` |
 | Adresse der Box | `10.0.0.1` |
 
+Auf einem Raspberry Pi 3B oder Zero W braucht der Hotspot eine WLAN-Firmware von Ende November 2026 oder neuer, sonst kann
+sich kein Gerät anmelden (das Handy meldet ein falsches Passwort). Die Einrichtung prüft das und richtet den Hotspot dann
+nicht ein. So aktualisierst du die Firmware:
+
+```bash
+sudo apt update && sudo apt install --only-upgrade firmware-brcm80211
+```
+
+Starte die Box danach neu und richte den Hotspot noch einmal ein. Für Raspberry Pi OS Bookworm gibt es diese Firmware
+nicht, dort brauchst du auf diesen beiden Modellen Trixie.
+
 Notiere dir das Passwort. Hast du es vergessen, rufe den Befehl noch einmal auf: Er schlägt das bisherige vor.
+
+Probiere den Hotspot einmal zu Hause aus, bevor du dich unterwegs auf ihn verlässt (siehe unten, `lauschkiste-hotspot open`).
 
 ## Benutzen
 
@@ -50,7 +63,10 @@ eingeben und dich damit verbinden.
 Du kannst auch den Namen und das Passwort eines Netzes eingeben, das gerade außer Reichweite ist, und es für später
 speichern. Die Box verbindet sich automatisch, sobald es verfügbar ist.
 
-Das geht auch, während du auf dem Hotspot bist:
+Vergisst du das Netz, über das die Box gerade verbunden ist, trennt sie sich nur davon. Gelöscht wird es, sobald du sie
+über ihren Hotspot, ein Kabel oder ein anderes Netz erreichst. Sonst kehrt sie nach einigen Minuten dorthin zurück.
+
+Ein neues Netz kannst du auch verbinden, während du auf dem Hotspot bist:
 
 1. Der Hotspot startet kurz neu, weil er auf den Funkkanal des neuen Netzes wechselt. Verbindet sich dein Handy danach
    nicht von selbst, verbinde es wieder mit dem Hotspot.

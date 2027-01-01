@@ -8,6 +8,7 @@ runs as root, and does not depend on Lauschkiste:
     hotspot open    open it now and keep it open until "close", a joined network or a restart
     hotspot close   close it and go back to the known networks
     hotspot status  what the WiFi does now
+    hotspot check   whether devices can log in with the firmware of this adapter: "ok" or "faulty: ..."
 """
 
 import argparse
@@ -52,6 +53,26 @@ def scanned_ssids(output):
 def radio(device):
     """The adapter a WiFi interface belongs to."""
     return os.path.realpath(f'/sys/class/net/{device}/phy80211')
+
+
+def login_problem(device, run=subprocess.run):
+    """Why no device could log in to a hotspot of this adapter, None if nothing is known against it.
+
+    The firmware of Broadcom adapters announces the hotspot itself. Without management frame protection (the cipher
+    CMAC) it leaves out PSK-SHA256, which wpa_supplicant names during the login: devices take that for an attack and
+    report a wrong password.
+    """
+    if os.path.basename(os.path.realpath(f'/sys/class/net/{device}/device/driver')) != 'brcmfmac':
+        return None
+    try:
+        result = run(['iw', 'phy', os.path.basename(radio(device)), 'info'], capture_output=True, text=True,
+                     errors='replace', timeout=10,
+                     env={**os.environ, 'PATH': f"{os.environ.get('PATH', '')}:/usr/sbin:/sbin"})
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if result.returncode != 0 or 'CCMP' not in result.stdout or 'CMAC' in result.stdout:
+        return None
+    return f'the WiFi firmware of {device} is too old, devices cannot log in to a hotspot'
 
 
 class Hotspot:
@@ -188,11 +209,15 @@ class Hotspot:
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('command', choices=('watch', 'open', 'close', 'status'))
+    parser.add_argument('command', choices=('watch', 'open', 'close', 'status', 'check'))
     parser.add_argument('--profile', default='Lauschkiste_Hotspot', help='name of the NetworkManager profile')
     parser.add_argument('--device', default='wlan0', help='the WiFi device')
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format='%(message)s', stream=sys.stdout)
+    if args.command == 'check':
+        problem = login_problem(args.device)
+        print(f'faulty: {problem}' if problem else 'ok')
+        return 0
     hotspot = Hotspot(args.profile, args.device)
 
     if args.command == 'status':
@@ -210,6 +235,9 @@ def main(argv=None):
     if args.command == 'close':
         hotspot.keep_open.unlink(missing_ok=True)
         return 0 if hotspot.close() else 1
+    problem = login_problem(args.device)
+    if problem:
+        logger.error(problem[0].upper() + problem[1:])
     while True:
         try:
             hotspot.tick()

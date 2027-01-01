@@ -249,6 +249,7 @@ def test_hotspot(wifi_box, home, extras):
     assert 'lauschkiste-hotspot.service' in wifi_box.enabled
     assert interfaces.read_text() == 'iface eth0 inet dhcp\n'
     assert not any('ge heim' in part for command in wifi_box.commands for part in command)
+    assert any('lauschkiste-hotspot open' in note and "'jukebox'" in note for note in ctx.notes)
     wifi_box.commands.clear()
     assert setup_run(wifi_box, home, names=['autohotspot'])[0] == 0
     assert wifi_box.commands == []
@@ -303,6 +304,18 @@ def test_an_adapter_that_cannot_open_a_hotspot_is_named_and_nothing_is_changed(w
     failed, _ = setup_run(wifi_box, home, names=['autohotspot'], answers={'autohotspot': True})
     assert failed == 1
     assert 'wlan0' in ''.join(capsys.readouterr())
+    assert not wifi_box.exists('/usr/local/sbin/lauschkiste-hotspot')
+
+
+def test_with_a_firmware_nobody_can_log_in_with_no_hotspot_is_set_up(wifi_box, home, extras, capsys):
+    import sys
+    import lauschkiste.common.paths
+    program = str(lauschkiste.common.paths.resource('hotspot', 'hotspot.py'))
+    wifi_box.outputs[(sys.executable, program, 'check', '--device', 'wlan0')] = 'faulty: too old'
+    assert setup_run(wifi_box, home, names=['autohotspot'], answers={'autohotspot': True})[0] == 1
+    output = capsys.readouterr().out
+    assert 'too old' in output and 'firmware-brcm80211' in output
+    assert not any('--only-upgrade' in command for command in wifi_box.commands)
     assert not wifi_box.exists('/usr/local/sbin/lauschkiste-hotspot')
 
 

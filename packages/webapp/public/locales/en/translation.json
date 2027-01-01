@@ -973,7 +973,7 @@
       "saved": "saved",
       "forget": "Forget",
       "forget-confirm": "Forget now",
-      "forget-active": "The box is connected through this network. Without a network cable, another saved network or the hotspot, you cannot reach it afterwards.",
+      "forget-active": "The box is connected through this network. Without a network cable or another saved network, you reach it only over its hotspot afterwards.",
       "forgotten": "\"{{name}}\" forgotten.",
       "add": "Add a network",
       "scan": "Search for networks",
@@ -1019,7 +1019,11 @@
       "attempt-help": "Check the password and whether the network is in range.",
       "wrong-password": "The password is missing or wrong. Check it and try again.",
       "hotspot-switch-warning": "You are on the box's hotspot. It can drop out for a moment while the box joins a network. It closes only when this page reaches the box in the new network, or when you confirm it.",
-      "none-found-hotspot": "No networks found. Not every device can search while its hotspot is open: type the name."
+      "none-found-hotspot": "No networks found. Not every device can search while its hotspot is open: type the name.",
+      "forget-pending": "The box now disconnects from \"{{name}}\" and opens its hotspot after about a minute. Connect to \"{{ssid}}\": only then is the network deleted. If nobody does, the box goes back to \"{{name}}\" after a few minutes.",
+      "forget-pending-no-hotspot": "The box now disconnects from \"{{name}}\". If it cannot be reached by cable or through another network within ten minutes, it goes back to \"{{name}}\".",
+      "forget-kept": "\"{{ssid}}\" was not forgotten: nobody reached the box without this network.",
+      "hotspot-faulty": "No device can log in to this hotspot: the firmware of the WiFi adapter is too old. Phones then report a wrong password. This tells you what to do:"
     }
   },
   "help": {

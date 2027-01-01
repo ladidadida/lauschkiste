@@ -106,9 +106,16 @@ const WifiSettings = () => {
   };
 
   const forget = async (name) => {
-    const result = await run('wifiForget', { name }, t('settings.wifi.forgotten', { name }));
+    const result = await run('wifiForget', { name });
     setForgetting(null);
-    if (result) setNetworks(result);
+    if (!result) return;
+    setNetworks(result);
+    // Still there: the box disconnects and deletes it once it is reached another way
+    const pending = result.find((network) => network.name === name);
+    const waiting = status.hotspot.configured ? 'settings.wifi.forget-pending' : 'settings.wifi.forget-pending-no-hotspot';
+    setMessage(pending
+      ? { severity: 'warning', text: t(waiting, { name: pending.ssid, ssid: status.hotspot.ssid }) }
+      : { severity: 'success', text: t('settings.wifi.forgotten', { name }) });
   };
 
   const connection = () => {
@@ -143,6 +150,8 @@ const WifiSettings = () => {
         </Stack>
         {spot.active && spot.address &&
           <Alert icon={false} severity="info">{t('settings.wifi.hotspot-open', { ssid: spot.ssid, address: spot.address })}</Alert>}
+        {status.hotspot_faulty &&
+          <CliHint commands={['lauschctl setup autohotspot']} section="autohotspot" severity="error" text={t('settings.wifi.hotspot-faulty')} />}
         {!spot.automatic && <Typography color="text.secondary" variant="body2">{t('settings.wifi.hotspot-manual-help')}</Typography>}
       </Stack>
     );
@@ -261,6 +270,7 @@ const WifiSettings = () => {
         {status.cable &&
           <Alert icon={false} severity="info">{t('settings.wifi.cable', { address: status.cable })}</Alert>}
         {connection()}
+        {status.kept && <Alert severity="warning">{t('settings.wifi.forget-kept', { ssid: status.kept })}</Alert>}
         {status.attempt?.state === 'failed' && (
           <Alert severity="error">
             <Typography variant="body2">{t('settings.wifi.attempt-failed', { ssid: status.attempt.ssid })}</Typography>

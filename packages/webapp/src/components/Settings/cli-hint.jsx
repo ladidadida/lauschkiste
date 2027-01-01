@@ -6,10 +6,10 @@ import { Alert, Box, Link, Stack } from '@mui/material';
 import TerminalIcon from '@mui/icons-material/Terminal';
 
 // Settings of the operating system are made with lauschctl on the box: what, how, and where the help explains it.
-const CliHint = ({ commands, section, text }) => {
+const CliHint = ({ commands, section, severity = 'info', text }) => {
   const { t } = useTranslation();
   return (
-    <Alert icon={<TerminalIcon fontSize="inherit" />} severity="info" sx={{ width: '100%' }}>
+    <Alert icon={<TerminalIcon fontSize="inherit" />} severity={severity} sx={{ width: '100%' }}>
       <Stack spacing={1}>
         <span>{text}</span>
         {commands.map((command) => (

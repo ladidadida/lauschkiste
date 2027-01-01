@@ -24,6 +24,7 @@ logger = logging.getLogger('lauschkiste.wifi')
 
 #: Lauschkiste's hotspot service (``lauschctl setup autohotspot``)
 HOTSPOT_SERVICE = 'lauschkiste-hotspot.service'
+HOTSPOT_PROGRAM = '/usr/local/sbin/lauschkiste-hotspot'
 WIFI_TYPE = '802-11-wireless'
 #: Joining a network can take a while (DHCP); a wrong password fails sooner
 CONNECT_TIMEOUT = 60
@@ -35,6 +36,9 @@ LIST_DELAY = 3
 ANSWER_DELAY = 1
 #: Seconds between two looks at the connections while the hotspot waits for the word to close
 LEAVING_POLL = 15
+#: After the network in use was forgotten: seconds between two looks for another way to the box, and until it goes back
+FORGET_POLL = 5
+FORGET_TIMEOUT = 600
 #: A second WiFi interface and a copy of the network's profile, to join a network next to the open hotspot
 TRIAL_DEVICE = 'lkjoin'
 TRIAL_PROFILE = 'lauschkiste-join'
@@ -92,6 +96,10 @@ class WifiStatus(BaseModel):
     hotspot: Hotspot = Hotspot()
     attempt: Optional[Attempt] = None
     leaving: Optional[Leaving] = None
+    #: The firmware of the WiFi adapter lets no device log in to the hotspot
+    hotspot_faulty: bool = False
+    #: A network that was to be forgotten and is not, because nobody reached the box without it
+    kept: Optional[str] = None
 
 
 class SavedNetwork(BaseModel):
@@ -141,7 +149,7 @@ class Wifi(Plugin):
 
     name = 'wifi'
     title = 'WiFi'
-    interface_version = '1.1'
+    interface_version = '1.2'
     concurrency = 'threadsafe'
 
     def __init__(self):
@@ -153,6 +161,8 @@ class Wifi(Plugin):
         self._leaving: Optional[Leaving] = None
         self._answered = threading.Event()
         self._leave = True
+        self._faulty: Optional[bool] = None
+        self._kept: Optional[str] = None
         #: The input a try next to the hotspot refused; entered again, it is tried with the hotspot closed
         self._refused: Optional[Tuple[str, Optional[str]]] = None
 
@@ -279,6 +289,16 @@ class Wifi(Plugin):
         except (OSError, subprocess.SubprocessError):
             return False
 
+    def _hotspot_faulty(self, device: str) -> bool:
+        if self._faulty is None:  # it changes only with a restart
+            try:
+                result = self._run([HOTSPOT_PROGRAM, 'check', '--device', device], capture_output=True, text=True,
+                                   timeout=QUERY_TIMEOUT)
+                self._faulty = result.returncode == 0 and result.stdout.startswith('faulty')
+            except (OSError, subprocess.SubprocessError):
+                self._faulty = False
+        return self._faulty
+
     # -- operations ----------------------------------------------------------------------------
 
     @query(path='/status')
@@ -308,7 +328,8 @@ class Wifi(Plugin):
         enabled = self._nmcli('radio', 'wifi').strip() == 'enabled'
         return WifiStatus(available=True, device=device, enabled=enabled, connected=connected, ssid=ssid, signal=signal,
                           address=address, cable=self._cable(), hostname=socket.gethostname(), hotspot=hotspot,
-                          attempt=self._attempt, leaving=self._leaving)
+                          attempt=self._attempt, leaving=self._leaving,
+                          hotspot_faulty=bool(hotspots) and self._hotspot_faulty(device), kept=self._kept)
 
     @query(path='/networks')
     def get_networks(self) -> List[SavedNetwork]:
@@ -598,13 +619,67 @@ class Wifi(Plugin):
 
     @action(path='/forget')
     def forget(self, name: str) -> List[SavedNetwork]:
-        """Delete a saved network (not the hotspot)."""
+        """Delete a saved network (not the hotspot).
+
+        If the box is reached through it, it only disconnects at first, and the network is still in the answer. It is
+        deleted when the box is reached another way; otherwise the box goes back to it.
+        """
         with self._lock:
+            if self._thread is not None and self._thread.is_alive():
+                raise OperationError(409, 'wifi_busy', 'The box is switching networks already')
+            self._kept = None
             profile = next((p for p in self._profiles() if p['name'] == name), None)
             if profile is None:
                 raise OperationError(404, 'unknown_network', f"No saved network '{name}'")
             if profile['hotspot']:
                 raise OperationError(409, 'hotspot', 'The hotspot is not a network to forget; see "Away from home"')
+            if profile['active'] and self._cable() is None:
+                networks = self.get_networks()
+                self._thread = threading.Thread(target=self._forget_last, args=(profile,), name='wifi.forget',
+                                                daemon=True)
+                self._thread.start()
+                return networks
             self._nmcli('connection', 'delete', 'uuid', profile['uuid'])
             logger.info(f"Forgot WiFi '{name}'")
         return self.get_networks()
+
+    def _forget_last(self, profile: Dict[str, Any]) -> None:
+        """Disconnect from the network; delete it when the box is reached without it, go back to it otherwise."""
+        time.sleep(ANSWER_DELAY)
+        deadline = time.monotonic() + FORGET_TIMEOUT
+        try:
+            self._nmcli('connection', 'down', 'uuid', profile['uuid'])
+            while time.monotonic() < deadline:
+                time.sleep(FORGET_POLL)
+                try:
+                    active = [p for p in self._profiles() if p['active']]
+                    if any(p['uuid'] == profile['uuid'] for p in active):
+                        break  # the hotspot service went back
+                    if self._reached(active):
+                        self._nmcli('connection', 'delete', 'uuid', profile['uuid'])
+                        logger.info(f"Forgot WiFi '{profile['name']}'")
+                        return
+                except OperationError as error:
+                    logger.info(f"Waiting to forget WiFi '{profile['name']}': {error.message}")
+            else:
+                self._nmcli('connection', 'up', 'uuid', profile['uuid'], timeout=CONNECT_TIMEOUT)
+        except Exception as error:
+            logger.error(f"Could not forget WiFi '{profile['name']}': {error}")
+        self._kept = profile['ssid']
+        logger.warning(f"Kept WiFi '{profile['name']}': nobody reached the box without it")
+
+    def _reached(self, active: List[Dict[str, Any]]) -> bool:
+        """Whether the box is on a cable or another network, or a device talks to it on its hotspot."""
+        if any(not p['hotspot'] for p in active) or self._cable():
+            return True
+        device, _state = self._wifi_device()
+        if not active or device is None:
+            return False
+        subnet = (self._address(device) or '').rpartition('.')[0]
+        try:
+            result = self._run(['ip', '-4', 'neigh', 'show', 'dev', device], capture_output=True, text=True,
+                               timeout=QUERY_TIMEOUT)
+        except (OSError, subprocess.SubprocessError):
+            return False
+        return bool(subnet) and any(line.startswith(f'{subnet}.') and line.split()[-1] in ('REACHABLE', 'DELAY')
+                                    for line in result.stdout.splitlines())

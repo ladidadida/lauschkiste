@@ -1175,7 +1175,7 @@
       "saved": "gespeichert",
       "forget": "Vergessen",
       "forget-confirm": "Jetzt vergessen",
-      "forget-active": "Die Box ist gerade über dieses Netz verbunden. Ohne Netzwerkkabel, ein anderes gespeichertes Netz oder den Hotspot erreichst du sie danach nicht mehr.",
+      "forget-active": "Die Box ist gerade über dieses Netz verbunden. Ohne Netzwerkkabel oder ein anderes gespeichertes Netz erreichst du sie danach nur noch über ihren Hotspot.",
       "forgotten": "„{{name}}“ vergessen.",
       "add": "Netz hinzufügen",
       "scan": "Nach Netzen suchen",
@@ -1221,7 +1221,11 @@
       "attempt-help": "Prüfe das Passwort und ob das Netz in Reichweite ist.",
       "wrong-password": "Das Passwort fehlt oder ist falsch. Prüfe es und versuche es noch einmal.",
       "hotspot-switch-warning": "Du bist auf dem Hotspot der Box. Beim Verbinden mit einem Netz kann er kurz ausfallen. Er schließt sich erst, wenn diese Seite die Box im neuen Netz erreicht oder du es bestätigst.",
-      "none-found-hotspot": "Keine Netze gefunden. Nicht jedes Gerät kann suchen, solange sein Hotspot offen ist: Tippe den Namen ein."
+      "none-found-hotspot": "Keine Netze gefunden. Nicht jedes Gerät kann suchen, solange sein Hotspot offen ist: Tippe den Namen ein.",
+      "forget-pending": "Die Box trennt sich jetzt von „{{name}}“ und öffnet nach etwa einer Minute ihren Hotspot. Verbinde dich mit „{{ssid}}“: Erst dann wird das Netz gelöscht. Meldet sich dort niemand, kehrt die Box nach einigen Minuten in „{{name}}“ zurück.",
+      "forget-pending-no-hotspot": "Die Box trennt sich jetzt von „{{name}}“. Ist sie in den nächsten zehn Minuten nicht über ein Kabel oder ein anderes Netz erreichbar, kehrt sie in „{{name}}“ zurück.",
+      "forget-kept": "„{{ssid}}“ wurde nicht vergessen: Ohne dieses Netz hat niemand die Box erreicht.",
+      "hotspot-faulty": "An diesem Hotspot kann sich kein Gerät anmelden: Die Firmware des WLAN-Adapters ist zu alt. Handys melden dann ein falsches Passwort. Was zu tun ist, sagt:"
     }
   },
   "help": {

@@ -2,6 +2,7 @@
 
 import re
 import secrets
+import sys
 
 import lauschkiste.common.paths
 from lauschkiste_cli.setup.base import Question, Step
@@ -51,6 +52,9 @@ class AutohotspotStep(Step):
     PROFILE_COPY = f'/run/NetworkManager/system-connections/{PROFILE}.nmconnection'
     PROGRAM = '/usr/local/sbin/lauschkiste-hotspot'
     SERVICE = 'lauschkiste-hotspot.service'
+    FIRMWARE_HELP = ('Look for a newer one with `sudo apt update && sudo apt install --only-upgrade firmware-brcm80211`, '
+                     'restart the box and run `lauschctl setup autohotspot` again. Raspberry Pi OS Bookworm has none for '
+                     'the Raspberry Pi 3B and Zero W: there the hotspot needs Trixie')
     SERVICE_FILE = f'/etc/systemd/system/{SERVICE}'
     #: The script and units of versions before 0.1.0
     OLD_TIMER = 'autohotspot.timer'
@@ -121,10 +125,18 @@ class AutohotspotStep(Step):
             return saved.strip() != self._fill(ctx, 'hotspot.nmconnection').strip()
         return self._nmcli(ctx, '-g', 'connection.uuid', 'connection', 'show', self.UUID) != self.UUID
 
+    def _login_problem(self, ctx):
+        """Why devices could not log in to the hotspot, None if nothing is known against it."""
+        answer = ctx.system.output(sys.executable, str(lauschkiste.common.paths.resource('hotspot', 'hotspot.py')),
+                                   'check', '--device', self._device(ctx)[0])
+        return answer.removeprefix('faulty: ') if answer.startswith('faulty: ') else None
+
     def check(self, ctx):
         if not ctx.answer('autohotspot'):
             return ['the hotspot is still installed'] if self._to_remove(ctx) else []
-        problems = [f'{path} is missing or outdated' for path, content in self._files(ctx).items()
+        problem = self._login_problem(ctx)
+        problems = [problem] if problem else []
+        problems += [f'{path} is missing or outdated' for path, content in self._files(ctx).items()
                     if ctx.system.read(path) != content]
         if self._profile_problem(ctx):
             problems.append('the hotspot is not saved in NetworkManager or has other settings')
@@ -143,6 +155,9 @@ class AutohotspotStep(Step):
             raise SetupError(f'NetworkManager does not manage {device} (is it in /etc/network/interfaces?)')
         if self._nmcli(ctx, '-g', 'WIFI-PROPERTIES.AP', 'device', 'show', device) == 'no':
             raise SetupError(f'the WiFi adapter {device} cannot open a network of its own')
+        problem = self._login_problem(ctx)
+        if problem:
+            raise SetupError(f'{problem}. {self.FIRMWARE_HELP}')
         if any(system.exists(path) for path in self.OLD_FILES):
             system.run('systemctl', 'disable', '--now', self.OLD_TIMER, root=True, check=False)
             for path in self.OLD_FILES:
@@ -161,3 +176,6 @@ class AutohotspotStep(Step):
         system.run('systemctl', 'restart', self.SERVICE, root=True)
         if not system.unit_enabled(self.SERVICE):
             raise SetupError(f'{self.SERVICE} could not be enabled')
+        ctx.notes.append(f"Try the hotspot once while you are at home: `sudo lauschkiste-hotspot open`, connect a phone to "
+                         f"'{ctx.answer('autohotspot_ssid')}' and open http://{ctx.answer('autohotspot_ip')}. "
+                         "A restart brings the box back to your WiFi.")

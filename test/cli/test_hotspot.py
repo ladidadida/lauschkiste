@@ -205,3 +205,24 @@ def test_names_with_special_characters_are_read():
     assert program.split_terse('wlan0:wifi:connected:Oma\\: Garten') == ['wlan0', 'wifi', 'connected', 'Oma: Garten']
     assert program.split_terse('a::c\\\\') == ['a', '', 'c\\']
     assert program.scanned_ssids('\tSSID: Caf\\xc3\\xa9\n\tSSID: \n\tSSID: FRITZ!Box 7490\n') == {'Café', 'FRITZ!Box 7490'}
+
+
+@pytest.mark.parametrize('driver, ciphers, faulty', [
+    ('brcmfmac', 'CCMP-128 (00-0f-ac:4)', True),
+    ('brcmfmac', 'CCMP-128 (00-0f-ac:4)\n* CMAC (00-0f-ac:6)', False),
+    ('brcmfmac', None, False),
+    ('ath9k', 'CCMP-128 (00-0f-ac:4)', False)])
+def test_a_firmware_no_device_can_log_in_with_is_recognized(monkeypatch, capsys, driver, ciphers, faulty):
+    links = {'/sys/class/net/wlan0/device/driver': f'/sys/bus/sdio/drivers/{driver}',
+             '/sys/class/net/wlan0/phy80211': '/sys/class/ieee80211/phy0'}
+    monkeypatch.setattr(program.os.path, 'realpath', links.__getitem__)
+
+    def run(command, **kwargs):
+        assert command == ['iw', 'phy', 'phy0', 'info']
+        return subprocess.CompletedProcess(command, 1 if ciphers is None else 0, ciphers or '', '')
+
+    assert bool(program.login_problem('wlan0', run)) == faulty
+    monkeypatch.setattr(program.subprocess, 'run', run)
+    monkeypatch.setattr(program.login_problem, '__defaults__', (run,))
+    assert program.main(['check']) == 0
+    assert capsys.readouterr().out.startswith('faulty: ' if faulty else 'ok')

@@ -1,7 +1,7 @@
 {
   "events": {},
   "extension_points": {},
-  "interface_version": "1.1",
+  "interface_version": "1.2",
   "kind": "plugin",
   "name": "wifi",
   "operations": {
@@ -185,6 +185,21 @@
               }
             },
             "type": "object"
+          },
+          "hotspot_faulty": {
+            "default": false,
+            "type": "boolean"
+          },
+          "kept": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "leaving": {
             "anyOf": [
@@ -507,6 +522,21 @@
             },
             "type": "object"
           },
+          "hotspot_faulty": {
+            "default": false,
+            "type": "boolean"
+          },
+          "kept": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "leaving": {
             "anyOf": [
               {
@@ -729,6 +759,21 @@
               }
             },
             "type": "object"
+          },
+          "hotspot_faulty": {
+            "default": false,
+            "type": "boolean"
+          },
+          "kept": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "leaving": {
             "anyOf": [
