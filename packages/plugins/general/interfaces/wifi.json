@@ -190,17 +190,6 @@
             "default": false,
             "type": "boolean"
           },
-          "kept": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null
-          },
           "leaving": {
             "anyOf": [
               {
@@ -526,17 +515,6 @@
             "default": false,
             "type": "boolean"
           },
-          "kept": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null
-          },
           "leaving": {
             "anyOf": [
               {
@@ -763,17 +741,6 @@
           "hotspot_faulty": {
             "default": false,
             "type": "boolean"
-          },
-          "kept": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null
           },
           "leaving": {
             "anyOf": [

@@ -131,29 +131,32 @@ test('asks twice before forgetting a network', async () => {
   show();
   await userEvent.click(await screen.findByRole('button', { name: 'settings.wifi.forget' }));
   expect(request).not.toHaveBeenCalledWith('wifiForget', expect.anything());
-  expect(screen.getByText('settings.wifi.forget-active')).toBeInTheDocument();
+  expect(screen.getByText('settings.wifi.forget-active Phoniebox')).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'settings.wifi.forget-confirm' }));
   expect(request).toHaveBeenCalledWith('wifiForget', { name: 'preconfigured' });
 });
 
 test.each([
-  [NETWORKS, 'settings.wifi.forget-pending Phoniebox FRITZ!Box 7490'],
-  [NETWORKS.slice(1), 'settings.wifi.forgotten preconfigured'],
-])('a network that is still listed is forgotten only when the box is reached without it', async (left, text) => {
+  ['a hotspot', {}, 'settings.wifi.forget-active Phoniebox', 'settings.wifi.forgotten-hotspot Phoniebox 10.42.0.1 preconfigured'],
+  ['no hotspot', { hotspot: { ...HOTSPOT, configured: false } }, 'settings.wifi.forget-active-no-hotspot Phoniebox', 'settings.wifi.forgotten preconfigured'],
+  ['a faulty hotspot', { hotspot_faulty: true }, 'settings.wifi.forget-active-no-hotspot Phoniebox', 'settings.wifi.forgotten preconfigured'],
+  ['a cable', { cable: '192.168.0.99' }, null, 'settings.wifi.forgotten preconfigured'],
+])('forgetting the network in use with %s', async (_, status, warning, text) => {
   request.mockImplementation(async (command) => ({
-    result: { wifiStatus: STATUS, wifiNetworks: NETWORKS, wifiForget: left }[command],
+    result: { wifiStatus: { ...STATUS, ...status }, wifiNetworks: NETWORKS, wifiForget: NETWORKS.slice(1) }[command],
   }));
   show();
   await userEvent.click(await screen.findByRole('button', { name: 'settings.wifi.forget' }));
+  if (warning) expect(screen.getByText(warning)).toBeInTheDocument();
+  else expect(screen.queryByText(/forget-active/)).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'settings.wifi.forget-confirm' }));
   expect(await screen.findByText(text)).toBeInTheDocument();
 });
 
-test('a hotspot nobody can log in to and a network that was kept are named', async () => {
-  answer({ ...STATUS, hotspot_faulty: true, kept: 'FRITZ!Box 7490' });
+test('a hotspot nobody can log in to is named', async () => {
+  answer({ ...STATUS, hotspot_faulty: true });
   show();
   expect(await screen.findByText('settings.wifi.hotspot-faulty')).toBeInTheDocument();
-  expect(screen.getByText('settings.wifi.forget-kept FRITZ!Box 7490')).toBeInTheDocument();
 });
 
 test('on the hotspot it warns that joining can interrupt it', async () => {

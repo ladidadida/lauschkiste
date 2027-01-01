@@ -1,3 +1,4 @@
+import os
 import subprocess
 import time
 
@@ -30,6 +31,12 @@ class Nmcli:
         self.dropped = False
 
     def __call__(self, command, **kwargs):
+        if 'sh' in command:  # reads the password from stdin and passes it on
+            start = command.index('sh')
+            assert command[start:start + 4] == ['sh', '-c', wifi.WITH_PASSWORD, 'sh']
+            password = kwargs['input'].rstrip('\n')
+            assert password not in command
+            command = [*command[:start], 'nmcli', *command[start + 4:], 'wifi-sec.psk', password]
         sudo = command[:2] == ['sudo', '-n']
         args = command[3:] if sudo else command[1:]
         if command[0] == 'systemctl':
@@ -41,7 +48,10 @@ class Nmcli:
             self.hotspot_active = False
         if args[:2] == ['connection', 'delete']:
             self.added_profiles.pop(args[-1], None)
-        if self.fail and ('connect' in args or 'up' in args):
+            return subprocess.CompletedProcess(command, 0, '', '')
+        if args == ['connection', 'up', 'uuid', HOTSPOT]:
+            self.hotspot_active = True
+        elif self.fail and ('connect' in args or 'up' in args):
             return subprocess.CompletedProcess(command, 4, '', self.fail)
         if args[:3] == ['connection', 'add', 'type']:
             uuid = f'{len(self.calls):08x}-0000-0000-0000-000000000000'
@@ -152,13 +162,73 @@ def test_connecting_to_a_new_network_passes_the_password_and_hides_it_in_errors(
     assert 'geheim1234' not in error.value.message and error.value.code == 'wifi_failed'
 
 
+def test_the_password_reaches_nmcli_unchanged_and_is_not_on_the_command_line(plugin, monkeypatch, tmp_path):
+    fake = tmp_path / 'nmcli'
+    fake.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n')
+    fake.chmod(0o755)
+    monkeypatch.setenv('PATH', f"{tmp_path}:{os.environ['PATH']}")
+    commands = []
+
+    def run(command, **kwargs):
+        commands.append(command)
+        return subprocess.run(command, **kwargs)
+
+    plugin._run = run
+    password = ' a$b`c"d\'e\\n %s '
+    assert plugin._nmcli('connection', 'add', secret=password, set_password=True).splitlines() == [
+        'connection', 'add', 'wifi-sec.psk', password]
+    assert not any(password in part for command in commands for part in command)
+
+
+def test_a_new_network_connects_by_itself_only_after_it_was_joined(plugin):
+    plugin.connect('Bodensee', 'geheim1234')
+    commands = [args for _, args in plugin._run.calls]
+    added = next(args for args in commands if args[:2] == ['connection', 'add'])
+    assert added[added.index('connection.autoconnect') + 1] == 'no'
+    enabled = next(args for args in commands if args[-2:] == ['connection.autoconnect', 'yes'])
+    assert commands.index(enabled) > next(n for n, args in enumerate(commands) if args[:2] == ['connection', 'up'])
+
+
+def test_going_back_is_tried_again_while_networkmanager_is_busy(plugin, monkeypatch):
+    monkeypatch.setattr(wifi, 'RECOVER_PAUSE', 0)
+    fake, busy = plugin._run, [1, 2, 3]
+    fake.added_profiles['failed'] = 'Bodensee'
+
+    def run(command, **kwargs):
+        if busy:
+            busy.pop()
+            raise subprocess.TimeoutExpired(command, 15)
+        return fake(command, **kwargs)
+
+    plugin._run = run
+    plugin._recover({HOME, HOTSPOT}, {'uuid': HOTSPOT, 'name': 'phoniebox-hotspot'})
+    commands = [args for _, args in fake.calls]
+    assert ['connection', 'delete', 'uuid', 'failed'] in commands
+    assert ['connection', 'up', 'uuid', HOTSPOT] in commands
+
+
+def test_the_hotspot_comes_back_even_if_the_failed_network_cannot_be_deleted(plugin, monkeypatch):
+    monkeypatch.setattr(wifi, 'RECOVER_PAUSE', 0)
+    fake = plugin._run
+    fake.added_profiles['failed'] = 'Bodensee'
+
+    def run(command, **kwargs):
+        if 'delete' in command:
+            raise subprocess.TimeoutExpired(command, 15)
+        return fake(command, **kwargs)
+
+    plugin._run = run
+    plugin._recover({HOME, HOTSPOT}, {'uuid': HOTSPOT, 'name': 'phoniebox-hotspot'})
+    assert ['connection', 'up', 'uuid', HOTSPOT] in [args for _, args in fake.calls]
+
+
 def test_saving_an_unavailable_network_creates_an_autoconnect_profile_without_connecting(plugin):
     networks = plugin.save_network(' Bodensee ', 'geheim1234', hidden=True)
     saved = next(args for _, args in plugin._run.calls if args[:3] == ['connection', 'add', 'type'])
     assert saved == [
         'connection', 'add', 'type', 'wifi', 'ifname', 'wlan0', 'con-name', 'Bodensee', 'ssid', 'Bodensee',
-        'connection.autoconnect', 'yes', 'wifi-sec.key-mgmt', 'wpa-psk', 'wifi-sec.psk', 'geheim1234',
-        '802-11-wireless.hidden', 'yes',
+        'connection.autoconnect', 'yes', '802-11-wireless.hidden', 'yes',
+        'wifi-sec.key-mgmt', 'wpa-psk', 'wifi-sec.psk', 'geheim1234',
     ]
     assert not any(args[:2] == ['connection', 'up'] for _, args in plugin._run.calls)
     assert any(network.ssid == 'Bodensee' and network.autoconnect for network in networks)
@@ -208,62 +278,13 @@ def test_a_change_that_is_not_allowed_is_tried_again_through_sudo(plugin):
     assert (True, ['connection', 'delete', 'uuid', HOME]) in plugin._run.calls
 
 
-class OnlyNetwork(Nmcli):
-    """Without its only network the box opens its hotspot; ``neighbours`` are the devices that talk to it there."""
-
-    neighbours = ''
-
-    def __call__(self, command, **kwargs):
-        if command[:2] == ['ip', '-4']:
-            return subprocess.CompletedProcess(command, 0, self.neighbours, '')
-        args = command[3:] if command[:2] == ['sudo', '-n'] else command[1:]
-        result = super().__call__(command, **kwargs)
-        if args == ['connection', 'down', 'uuid', HOME]:
-            self.dropped = self.hotspot_active = True
-        if args == ['connection', 'up', 'uuid', HOME]:
-            self.dropped = self.hotspot_active = False
-        return result
-
-
-@pytest.fixture
-def only(plugin, monkeypatch):
-    monkeypatch.setattr(wifi, 'FORGET_POLL', 0.01)
-    monkeypatch.setattr(wifi, 'FORGET_TIMEOUT', 0.3)
-    plugin._run = OnlyNetwork()
-    return plugin
-
-
-DELETE = ['connection', 'delete', 'uuid', HOME]
-
-
-def test_the_only_network_is_deleted_when_a_device_reached_the_box_on_its_hotspot(only):
-    only._run.neighbours = '10.42.0.17 lladdr aa:bb:cc:dd:ee:ff REACHABLE\n'
-    assert 'preconfigured' in [n.name for n in only.forget('preconfigured')]
-    only._thread.join(2)
-    assert DELETE in [args for _, args in only._run.calls] and only.get_status().kept is None
-
-
-@pytest.mark.parametrize('neighbours', ['', '10.42.0.17 lladdr aa:bb:cc:dd:ee:ff STALE\n10.42.0.18 FAILED\n',
-                                        '192.168.0.1 lladdr aa:bb:cc:dd:ee:ff REACHABLE\n'])
-def test_the_only_network_is_kept_when_nobody_reached_the_box_without_it(only, neighbours):
-    only._run.neighbours = neighbours
-    only.forget('preconfigured')
-    with pytest.raises(OperationError) as error:
-        only.connect('Bodensee', 'geheim1234')
-    assert error.value.code == 'wifi_busy'
-    only._thread.join(3)
-    commands = [args for _, args in only._run.calls]
-    assert DELETE not in commands and ['connection', 'up', 'uuid', HOME] in commands
-    assert only.get_status().kept == 'FRITZ!Box 7490'
-
-
-def test_the_hotspot_service_may_go_back_to_a_network_that_waits_to_be_forgotten(only, monkeypatch):
-    monkeypatch.setattr(wifi, 'FORGET_TIMEOUT', 60)
-    only.forget('preconfigured')
-    time.sleep(0.05)
-    only._run.dropped = only._run.hotspot_active = False
-    only._thread.join(2)
-    assert not only._thread.is_alive() and DELETE not in [args for _, args in only._run.calls]
+def test_the_network_in_use_is_deleted_after_the_answer(plugin, monkeypatch):
+    monkeypatch.setattr(wifi, 'ANSWER_DELAY', 0.1)
+    delete = ['connection', 'delete', 'uuid', HOME]
+    assert 'preconfigured' not in [n.name for n in plugin.forget('preconfigured')]
+    assert delete not in [args for _, args in plugin._run.calls]
+    plugin._thread.join(2)
+    assert delete in [args for _, args in plugin._run.calls]
 
 
 @pytest.mark.parametrize('answer, faulty', [('faulty: too old\n', True), ('ok\n', False), (None, False)])
@@ -440,7 +461,8 @@ class TwoInterfaces(Nmcli):
                 self.second = False
             return subprocess.CompletedProcess(command, 0 if ok else 237, '', '')
         if args[0] == 'grep':
-            return subprocess.CompletedProcess(command, 0 if self.saved else 1, '', '')
+            return subprocess.CompletedProcess(
+                command, 0 if self.saved else 1, 'shadowed-storage=/etc/h.nmconnection\n' if self.saved else '', '')
         if args[0] == 'rm':
             assert args[-1] == self.copy
             self.copy = None
@@ -500,7 +522,8 @@ def test_the_hotspot_stays_open_until_it_is_left(beside, monkeypatch):
     assert 'AA:BB:CC:DD:EE:02' in trial and 'b8:27:eb:00:00:01' in trial  # in the hotspot's band, not the strongest
     before = next(args for args in commands if args[:4] == ['connection', 'modify', '--temporary', 'uuid'])
     assert before[-3:] == ['6', '802-11-wireless.cloned-mac-address', 'ba:27:eb:00:00:01']
-    assert ['connection', 'reload'] in commands and beside._run.copy is None
+    assert ['connection', 'load', '/run/NetworkManager/system-connections/h.nmconnection',
+                                   '/etc/h.nmconnection'] in commands and beside._run.copy is None
     assert commands[-1][:3] == ['connection', 'up', 'uuid']
 
 
@@ -522,7 +545,7 @@ def test_a_hotspot_that_was_never_saved_gets_its_settings_back(beside):
     switch(beside)
     resets = [args for args in beside._run.commands() if args[-4:] == [
         '802-11-wireless.channel', '', '802-11-wireless.cloned-mac-address', '']]
-    assert len(resets) == 1 and ['connection', 'reload'] not in beside._run.commands()
+    assert len(resets) == 1 and not any('load' in args for args in beside._run.commands())
 
 
 def test_a_hotspot_closed_by_hand_ends_the_wait(beside, monkeypatch):

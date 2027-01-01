@@ -105,16 +105,19 @@ const WifiSettings = () => {
     }
   };
 
+  const hotspotWorks = status?.hotspot.configured && status.hotspot.automatic && !status.hotspot_faulty;
+  const reachedThrough = (name) => !status.cable
+    && networks.some((network) => network.active && !network.hotspot && network.name === name);
+
   const forget = async (name) => {
+    const last = reachedThrough(name);
     const result = await run('wifiForget', { name });
     setForgetting(null);
     if (!result) return;
     setNetworks(result);
-    // Still there: the box disconnects and deletes it once it is reached another way
-    const pending = result.find((network) => network.name === name);
-    const waiting = status.hotspot.configured ? 'settings.wifi.forget-pending' : 'settings.wifi.forget-pending-no-hotspot';
-    setMessage(pending
-      ? { severity: 'warning', text: t(waiting, { name: pending.ssid, ssid: status.hotspot.ssid }) }
+    const { ssid, address } = status.hotspot;
+    setMessage(last && hotspotWorks
+      ? { severity: 'info', text: t('settings.wifi.forgotten-hotspot', { name, ssid, address }) }
       : { severity: 'success', text: t('settings.wifi.forgotten', { name }) });
   };
 
@@ -162,8 +165,11 @@ const WifiSettings = () => {
       ? <Typography variant="body2">{t('settings.wifi.none-saved')}</Typography>
       : (
         <List dense disablePadding>
-          {networks.some((network) => network.active && !network.hotspot && network.name === forgetting) &&
-            <Alert component="li" severity="warning">{t('settings.wifi.forget-active')}</Alert>}
+          {reachedThrough(forgetting) && (
+            <Alert component="li" severity="warning">
+              {t(hotspotWorks ? 'settings.wifi.forget-active' : 'settings.wifi.forget-active-no-hotspot', { ssid: status.hotspot.ssid })}
+            </Alert>
+          )}
           {networks.filter((network) => !network.hotspot).map((network) => (
             <ListItem
               disableGutters
@@ -270,7 +276,6 @@ const WifiSettings = () => {
         {status.cable &&
           <Alert icon={false} severity="info">{t('settings.wifi.cable', { address: status.cable })}</Alert>}
         {connection()}
-        {status.kept && <Alert severity="warning">{t('settings.wifi.forget-kept', { ssid: status.kept })}</Alert>}
         {status.attempt?.state === 'failed' && (
           <Alert severity="error">
             <Typography variant="body2">{t('settings.wifi.attempt-failed', { ssid: status.attempt.ssid })}</Typography>

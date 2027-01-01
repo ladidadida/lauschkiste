@@ -63,8 +63,8 @@ eingeben und dich damit verbinden.
 Du kannst auch den Namen und das Passwort eines Netzes eingeben, das gerade außer Reichweite ist, und es für später
 speichern. Die Box verbindet sich automatisch, sobald es verfügbar ist.
 
-Vergisst du das Netz, über das die Box gerade verbunden ist, trennt sie sich nur davon. Gelöscht wird es, sobald du sie
-über ihren Hotspot, ein Kabel oder ein anderes Netz erreichst. Sonst kehrt sie nach einigen Minuten dorthin zurück.
+Vergisst du das Netz, über das die Box gerade verbunden ist, warnt dich die Seite vorher. Findet die Box danach kein
+anderes bekanntes Netz, öffnet sie nach etwa einer Minute ihren Hotspot, und du kannst sie darüber neu verbinden.
 
 Ein neues Netz kannst du auch verbinden, während du auf dem Hotspot bist:
 
@@ -74,7 +74,7 @@ Ein neues Netz kannst du auch verbinden, während du auf dem Hotspot bist:
 3. Klappt es, zeigt die Seite die neue Adresse der Box und ob dein Handy sie auch unter `http://<Name der Box>.local`
    findet. Der Hotspot bleibt noch offen.
 4. Verbinde dein Handy jetzt mit demselben Netz wie die Box und geh zurück auf die Seite. Oder tippe auf *Hotspot jetzt
-   schließen*: Viele Handys wechseln dann von allein.
+   ausschalten*: Viele Handys wechseln dann von allein.
 5. Erreicht die Seite die Box im neuen Netz, lädt sie sich von dort neu und schließt den Hotspot. Lass sie so lange offen.
 
 Schließt du die Seite vorher, bleibt der Hotspot offen, und die Box ist in beiden Netzen erreichbar. Öffne die WLAN-Seite

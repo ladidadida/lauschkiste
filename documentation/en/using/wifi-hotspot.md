@@ -63,8 +63,8 @@ connection and the hotspot, lists the saved networks and lets you search for a n
 You can also type the name and password of a network that is out of range and save it for later; the box connects
 automatically when it becomes available.
 
-If you forget the network the box is connected through, it only disconnects at first. The network is deleted as soon as you
-reach the box over its hotspot, a cable or another network. Otherwise the box goes back to it after a few minutes.
+If you forget the network the box is connected through, the page warns you first. If the box finds no other known network
+afterwards, it opens its hotspot after about a minute, and you can connect it again over that.
 
 You can also join a new network while you are on the hotspot:
 
@@ -73,7 +73,7 @@ You can also join a new network while you are on the hotspot:
 2. If the password is wrong, the page says so after a few seconds, and the hotspot stays open.
 3. If it works, the page shows the new address of the box and whether your phone also finds it at
    `http://<name of the box>.local`. The hotspot is still open.
-4. Now connect your phone to the same network as the box and go back to the page. Or tap *Close hotspot now*: many phones
+4. Now connect your phone to the same network as the box and go back to the page. Or tap *Switch hotspot off now*: many phones
    then change by themselves.
 5. When the page reaches the box in the new network, it loads again from there and closes the hotspot. Keep it open until
    then.
