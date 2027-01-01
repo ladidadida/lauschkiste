@@ -4,6 +4,9 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+    groups:
+      python:
+        update-types: ["minor", "patch"]
     ignore:
       # Locked in two versions, which Dependabot cannot update; by hand: uv lock --upgrade-package "av<19"
       # (av 19 needs Python 3.12; Raspberry Pi OS Bookworm has 3.11)
@@ -13,6 +16,9 @@ updates:
     directory: "/packages/webapp"
     schedule:
       interval: "monthly"
+    groups:
+      web-app:
+        update-types: ["minor", "patch"]
     ignore:
       # eslint-plugin-react does not support ESLint 10
       - dependency-name: "eslint"
@@ -24,8 +30,14 @@ updates:
     directory: "/site"
     schedule:
       interval: "monthly"
+    groups:
+      docs-site:
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "monthly"
+    groups:
+      github-actions:
+        update-types: ["minor", "patch"]
