@@ -319,6 +319,28 @@ def test_with_a_firmware_nobody_can_log_in_with_no_hotspot_is_set_up(wifi_box, h
     assert not wifi_box.exists('/usr/local/sbin/lauschkiste-hotspot')
 
 
+def _say_yes_to_the_hotspot(system, home, monkeypatch):
+    monkeypatch.setattr('typer.confirm', lambda text, default: True)
+    monkeypatch.setattr('typer.prompt', lambda text, default, **_: default)
+    ctx = Context(system=system, config_path=home / 'settings' / 'lauschkiste.yaml')
+    store = Answers(home / 'settings' / 'setup.yaml')
+    return run_setup(['autohotspot'], ctx, store), store.load()['autohotspot']
+
+
+def test_an_update_does_not_try_an_impossible_hotspot_again(wifi_box, home, extras, monkeypatch):
+    wifi_box.outputs[nmcli('-g', 'WIFI-PROPERTIES.AP', 'device', 'show', 'wlan0')] = 'no'
+    assert _say_yes_to_the_hotspot(wifi_box, home, monkeypatch) == (1, False)
+    assert setup_run(wifi_box, home, names=['autohotspot'])[0] == 0
+
+
+def test_an_update_tries_a_hotspot_again_that_failed_for_another_reason(wifi_box, home, extras, monkeypatch):
+    with monkeypatch.context() as patch:
+        patch.setattr(wifi_box, 'unit_enabled', lambda unit, user=False: unit == 'NetworkManager.service')
+        assert _say_yes_to_the_hotspot(wifi_box, home, monkeypatch) == (1, True)
+    assert setup_run(wifi_box, home, names=['autohotspot'])[0] == 0
+    assert 'lauschkiste-hotspot.service' in wifi_box.enabled
+
+
 def test_the_hotspot_is_not_offered_without_a_wifi_adapter(wifi_box, home, extras):
     wifi_box.outputs[nmcli('-t', '-f', 'DEVICE,TYPE,STATE', 'device')] = 'eth0:ethernet:connected'
     assert setup_run(wifi_box, home, answers={'autohotspot': True})[0] == 0

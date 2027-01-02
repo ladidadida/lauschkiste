@@ -140,7 +140,10 @@ def run_setup(names: Optional[List[str]], ctx: Context, answers: Answers, check_
     if not check_only and ctx.system.is_debian():
         _install_packages(wanted, ctx)
 
-    return sum(not _run_step(step, ctx, check_only, force) for step in wanted)
+    failed = sum(not _run_step(step, ctx, check_only, force) for step in wanted)
+    if not check_only:  # a step may have taken an answer back
+        answers.save(_stored_answers(relevant, ctx, previous))
+    return failed
 
 
 def _summary(ctx: Context) -> None:

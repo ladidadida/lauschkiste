@@ -131,6 +131,13 @@ class AutohotspotStep(Step):
                                    'check', '--device', self._device(ctx)[0])
         return answer.removeprefix('faulty: ') if answer.startswith('faulty: ') else None
 
+    @staticmethod
+    def _impossible(ctx, reason) -> SetupError:
+        """A yes just given is not kept: every update would fail with it."""
+        if not ctx.assume_yes:
+            ctx.answers['autohotspot'] = False
+        return SetupError(reason)
+
     def check(self, ctx):
         if not ctx.answer('autohotspot'):
             return ['the hotspot is still installed'] if self._to_remove(ctx) else []
@@ -152,12 +159,12 @@ class AutohotspotStep(Step):
             return
         device, state = self._device(ctx)
         if state == 'unmanaged':
-            raise SetupError(f'NetworkManager does not manage {device} (is it in /etc/network/interfaces?)')
+            raise self._impossible(ctx, f'NetworkManager does not manage {device} (is it in /etc/network/interfaces?)')
         if self._nmcli(ctx, '-g', 'WIFI-PROPERTIES.AP', 'device', 'show', device) == 'no':
-            raise SetupError(f'the WiFi adapter {device} cannot open a network of its own')
+            raise self._impossible(ctx, f'the WiFi adapter {device} cannot open a network of its own')
         problem = self._login_problem(ctx)
         if problem:
-            raise SetupError(f'{problem}. {self.FIRMWARE_HELP}')
+            raise self._impossible(ctx, f'{problem}. {self.FIRMWARE_HELP}')
         if any(system.exists(path) for path in self.OLD_FILES):
             system.run('systemctl', 'disable', '--now', self.OLD_TIMER, root=True, check=False)
             for path in self.OLD_FILES:
